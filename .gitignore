@@ -1,0 +1,82 @@
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+replay_pid*
+
+*.settings
+*bin
+*build
+*run
+
+*.classpath
+*.project
+*Soar Client_Client.launch
+*Soar Client_Server.launch
+*.metadata/
+*.vs
+*/.idea
+
+# ---- 本仓库特有的构建产物与调试材料（不进版本库）----
+# Gradle 缓存与构建输出（build/ 里还有缝合用的临时 jar，体积上 GB）
+.gradle/
+build/
+run/
+out/
+
+# 一键构建脚本的中间产物：解包/重打包的 jar、旧包备份
+_stitch/
+
+# 调试与取证材料：截图、启动日志、jar 解包、探针脚本、反编译缓存
+_tools/
+_shots/
+_ec_research/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# 本机运行时数据（存档、配置、账号令牌），任何情况下都不许进库
+run/
+saves/
+crash-reports/
+soar/profile/
+soar/Account.json
+soar/menu-prefs.json
+
+
+# ---- 会话/调试笔记与临时文件（个人工作材料，不发布）----
+接手说明.md
+__mir_backup.java
+BlurAndMenuAnimation_FinalReport.md
+BlurAndRender_FinalReport.md
+BlurAndMenu_FinalReport.md
+EntityCulling_SourceStudy.md
+FPSMaster-Edge_Integration_Report.md
+blur渲染源码.txt
+blur调用链报告.txt
+blur调用链说明.txt
+模糊调用链-全部源码.txt
