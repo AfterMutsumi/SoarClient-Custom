@@ -82,7 +82,7 @@ public class HomeCategory extends Category {
 		nvg.drawText(TranslateText.WELCOME_TO_SOAR.getText(), textX, textY, ModMenuTheme.onSurface(), 16, Fonts.DEMIBOLD);
 		nvg.drawText(account == null ? "-" : account.getName(), textX, textY + 24F, ModMenuTheme.primary(), 12, Fonts.MEDIUM);
 
-		String version = "SoarClient " + instance.getVersion();
+		String version = "SoarClient-Custom";
 		float versionWidth = nvg.getTextWidth(version, 9.5F, Fonts.MEDIUM) + 22F;
 		nvg.drawRoundedRect(textX, textY + 46F, versionWidth, 22, 11, ModMenuTheme.surfaceContainerHigh());
 		nvg.drawCenteredText(version, textX + (versionWidth / 2F), textY + 52F, ModMenuTheme.onSurfaceVariant(), 9.5F, Fonts.MEDIUM);

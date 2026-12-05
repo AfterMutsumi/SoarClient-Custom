@@ -176,7 +176,6 @@ public final class ModIcons {
 		put("CustomSkyMod", MaterialIcons.WB_TWILIGHT);
 
 
-		put("HitFXMod", MaterialIcons.BOLT);
 		put("PlayerTrailMod", MaterialIcons.GESTURE);
 		put("MenuBlurMod", MaterialIcons.BLUR_ON);
 

@@ -1,66 +1,107 @@
 # 第三方组件与资产说明
 
-本仓库按 LGPL-3.0 分发（见 [LICENSE](LICENSE)）。以下是源码中随附的第三方内容，
-以及它们的来源与许可状态。
+本文件适用于 **SoarClient-Custom**。项目按 GNU LGPL v3 分发（见 [LICENSE](LICENSE)），
+许可证全文集中在 [licenses/](licenses/)，逐项结论见 [licenses/THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md)。
+本文件不含 HitFX 相关内容 —— 该功能已从本项目移除。
 
 ## 1. 上游项目
 
 - **Legacy-SoarClient** — https://github.com/Soar-Client/Legacy-SoarClient
 - 许可：GNU LGPL v3
-- 本仓库是它的衍生版本。上游版权归 EldoDebug 及 Soar Client 贡献者。
+- 版权：EldoDebug 及 Soar Client 全体贡献者
+- 本项目是它的非官方衍生版本，不是官方发布，也未获得上游授权或背书。
 
-## 2. libs/ 目录里随源码提交的 jar
+## 2. libs/ 目录中随源码提交的 jar
 
-这些是**编译期依赖**，构建时由 ForgeGradle 自动从 `libs/` 读入（`build.gradle` 未显式声明）。
-与上游同名文件字节数完全一致，未修改。
+这些是**编译期依赖**，由 ForgeGradle 自动从 `libs/` 读入（`build.gradle` 未显式声明）。
+与上游同名文件字节数一致，本项目未修改。
 
-| 文件 | 说明 |
-|---|---|
-| `ViaVersion-4.7.0-1.20-pre2-SNAPSHOT.jar` | ViaVersion，GPL-3.0（jar 内含 LICENSE） |
-| `ViaBackwards-4.7.0-1.20-pre1-SNAPSHOT.jar` | ViaBackwards，GPL-3.0 |
-| `ViaRewind-2.0.4-SNAPSHOT.jar` | ViaRewind，GPL-3.0 |
-| `Java-WebSocket-1.5.4.jar` | Java-WebSocket，MIT |
-| `snakeyaml-2.0.jar` | SnakeYAML，Apache-2.0 |
-| `slf4j-api-2.0.7.jar` | SLF4J，MIT |
-| `jfxrt.jar`、`jfxswt.jar` | JavaFX（JDK 8 自带运行时），GPL-2.0 + Classpath Exception |
-| `jcef.jar` | JCEF / Chromium Embedded Framework，BSD-3-Clause（**本版已不使用**，见下） |
-| `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | LWJGL 2 定制构建，BSD-3-Clause |
+| 文件 | 组件 | 许可 | 取证情况 |
+|---|---|---|---|
+| `ViaVersion-4.7.0-1.20-pre2-SNAPSHOT.jar` | ViaVersion | GPL-3.0 | jar 根目录内含 LICENSE 全文 |
+| `ViaBackwards-4.7.0-1.20-pre1-SNAPSHOT.jar` | ViaBackwards | GPL-3.0 | 同属 ViaVersion 项目体系 |
+| `ViaRewind-2.0.4-SNAPSHOT.jar` | ViaRewind | GPL-3.0 | 同属 ViaVersion 项目体系 |
+| `Java-WebSocket-1.5.4.jar` | Java-WebSocket | MIT | Copyright (c) 2010-2020 Nathan Rajlich |
+| `snakeyaml-2.0.jar` | SnakeYAML | Apache-2.0 | jar 内含 META-INF/LICENSE.txt |
+| `slf4j-api-2.0.7.jar` | SLF4J | MIT | jar 内含 META-INF/LICENSE.txt，Copyright (c) 2004-2023 QOS.ch |
+| `jcef.jar` | JCEF / Chromium Embedded Framework | BSD-3-Clause | Copyright (c) 2008-2013 Marshall A. Greenblatt，部分 Copyright (c) 2006-2009 Google Inc. |
+| `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | LWJGL 2 定制构建 | BSD-3-Clause | Copyright (c) 2002-2008 Lightweight Java Game Library Project |
+| `jfxrt.jar`、`jfxswt.jar` | JavaFX 8 运行时 | **待核实** | jar 内无许可证文件；见下方说明 |
 
-> 注意：ViaVersion 系列是 GPL-3.0，与 LGPL-3.0 兼容但要求分发时保留其许可与源码获取方式。
+> **jfxrt.jar / jfxswt.jar 未取证。** 这两个 jar 内不含任何 LICENSE 或 NOTICE 条目，
+> Oracle 对 JavaFX 8 的分发条款随 JDK 版本不同而不同（历史上有 GPL-2.0 + Classpath Exception 与
+> Oracle Binary Code License 两种口径）。本项目**不在此断言其具体许可**，需要再分发前自行核实
+> 与所用 JDK 8 构建对应的条款，或改为由使用者的 JDK 提供。
+>
+> **代码仍在使用 JavaFX**：`management/music/MusicManager.java` 通过
+> `javafx.scene.media.MediaPlayer` 播放本地音乐文件，运行时需要 `jfxrt.jar` 在类路径上
+> （启动器 `libraries/soar/jfxrt/8/jfxrt-8.jar`）。`jfxswt.jar` 已无代码引用。
+> 因此去掉这些 jar 会破坏本地音乐播放功能。
+
+> **ViaVersion 系列是 GPL-3.0**，与 LGPL-3.0 属兼容方向但要求更严格：分发二进制时须一并提供其源码或获取方式。
+> 运行时它们以独立 jar 形式放在启动器 `libraries/` 下，不嵌入本项目 jar。
 
 ## 3. 字体
 
 位于 `src/main/resources/assets/minecraft/soar/fonts/`。
 
-| 文件 | 来源 | 许可 |
+| 文件 | 来源 | 许可 | 说明 |
+|---|---|---|---|
+| `MiSans-Regular.ttf`、`MiSans-Medium.ttf`、`MiSans-Demibold.ttf` | 小米 MiSans | 小米《MiSans 字体知识产权许可协议》 | 非 SPDX / 非 OSI 协议，见下 |
+| `MaterialSymbolsRounded.ttf` | Google Material Symbols | Apache-2.0 | 版权 Google LLC |
+| `Icon.ttf` | 上游作者 EldoD 自制 | 随本项目 / 上游代码 | 内部串为 `Copyright (c) 2022, EldoD`，非第三方资产 |
+
+**MiSans 使用说明（据小米官方协议）**
+
+- 允许：免费商用；**嵌入软件并随软件一同分发**；调整粗细与间距。
+- 禁止：对字形外观进行改编或二次开发；**单独再分发字体文件**；单独出租、再许可或售卖字体本身。
+- 要求：**在软件中特别注明使用了 MiSans 字体**。
+
+本项目已履行署名要求：主菜单界面左下角显示
+`SoarClient-Custom v<版本> · MiSans font © Xiaomi`（见 `gui/mainmenu/GuiSoarMainMenu.java`）。
+仓库中保留 MiSans 字体文件是为随软件嵌入，**不要把它们作为独立字体包再分发**。
+
+MaterialSymbolsRounded.ttf 属 Apache-2.0，允许再分发与闭源嵌入；署名非强制，本项目仍在此列明来源。
+
+## 4. 其它资源
+
+| 资源 | 位置 | 状态 |
 |---|---|---|
-| `MiSans-Regular.ttf`、`MiSans-Medium.ttf`、`MiSans-Demibold.ttf` | 小米 MiSans | 小米官方声明免费商用；随字体发布的许可条款见小米官网 |
-| `MaterialSymbolsRounded.ttf` | Google Material Symbols | Apache-2.0 |
-| `Icon.ttf` | 上游自带，来源未标注 | **未知，需自行确认后再分发** |
+| 机械键盘音效（78 个 wav） | `assets/minecraft/soar/mechvibes/` | **来源与许可未标注，待核实**。上游仓库即存在，不是本项目新增 |
+| 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | **来源未标注，待核实**。上游仓库即存在 |
+| `oof.wav` | `assets/minecraft/soar/oof.wav` | **来源未标注，待核实**。上游仓库即存在 |
+| 目标信息贴图（boom/nice/smash/ultra） | `assets/soar/targetinfo/` | **来源未标注，待核实**。本项目新增 |
+| 界面图标、背景、准星等 png | `assets/minecraft/soar/{icons,backgrounds,mainmenu,...}` | **来源未标注，待核实**。上游仓库即存在 |
 
-字体共约 23 MB。如果复用到自己的项目，请自行核对上述许可。
+上述「待核实」项目在再分发前需要确认原始出处；本项目不为其授权状态作任何保证。
 
-## 4. 音效
+## 5. 已从本项目移除的组件
 
-`src/main/resources/assets/minecraft/soar/hitfx/` 下 36 个 `.wav` 是命中特效音，
-`soundtitles/data.json` 配套的曲名表。这些文件的原始出处未在上游标注，
-**许可状态未知**，随源码一起提交仅因为程序运行时需要。
-
-## 5. 已从本版移除的第三方组件
-
-- **MCEF / JCEF**（内置浏览器）：CEF 运行库约 200 MB，上游下载源已停止服务，
-  本版删除了 `mcef` 包、`GuiWebBrowser`、`WebBrowserMod` 与相关下载代码。
-  `libs/jcef.jar` 仍留在仓库里以保持与上游的构建一致性，但代码不再引用它。
-- **微软登录旧界面**：改为系统浏览器 OAuth，删除了 JavaFX 弹窗相关类。
+- **HitFX 命中特效**：整个功能已删除（模组类、事件监听、渲染、音效播放、设置项、语言条目，以及
+  `assets/minecraft/soar/hitfx/` 下全部 wav）。其它命中反馈与战斗特效不受影响。
+- **MCEF / JCEF 内置浏览器**：CEF 运行库约 200 MB，上游下载源已停止服务。已删除 `mcef` 包、
+  `GuiWebBrowser`、`WebBrowserMod` 与相关下载代码。`libs/jcef.jar` 作为历史编译依赖保留，运行时不加载。
+- **微软登录旧界面**：`MicrosoftLoginScene`、`MicrosoftLoginWindow`，改为 `MicrosoftBrowserAuth`（系统浏览器 OAuth）。
+  `jfxswt.jar` 随之不再被代码引用；`jfxrt.jar` 仍被本地音乐播放（`MusicManager`）使用。
 
 ## 6. 源码内的 vendored 包
 
-以下是第三方代码被改名后并入 `me.eldodebug.soar` 包，**上游也没有保留原许可头**：
+以下第三方代码被改包名并入 `me.eldodebug.soar`，原项目源文件内没有保留许可头，
+本项目已在每个文件顶部补记版权与许可来源（不仿造原始声明，只标注真实上游与条款）：
 
-| 包 | 原项目 |
-|---|---|
-| `me/eldodebug/soar/viaversion/` | ViaVersion |
-| `me/eldodebug/soar/mp3agic/` | mp3agic（MIT） |
-| `me/eldodebug/soar/mobends/` | MoBends |
+| 包 | 原项目 | 许可 | 版权 |
+|---|---|---|---|
+| `me/eldodebug/soar/viaversion/` | ViaLoadingBase（含 ViaVersion 适配） | GPL-3.0 | ViaVersionMCP/ViaLoadingBase、ViaVersion |
+| `me/eldodebug/soar/mp3agic/` | mp3agic | MIT | Copyright (c) 2006-2017 Michael Patricios |
+| `me/eldodebug/soar/mobends/` | MoBends | MIT | Copyright (c) 2017 Iwo Plaza |
 
-如需严格合规，建议补回各自的许可文本。
+> `viaversion` 包实为 **ViaLoadingBase** 的改包名副本（`ViaLoadingBase`、`VLBTask`、`JLoggerToLog4j`、
+> `VLBBaseVersionProvider` 等类名来自该项目），该项目以 GPL-3.0 授权，因此该包按 **GPL-3.0** 对待，
+> 不是 MIT／LGPL。详见 [licenses/THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md)。
+
+## 7. 不应进入公开仓库的构建产物
+
+历史部署包内曾出现 DangoMusic 模块（GPL-3.0）的整包 class、其 `assets/dangomusic/` 资源、
+`META-INF/licenses/*` 以及明文 `firebase.properties`（含 apiKey 与数据库地址）。
+这些内容来自作者的本地部署环境，**不属于本项目源码，也不得随源码或发行包公开分发**。
+源码树中不存在 `firebase.properties`；`一键构建.bat` 在缝合阶段会把这些残留从产物中剔除。

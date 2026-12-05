@@ -67,7 +67,6 @@ public class ModManager {
 		mods.add(new GodbridgeAssistMod());
 
 		mods.add(new HealthDisplayMod());
-		mods.add(new HitFXMod());
 		mods.add(new HitBoxMod());
 		mods.add(new HitColorMod());
 		mods.add(new HitDelayFixMod());

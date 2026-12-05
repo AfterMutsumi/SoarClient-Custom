@@ -168,7 +168,11 @@ public class GuiSoarMainMenu extends GuiScreen {
 		}
 
 		nvg.drawText(copyright, sr.getScaledWidth() - (nvg.getTextWidth(copyright, 9, Fonts.REGULAR)) - 4, sr.getScaledHeight() - 12, new Color(255, 255, 255), 9, Fonts.REGULAR);
-		nvg.drawText("Soar Client v" + instance.getVersion(), 4, sr.getScaledHeight() - 12, new Color(255, 255, 255), 9, Fonts.REGULAR);
+
+		// MiSans 的许可协议要求「在软件中特别注明使用了 MiSans 字体」，左下角这行就是那个注记。
+		// 不要把字体文件单独再分发出去 —— 协议只允许随软件嵌入。
+		String brand = "SoarClient-Custom v" + instance.getVersion() + "  \u00b7  MiSans font \u00a9 Xiaomi";
+		nvg.drawText(brand, 4, sr.getScaledHeight() - 12, new Color(255, 255, 255), 9, Fonts.REGULAR);
 	}
 	
 	/** 壁纸比屏幕多画出去的像素，视差位移只能在这个范围内用掉。 */

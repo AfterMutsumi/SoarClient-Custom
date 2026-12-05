@@ -99,6 +99,25 @@ del /q "%W%\old\assets\minecraft\shaders\program\fogblur.json" 2>nul
 del /q "%W%\old\assets\minecraft\shaders\program\mica.fsh" 2>nul
 del /q "%W%\old\assets\minecraft\shaders\program\mica.json" 2>nul
 
+rem ---- 开源发行隔离：旧部署包里的这些内容不属于本项目，必须从产物中剔除 ----
+rem HitFX 功能已整体删除，源码与资源都不再有；旧部署包还带 36 个 wav，缝合时必须清掉。
+del /q "%W%\old\assets\minecraft\soar\hitfx\*.*" 2>nul
+rd /s /q "%W%\old\assets\minecraft\soar\hitfx" 2>nul
+rem DangoMusic 模块（GPL-3.0）整包 class 与资源来自作者本地部署环境，不是本项目源码。
+rd /s /q "%W%\old\me\sorihiko" 2>nul
+del /q "%W%\old\me\sorihiko\*.*" 2>nul
+rd /s /q "%W%\old\assets\dangomusic" 2>nul
+rem 明文 Firebase 凭据：上游 DangoMusic 明确不上传 Git，绝不能进发行包。
+del /q "%W%\old\firebase.properties" 2>nul
+rem DangoMusic 附带的第三方许可文本（Inter/JLayer/ZXing）与本项目无关，整个 licenses 目录在下面由新包覆盖。
+rem 早期 Token 登录方案残留，当前源码改由 AccountScene 原生实现，已无引用。
+del /q "%W%\old\me\eldodebug\soar\gui\mainmenu\impl\TokenLoginScene*.class" 2>nul
+del /q "%W%\old\me\eldodebug\soar\management\account\token\*.*" 2>nul
+rd /s /q "%W%\old\me\eldodebug\soar\management\account\token" 2>nul
+rem Stale classes removed from source but still present in the old jar (xcopy only overrides, never deletes).
+del /q "%W%\old\me\eldodebug\soar\management\mods\impl\HitFXMod.class" 2>nul
+del /q "%W%\old\me\eldodebug\soar\management\event\impl\EventSelfSound.class" 2>nul
+
 rem 源码目录已删但 build 里会留空目录，jar 会把它记进去，新包里就还带着空壳
 rd /s /q "%W%\new\me\eldodebug\soar\mcef" 2>nul
 rd /s /q "%W%\new\me\eldodebug\soar\management\download\file" 2>nul
@@ -109,6 +128,17 @@ xcopy /y /e /q /i "%W%\new\assets\minecraft" "%W%\old\assets\minecraft" >nul
 copy /y "%W%\new\META-INF\MANIFEST.MF" "%W%\old\META-INF\MANIFEST.MF" >nul
 copy /y "%W%\new\mixins.soar.json" "%W%\old\mixins.soar.json" >nul
 copy /y "%W%\new\mixins.soar.refmap.json" "%W%\old\mixins.soar.refmap.json" >nul
+rem 根目录那份 LICENSE.txt 是内嵌 mixin 带来的 MIT 文本，会盖住本项目的 LGPL 声明。删掉，换成项目自己的。
+del /q "%W%\old\LICENSE" 2>nul
+del /q "%W%\old\LICENSE.txt" 2>nul
+del /q "%W%\old\NOTICE" 2>nul
+del /q "%W%\old\NOTICE.txt" 2>nul
+copy /y "%~dp0LICENSE" "%W%\old\LICENSE" >nul
+copy /y "%~dp0NOTICE.md" "%W%\old\NOTICE.md" >nul
+rem 许可文本与第三方声明由构建产物提供，必须覆盖到缝合后的包里（旧包自带的是 DangoMusic 那份）。
+rd /s /q "%W%\old\META-INF\licenses" 2>nul
+xcopy /y /e /q /i "%W%\new\META-INF\licenses" "%W%\old\META-INF\licenses" >nul
+copy /y "%W%\new\META-INF\NOTICE.md" "%W%\old\META-INF\NOTICE.md" >nul
 
 pushd "%W%\old"
 del /q "%W%\stitched.jar" 2>nul

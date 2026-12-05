@@ -60,7 +60,7 @@ public class Soar {
 	
 	public Soar() {
 		name = "Soar";
-		version = "custom";
+		version = "Custom";
 	}
 	
 	public void start() {

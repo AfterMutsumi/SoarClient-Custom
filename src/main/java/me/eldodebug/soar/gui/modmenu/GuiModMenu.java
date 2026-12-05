@@ -589,7 +589,7 @@ public class GuiModMenu extends GuiScreen {
 
 		if(badgeAlpha > 0.004F) {
 
-			String version = "SoarClient " + instance.getVersion();
+			String version = "SoarClient-Custom";
 			float versionWidth = nvg.getTextWidth(version, 9, Fonts.MEDIUM) + 22;
 			float badgeX = contentX + contentWidth - versionWidth - 24 + badgeDx;
 			float badgeH = 22F;

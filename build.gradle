@@ -89,7 +89,10 @@ jar {
             it.isDirectory() ? it : zipTree(it)
         }
     }
+    // 内嵌依赖（mixin）自带根目录 LICENSE.txt，会盖住本项目自己的许可声明。
+    // 许可文本统一由下面的 licenses/ -> META-INF/licenses 提供。
     exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+    exclude 'LICENSE', 'LICENSE.txt', 'NOTICE', 'NOTICE.txt'
 }
 
 jar {
@@ -105,5 +108,14 @@ jar {
         from(project.zipTree(dep)) {
             exclude 'META-INF', 'META-INF/**'
         }
+    }
+
+    // 发行包必须自带许可与第三方声明，否则二进制分发不满足 LGPL/第三方义务。
+    // licenses/ 与仓库根 LICENSE/NOTICE.md 是唯一来源，避免两份文本各写一套。
+    from('licenses') {
+        into 'META-INF/licenses'
+    }
+    from('NOTICE.md') {
+        into 'META-INF'
     }
 }
