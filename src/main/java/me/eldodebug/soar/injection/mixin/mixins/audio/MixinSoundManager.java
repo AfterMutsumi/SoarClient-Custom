@@ -1,6 +1,7 @@
 package me.eldodebug.soar.injection.mixin.mixins.audio;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import me.eldodebug.soar.management.mods.impl.SoundSubtitlesMod;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.SoundManager;
-import paulscode.sound.SoundSystem;
 
 @Mixin(SoundManager.class)
 public abstract class MixinSoundManager {
@@ -35,12 +34,19 @@ public abstract class MixinSoundManager {
     
     private final List<String> pausedSounds = new ArrayList<>();
 
-    @Redirect(method = "pauseAllSounds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/SoundManager$SoundSystemStarterThread;pause(Ljava/lang/String;)V", remap = false))
-    private void onlyPauseSoundIfNecessary(@Coerce SoundSystem soundSystem, String sound) {
-        if (isSoundPlaying(playingSounds.get(sound))) {
-            soundSystem.pause(sound);
-            pausedSounds.add(sound);
+    @Redirect(method = "pauseAllSounds", at = @At(value = "INVOKE", target = "Ljava/util/Map;keySet()Ljava/util/Set;", remap = false))
+    private Set<String> onlyPausePlayingSounds(Map<String, ISound> sounds) {
+        Set<String> playing = new HashSet<>();
+
+        for (Map.Entry<String, ISound> entry : sounds.entrySet()) {
+            if (isSoundPlaying(entry.getValue())) {
+                playing.add(entry.getKey());
+            }
         }
+
+        pausedSounds.addAll(playing);
+
+        return playing;
     }
 
     @Redirect(method = "resumeAllSounds", at = @At(value = "INVOKE", target = "Ljava/util/Set;iterator()Ljava/util/Iterator;", remap = false))

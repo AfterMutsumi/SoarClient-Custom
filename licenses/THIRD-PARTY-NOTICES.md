@@ -33,14 +33,31 @@
 | SLF4J API | `slf4j-api-2.0.7.jar` | MIT | jar 内 `META-INF/LICENSE.txt`，Copyright (c) 2004-2023 QOS.ch |
 | JCEF | `jcef.jar` | BSD-3-Clause | Copyright (c) 2008-2013 Marshall A. Greenblatt；部分 Copyright (c) 2006-2009 Google Inc. |
 | LWJGL 2（定制构建） | `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | BSD-3-Clause | Copyright (c) 2002-2008 Lightweight Java Game Library Project |
-| JavaFX 8 | `jfxrt.jar`、`jfxswt.jar` | **待核实** | jar 内无 LICENSE / NOTICE；`jfxrt.jar` 仍被本地音乐播放使用 |
+| OpenJFX 8（Azul Zulu FX 构建） | `jfxrt.jar`、`jfxswt.jar` | GPL-2.0 + Classpath Exception | `licenses/GPL-2.0-CE-OpenJFX.txt` |
 
-**关于 jfxrt / jfxswt**：这两个 jar 内不含任何许可文本。Oracle JavaFX 8 在历史上存在
-「GPL-2.0 + Classpath Exception」与「Oracle Binary Code License（禁止独立再分发）」两种口径，
-本仓库**无法从 jar 本身确认**其适用条款。代码中仍在使用 JavaFX：
+**关于 jfxrt / jfxswt（已替换为 GPL-2.0+CE 版本）**：仓库内的这两个 jar 提取自
+**Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar`（9150720 B / sha1
+`d7050c5e0720c9878566d2c2e28fe32f5d41291c`）与 `jre/lib/jfxswt.jar`（33905 B / sha1
+`27f2f2aba558719c0ce4af28ac2714af878047f0`）。该构建的 `OPENJFX_LICENSE` 是
+GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0-CE-OpenJFX.txt`。
+两个 jar 内 `ORACLE PROPRIETARY` 字符串计数均为 0。
+
+替换前用的是 Oracle JDK 8 自带的 `jfxrt.jar`（18211499 B，17 处类文件头含
+`ORACLE PROPRIETARY/CONFIDENTIAL`），**不可再分发**，已移除。
+
+代码中仍在使用 JavaFX：
 `src/main/java/me/eldodebug/soar/management/music/MusicManager.java` 用 `javafx.scene.media.MediaPlayer`
 播放本地音乐，运行时依赖 `jfxrt.jar`；`jfxswt.jar` 已无引用。
-因此在核实并替换播放实现之前，不能直接从 `libs/` 移除 `jfxrt.jar`。
+
+**GPL-2.0 + CE 的义务**：Classpath Exception 允许把本库与独立模块链接后以自选条款分发，
+因此本项目整体仍按 LGPL-3.0 分发；但 JavaFX 本身若被修改须按 GPL-2.0 提供源码，
+未修改时须随发行包提供许可文本（已通过 `META-INF/licenses/` 提供）与源码获取途径
+（`https://openjfx.io` / `https://www.azul.com/downloads/`）。
+
+**已知限制**：JavaFX 原生库（`jfxmedia.dll`、`prism_*.dll`、`glass.dll`、`decora_sse.dll` 等）
+位于 JDK 的 `jre/bin`，不在上述两个 jar 内。Adoptium JDK 8 不含 JavaFX，仅把 jar 加入类路径
+无法初始化 JavaFX（实测 `Error initializing QuantumRenderer: no suitable pipeline found`）。
+需要本地音乐播放时须使用带 JavaFX 的 JDK（如 Zulu FX）。
 
 ---
 
@@ -138,4 +155,4 @@
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
 | BSD-3-Clause | LWJGL 2、JCEF |
 | 小米自定义协议 | MiSans 三个 ttf |
-| 待核实 | jfxrt.jar / jfxswt.jar；mechvibes 音效、soundtitles、oof.wav、targetinfo 贴图、界面 png |
+| 待核实 | mechvibes 音效、soundtitles、oof.wav、targetinfo 贴图、界面 png |

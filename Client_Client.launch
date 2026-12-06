@@ -12,5 +12,5 @@
     <stringAttribute key="org.eclipse.jdt.launching.PROGRAM_ARGUMENTS" value="--tweakClass me.eldodebug.soar.injection.mixin.SoarTweaker"/>
     <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="Client"/>
     <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-XX:-DisableExplicitGC -DFORGE_FORCE_FRAME_RECALC=true"/>
-    <stringAttribute key="org.eclipse.jdt.launching.WORKING_DIRECTORY" value="C:\Users\eldod\Documents\Workspace\Client\Client\run"/>
+    <stringAttribute key="org.eclipse.jdt.launching.WORKING_DIRECTORY" value="${workspace_loc:/Client}/run"/>
 </launchConfiguration>

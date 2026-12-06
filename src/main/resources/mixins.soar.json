@@ -74,7 +74,6 @@
       "network.MixinS3FPacketCustomPayload",
       "optifine.MixinLightMap",
       "render.MixinAmbientOcclusionFace",
-      "render.MixinBlockModelRenderer",
       "render.MixinEffectRenderer",
       "render.MixinEntityRenderer",
       "render.MixinInventoryEffectRenderer",

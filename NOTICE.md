@@ -26,17 +26,24 @@
 | `slf4j-api-2.0.7.jar` | SLF4J | MIT | jar 内含 META-INF/LICENSE.txt，Copyright (c) 2004-2023 QOS.ch |
 | `jcef.jar` | JCEF / Chromium Embedded Framework | BSD-3-Clause | Copyright (c) 2008-2013 Marshall A. Greenblatt，部分 Copyright (c) 2006-2009 Google Inc. |
 | `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | LWJGL 2 定制构建 | BSD-3-Clause | Copyright (c) 2002-2008 Lightweight Java Game Library Project |
-| `jfxrt.jar`、`jfxswt.jar` | JavaFX 8 运行时 | **待核实** | jar 内无许可证文件；见下方说明 |
+| `jfxrt.jar`、`jfxswt.jar` | JavaFX 8 运行时（Azul Zulu FX 构建） | GPL-2.0 + Classpath Exception | 见下方说明，全文在 `licenses/GPL-2.0-CE-OpenJFX.txt` |
 
-> **jfxrt.jar / jfxswt.jar 未取证。** 这两个 jar 内不含任何 LICENSE 或 NOTICE 条目，
-> Oracle 对 JavaFX 8 的分发条款随 JDK 版本不同而不同（历史上有 GPL-2.0 + Classpath Exception 与
-> Oracle Binary Code License 两种口径）。本项目**不在此断言其具体许可**，需要再分发前自行核实
-> 与所用 JDK 8 构建对应的条款，或改为由使用者的 JDK 提供。
+> **JavaFX jar 的来源与许可（已替换）。** 仓库内的 `libs/jfxrt.jar` 与 `libs/jfxswt.jar`
+> 取自 **Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar` 与 `jre/lib/jfxswt.jar`，
+> 该构建以 **GPL-2.0 + Classpath Exception** 授权，许可全文随发行包放在
+> `META-INF/licenses/GPL-2.0-CE-OpenJFX.txt`。
+>
+> 之前的版本用的是 Oracle JDK 8 自带的 `jfxrt.jar`（18149 KiB，类文件头含
+> `ORACLE PROPRIETARY/CONFIDENTIAL`），那份**不可再分发**，已从仓库移除。
 >
 > **代码仍在使用 JavaFX**：`management/music/MusicManager.java` 通过
-> `javafx.scene.media.MediaPlayer` 播放本地音乐文件，运行时需要 `jfxrt.jar` 在类路径上
-> （启动器 `libraries/soar/jfxrt/8/jfxrt-8.jar`）。`jfxswt.jar` 已无代码引用。
-> 因此去掉这些 jar 会破坏本地音乐播放功能。
+> `javafx.scene.media.MediaPlayer` 播放本地音乐文件。`jfxswt.jar` 已无代码引用。
+>
+> **已知限制**：JavaFX 的原生库（`jfxmedia.dll`、`prism_*.dll`、`glass.dll` 等）随 JDK 的
+> `jre/bin` 一起分发，不在这两个 jar 内。本项目使用的 Adoptium JDK 8 不含 JavaFX，
+> 因此仅把 jar 放进类路径时 JavaFX 无法初始化（实测报
+> `Error initializing QuantumRenderer: no suitable pipeline found`，换成 Zulu 版 jar 同样如此）。
+> 本地音乐播放要真正可用，需要把 JDK 换成带 JavaFX 的构建（如 Zulu FX）。此限制在替换前即已存在。
 
 > **ViaVersion 系列是 GPL-3.0**，与 LGPL-3.0 属兼容方向但要求更严格：分发二进制时须一并提供其源码或获取方式。
 > 运行时它们以独立 jar 形式放在启动器 `libraries/` 下，不嵌入本项目 jar。

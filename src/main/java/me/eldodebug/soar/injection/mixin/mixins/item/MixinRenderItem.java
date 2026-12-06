@@ -1,6 +1,7 @@
 package me.eldodebug.soar.injection.mixin.mixins.item;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.eldodebug.soar.management.mods.impl.GlintColorMod;
 import me.eldodebug.soar.management.mods.impl.ShinyPotsMod;
-import me.eldodebug.soar.utils.EnumFacings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.resources.model.IBakedModel;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 
 @Mixin(RenderItem.class)
@@ -29,6 +28,7 @@ public abstract class MixinRenderItem {
 	public abstract void renderModel(IBakedModel model, int color);
 	
 	@Shadow
+	@Final
     private TextureManager textureManager;
 	
 	@Overwrite
@@ -86,8 +86,4 @@ public abstract class MixinRenderItem {
         GlStateManager.enableDepth();
 	}
 	
-    @Redirect(method = "renderModel(Lnet/minecraft/client/resources/model/IBakedModel;ILnet/minecraft/item/ItemStack;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
-    private EnumFacing[] renderModel$getCachedArray() {
-        return EnumFacings.FACINGS;
-    }
 }

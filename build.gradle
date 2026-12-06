@@ -84,15 +84,15 @@ processResources {
 
 jar {
     dependsOn configurations.compile
-    from {
-        configurations.embed.collect {
-            it.isDirectory() ? it : zipTree(it)
-        }
-    }
+    // 排除必须写在内嵌依赖这一层：写在任务级会连本项目自己的 LICENSE/NOTICE 一起挡掉。
     // 内嵌依赖（mixin）自带根目录 LICENSE.txt，会盖住本项目自己的许可声明。
-    // 许可文本统一由下面的 licenses/ -> META-INF/licenses 提供。
-    exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
-    exclude 'LICENSE', 'LICENSE.txt', 'NOTICE', 'NOTICE.txt'
+    from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
+        exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+        exclude 'LICENSE', 'LICENSE.txt', 'NOTICE', 'NOTICE.txt'
+    }
+    // 本项目自己的许可与第三方声明（与一键构建缝合出的部署包结构一致）。
+    from('LICENSE')
+    from('NOTICE.md')
 }
 
 jar {
@@ -107,6 +107,9 @@ jar {
     configurations.embed.each { dep ->
         from(project.zipTree(dep)) {
             exclude 'META-INF', 'META-INF/**'
+            // 这里也展开了一次内嵌依赖，同样的根目录许可文件要再挡一次，
+            // 否则内嵌 mixin 的 LICENSE.txt（MIT）会跟着进包根目录。
+            exclude 'LICENSE', 'LICENSE.txt', 'NOTICE', 'NOTICE.txt'
         }
     }
 

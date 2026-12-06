@@ -35,7 +35,6 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
 
 @Mixin(World.class)
 public abstract class MixinWorld implements IMixinWorld {
@@ -86,7 +85,7 @@ public abstract class MixinWorld implements IMixinWorld {
 		return isChunkLoaded(x, z, allowEmpty);
 	}
 	
-    @ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("STORE"), ordinal = 1)
+    @ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("HEAD"), argsOnly = true)
     private boolean checkIfWorldIsRemoteBeforeForceUpdating(boolean isForced) {
         return isForced && !this.isRemote;
     }
@@ -96,11 +95,6 @@ public abstract class MixinWorld implements IMixinWorld {
         if (entityIn instanceof EntityTNTPrimed || entityIn instanceof EntityFallingBlock || entityIn instanceof EntityItem || entityIn instanceof EntityFX) {
             cir.setReturnValue(list);
         }
-    }
-    
-    @Redirect(method = "getHorizon", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/WorldProvider;getHorizon()D", remap = false))
-    private double alwaysZero(WorldProvider worldProvider) {
-        return 0.0D;
     }
     
     @ModifyArg(method = "checkLightFor", at = @At(value="INVOKE", target="Lnet/minecraft/world/World;isAreaLoaded(Lnet/minecraft/util/BlockPos;IZ)Z", ordinal=0), index=1)
