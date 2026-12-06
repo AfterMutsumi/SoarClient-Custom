@@ -3,16 +3,19 @@ package me.eldodebug.soar.debug;
 import me.eldodebug.soar.Soar;
 import me.eldodebug.soar.gui.modmenu.GuiModMenu;
 import me.eldodebug.soar.gui.modmenu.category.Category;
+import me.eldodebug.soar.gui.modmenu.category.impl.HomeCategory;
 import me.eldodebug.soar.gui.modmenu.category.impl.ModuleCategory;
 import me.eldodebug.soar.gui.modmenu.category.impl.MusicCategory;
 import me.eldodebug.soar.gui.modmenu.category.impl.SettingCategory;
 import me.eldodebug.soar.logger.SoarLogger;
+import me.eldodebug.soar.management.nanovg.font.Fonts;
 import me.eldodebug.soar.management.mods.impl.FPSBoostMod;
 import me.eldodebug.soar.management.mods.impl.MenuBlurMod;
 import me.eldodebug.soar.management.profile.MenuPrefs;
 import me.eldodebug.soar.management.language.Language;
 import me.eldodebug.soar.management.mods.Mod;
 import me.eldodebug.soar.management.mods.ModManager;
+import me.eldodebug.soar.utils.MathUtils;
 import me.eldodebug.soar.utils.SearchUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -611,7 +614,34 @@ public class UiCapture {
             case 800:
                 logInputClickResult("click-after-shrink");
                 break;
-            case 802:
+            // ---- 首页两处可点区域 ----
+            // 这两块的命中矩形都由 HomeCategory 自己算，所以直接喂设计坐标，
+            // 让 GuiModMenu 那层照常做 scaled -> design 的换算，测的就是真实链路。
+            case 806:
+                probeHomeMusicCard(mc);
+                break;
+            case 810:
+                logHomeProbeResult("click-music-card");
+                break;
+            case 814:
+                probeVersionPill(mc);
+                break;
+            case 818:
+                logHomeProbeResult("click-version-pill");
+                break;
+            case 822:
+                shot("ui-changelog");
+                break;
+            case 826:
+                // 悬浮窗开着的时候整支鼠标事件都被它接管，留着会挡住后面收尾
+                if (mc.currentScreen instanceof GuiModMenu) {
+                    GuiModMenu menu = (GuiModMenu) mc.currentScreen;
+                    if (menu.isChangelogOverlayOpen()) {
+                        menu.closeChangelogOverlay();
+                    }
+                }
+                break;
+            case 832:
                 // 序列跑完必须自己退：留足余量让最后一张截图落盘，再走
                 // Minecraft.shutdown()。它会把 running 置 false，主循环退出后
                 // 由 shutdownMinecraftApplet 存盘并 System.exit(0)，与玩家点
@@ -623,6 +653,133 @@ public class UiCapture {
                 break;
         }
     }
+
+    /**
+     * 点首页右上那张播放卡的空白处。
+     *
+     * <p>命中矩形由 HomeCategory.getMusicCardLayout 现算，这里按同一套公式重建，
+     * 取卡片左下角（控制按钮在正中，左下必然空白），点中应当跳到音乐分类。</p>
+     */
+    private static void probeHomeMusicCard(Minecraft mc) {
+
+        if (!prepareHome(mc)) {
+            return;
+        }
+
+        GuiModMenu menu = (GuiModMenu) mc.currentScreen;
+        Category home = menu.getCategoryByClass(HomeCategory.class);
+
+        // 公式与 HomeCategory 同源：MARGIN=24、GAP=14、hero 高 clamp(0.42,148,196)。
+        float contentWidth = home.getWidth() - 48F;
+        float contentHeight = (home.getY() + home.getHeight() - 16F) - (home.getY() + 16F);
+        float heroHeight = MathUtils.clamp(contentHeight * 0.42F, 148F, 196F);
+        float heroWidth = Math.max(300F, Math.min(contentWidth - 260F, (contentWidth - 14F) * 0.58F));
+        float cardX = home.getX() + 24F + heroWidth + 14F;
+        float cardY = home.getY() + 16F;
+        float cardWidth = contentWidth - heroWidth - 14F;
+
+        // 左下角往里收，避开底部的上一首/播放/下一首三颗按钮
+        float designX = cardX + 16F;
+        float designY = cardY + heroHeight - 12F;
+
+        probeBefore = menu.getCurrentCategory();
+        probeChangelogBefore = menu.isChangelogOverlayOpen();
+        menu.mouseClicked(menu.toScreenX(designX), menu.toScreenY(designY), 0);
+        probeAfter = menu.getCurrentCategory();
+        probeChangelogAfter = menu.isChangelogOverlayOpen();
+
+        SoarLogger.info("[uicapture] click-music-card rect=(" + cardX + "," + cardY
+            + "," + cardWidth + "," + heroHeight + ") design=(" + designX + "," + designY + ")"
+            + " before=" + probeBefore.getName() + " after=" + probeAfter.getName());
+    }
+
+    /**
+     * 点首页 hero 卡上的版本胶囊，应当打开更新内容悬浮窗。
+     *
+     * <p>胶囊矩形同样由 HomeCategory.mouseClicked 现算，公式抄自同一处。</p>
+     */
+    private static void probeVersionPill(Minecraft mc) {
+
+        if (!prepareHome(mc)) {
+            return;
+        }
+
+        GuiModMenu menu = (GuiModMenu) mc.currentScreen;
+        Category home = menu.getCategoryByClass(HomeCategory.class);
+
+        float contentWidth = home.getWidth() - 48F;
+        float contentHeight = (home.getY() + home.getHeight() - 16F) - (home.getY() + 16F);
+        float heroHeight = MathUtils.clamp(contentHeight * 0.42F, 148F, 196F);
+        float avatarSize = MathUtils.clamp(heroHeight * 0.40F, 52F, 76F);
+        float textX = home.getX() + 24F + 22F + avatarSize + 18F;
+        float textY = (home.getY() + 16F) + (heroHeight / 2F) - 38F;
+        float pillWidth = Soar.getInstance().getNanoVGManager()
+            .getTextWidth("SoarClient-Custom", 9.5F, Fonts.MEDIUM) + 22F;
+
+        float designX = textX + (pillWidth / 2F);
+        float designY = textY + 46F + 11F;
+
+        probeBefore = home;
+        probeChangelogBefore = menu.isChangelogOverlayOpen();
+        menu.mouseClicked(menu.toScreenX(designX), menu.toScreenY(designY), 0);
+        probeAfter = menu.getCurrentCategory();
+        probeChangelogAfter = menu.isChangelogOverlayOpen();
+
+        SoarLogger.info("[uicapture] click-version-pill pill=(" + textX + "," + (textY + 46F)
+            + "," + pillWidth + ",22) design=(" + designX + "," + designY + ")"
+            + " overlay=" + probeChangelogBefore + "->" + probeChangelogAfter);
+    }
+
+    /** 两次探针都要求菜单开着且停在首页；不满足就当场补到首页。 */
+    private static boolean prepareHome(Minecraft mc) {
+
+        if (!(mc.currentScreen instanceof GuiModMenu)) {
+            SoarLogger.info("[uicapture] home probe skipped: no mod menu");
+            return false;
+        }
+
+        GuiModMenu menu = (GuiModMenu) mc.currentScreen;
+        Category home = menu.getCategoryByClass(HomeCategory.class);
+
+        if (home == null) {
+            SoarLogger.info("[uicapture] home probe skipped: no home category");
+            return false;
+        }
+
+        if (menu.isChangelogOverlayOpen()) {
+            menu.closeChangelogOverlay();
+        }
+
+        menu.setCurrentCategory(home);
+        return true;
+    }
+
+    /**
+     * 打印一次探针结果。
+     *
+     * <p>点击那一步只记现场，判定和落日志分开，避免同一步里既点又判、日志混在一起
+     * 分不清是哪次点击产生的。</p>
+     */
+    private static void logHomeProbeResult(String label) {
+
+        if (probeBefore == null || probeAfter == null) {
+            SoarLogger.info("[uicapture] " + label + " result: no probe recorded");
+            return;
+        }
+
+        boolean navigated = probeAfter != probeBefore;
+
+        SoarLogger.info("[uicapture] " + label + " result"
+            + " from=" + probeBefore.getName()
+            + " to=" + probeAfter.getName()
+            + " navigated=" + navigated
+            + " overlay=" + probeChangelogBefore + "->" + probeChangelogAfter);
+    }
+
+    private static Category probeBefore;
+    private static Category probeAfter;
+    private static boolean probeChangelogBefore;
+    private static boolean probeChangelogAfter;
 
     /** 尺寸动画取证前保存的原始菜单缩放，序列末尾还原。 */
     private static float savedScale = 1.0F;
