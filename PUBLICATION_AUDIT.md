@@ -1,6 +1,6 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（git 仓库 https://github.com/AfterMutsumi/SoarClient-Dango，当前 PRIVATE，分支 main）
+审计对象：`D:/DSH lele/dango`（git 仓库 https://github.com/AfterMutsumi/SoarClient-Custom，当前 PRIVATE，分支 main）
 审计时间：2026-12-06；构建号：一键构建产物 sha1 `06d6ed46abe6a6c52c711c21565d8b4f3ac1dd47` / 29073915 B
 
 ---
@@ -147,7 +147,7 @@
 不建议现在发。C2（音效与贴图授权未取证）在二进制分发里风险比源码更直接——源码里的资源同样受版权约束，但二进制包会被当作「SoarClient-Custom 的正式发行物」。建议先把这个查清。
 
 **Q3：仓库现在能转公开吗？**
-技术上可以（一切就绪，`git status` 干净，无双提交历史泄漏）。但**公开是维护者的决定，我不代做**。另：仓库名仍叫 `SoarClient-Dango`，与项目名 `SoarClient-Custom` 不一致，转公开前建议一并改名。
+技术上可以（一切就绪，`git status` 干净，无双提交历史泄漏）。但**公开是维护者的决定，我不代做**。仓库名已改为 `SoarClient-Custom`，与项目名一致。
 
 **Q4：还能继续改什么？**
 高风险低收益的都做完了。剩下的都是需要外部信息或维护者拍板的：C2/C5 授权取证、C4 换 JDK。**代码层面没有已知的、有证据支持的待修项。**
