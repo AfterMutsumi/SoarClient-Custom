@@ -80,3 +80,6 @@ blur渲染源码.txt
 blur调用链报告.txt
 blur调用链说明.txt
 模糊调用链-全部源码.txt
+# 构建脚本本机配置与日志，不进仓库
+build-config.ini
+logs/
