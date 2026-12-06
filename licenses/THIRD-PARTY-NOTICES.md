@@ -115,7 +115,7 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 
 | 资源 | 路径 | 状态 |
 |---|---|---|
-| 机械键盘音效 78 wav | `assets/minecraft/soar/mechvibes/` | **已取证：Personal use only，不可再分发**（详见 `NOTICE.md` 第 4.1 节） |
+| 机械键盘音效 78 wav | 原 `assets/minecraft/soar/mechvibes/` | **已删除**。原音色包为 Personal use only，不可再分发，整个 Mechvibes 功能已移除（详见 `NOTICE.md` 第 4.1 节） |
 | 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | 与上游同名文件内容完全相同（差异仅 CRLF；去 CR 后 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`）；上游未标注出处 |
 | `oof.wav` | `assets/minecraft/soar/oof.wav` | 与上游同名文件逐字节相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；上游未标注出处 |
 | 目标信息贴图 4 png | `assets/soar/targetinfo/{boom,nice,smash,ultra}.png` | 上游没有；与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致，授权随该发行物继承 |
@@ -158,5 +158,5 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
 | BSD-3-Clause | LWJGL 2（曾用的 JCEF 已随内置浏览器移除） |
 | 小米自定义协议 | MiSans 三个 ttf |
-| 不可再分发（Personal use only） | mechvibes 78 个键盘/鼠标音效 wav |
+| 已删除（原为 Personal use only） | mechvibes 78 个键盘/鼠标音效 wav，功能整体移除 |
 | 出处未标注（上游既有资产） | soundtitles/data.json、oof.wav、targetinfo 4 png、界面 png 58 张 |

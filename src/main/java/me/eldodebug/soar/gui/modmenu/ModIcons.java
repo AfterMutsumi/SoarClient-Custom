@@ -158,7 +158,6 @@ public final class ModIcons {
 		put("JumpCircleMod", MaterialIcons.RING_VOLUME);
 		put("JumpResetIndicatorMod", MaterialIcons.REPLAY);
 		put("KillSoundsMod", MaterialIcons.VOLUME_UP);
-		put("MechvibesMod", MaterialIcons.KEYBOARD);
 		put("NameDisplayMod", MaterialIcons.BADGE);
 		put("NameProtectMod", MaterialIcons.SHIELD);
 		put("NametagMod", MaterialIcons.LABEL);
