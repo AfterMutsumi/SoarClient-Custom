@@ -98,7 +98,7 @@
 
 **图片：** `src/main/resources` 下 62 个 png，逐个与上游 `Legacy-SoarClient` 比对，**58 个逐字节相同、0 个不同**，剩余 4 个是本仓库独有的 `assets/soar/targetinfo/{boom,nice,smash,ultra}.png`，与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致（`d9235d6e…` / `d589032a…` / `bc31177e…` / `7611d1db…`）。即没有一张图是本项目自绘的。
 
-**其它资源：** `oof.wav` 与上游 `cmp` 相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；`soundtitles/data.json` 与上游 8386/8587 B 的差异只是 CRLF，去 CR 后双方 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`。
+**其它资源：** `oof.wav` 与上游 `cmp` 相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；`soundtitles/data.json` 与上游 8369/8587 B 的差异只是 CRLF，去 CR 后双方 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`。
 
 **键盘/鼠标音效（本轮唯一的新发现，是真实授权风险）：** 功能是上游自带的 Mechvibes 模组，78 个 wav 与上游逐字节相同。但逐包核对后确认这些音效**不可再分发**：
 
