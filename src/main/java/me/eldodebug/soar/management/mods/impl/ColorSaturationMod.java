@@ -25,6 +25,10 @@ public class ColorSaturationMod extends Mod {
 	private float prevBrightness;
 	private float prevContrast;
 	private int prevWidth, prevHeight;
+	// 新建 ShaderGroup 后必须无条件重发一次 uniform：
+	// 新 group 的着色器只有 json 里声明的默认值，prev* 又刚好被同步成当前值，
+	// 光靠 prev != current 判断会让 uniform 永远发不出去。
+	private boolean uniformsDirty = true;
 	
 	private NumberSetting hueSetting = new NumberSetting(TranslateText.HUE, this, 0, 0, 1.0, false);
 	private NumberSetting brightnessSetting = new NumberSetting(TranslateText.BRIGHTNESS, this, 0.5, 0, 1.0, false);
@@ -58,12 +62,13 @@ public class ColorSaturationMod extends Mod {
 			try {
 				group = new ShaderGroup(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), colorsaturation);
 				group.createBindFramebuffers(mc.displayWidth, mc.displayHeight);
+				uniformsDirty = true;
 			} catch(JsonSyntaxException | IOException error) {
 				error.printStackTrace();
 			}
 		}
 		
-		if(prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
+		if(uniformsDirty || prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
 			((IMixinShaderGroup) group).getListShaders().forEach((shader) -> {
 				
 				ShaderUniform hueUniform = shader.getShaderManager().getShaderUniform("hue");
@@ -92,6 +97,7 @@ public class ColorSaturationMod extends Mod {
 			prevSaturation = saturation;
 			prevBrightness = brightness;
 			prevContrast = contrast;
+			uniformsDirty = false;
 		}
 		
 		event.getGroups().add(group);
@@ -101,5 +107,6 @@ public class ColorSaturationMod extends Mod {
 	public void onEnable() {
 		super.onEnable();
 		group = null;
+		uniformsDirty = true;
 	}
 }
