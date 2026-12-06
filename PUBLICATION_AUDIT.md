@@ -132,16 +132,16 @@
 ### D-1 独立构建（不带缝合）
 
 - `gradlew.bat build --offline`（JDK8）：`BUILD SUCCESSFUL in 10s`，`EXIT=0`。
-- 产物 `build/libs/SoarClient-Release.jar` 29078123 B（B-5 清理后重测）。
+- 产物 `build/libs/SoarClient-Release.jar` 29082177 B（B-6 文档更新后重测；B-5 清理时那次为 29078123 B，差异来自 NOTICE.md 变长）。
 - 根目录条目：`LICENSE`、`NOTICE.md`、`mixins.soar.json`、`mixins.soar.refmap.json`（**无多余 LICENSE.txt**）。
 - `META-INF/licenses/` 14 项。
 
 ### D-2 一键构建（缝合 + 部署 + 同步）
 
-- 五步全过，输出 `size = 29073915` / `sha1 = 06d6ed46abe6a6c52c711c21565d8b4f3ac1dd47` / 「分发包已更新」。
-- **五处一致**（实测）：PCL 部署 jar、分发包 jar、PCL 版本 json、分发包版本 json、分发包 `install.bat` 内校验值。
-- 部署 jar 1726 条目，根目录只 `LICENSE`(7817)/`NOTICE.md`(7883)/两个 mixin json；`META-INF/licenses/` 14 项。
-- `find src -newer <jar>` = 0，源码无未打包改动。
+- 五步全过，输出 `size = 29077969` / `sha1 = 40aef1bb1b6005be564e4b33492c0e535f2d173a` / 「分发包已更新」。（B-6 文档更新后的重测；B-5 清理时那次为 29073915 / `06d6ed46…`，差异只是打包进去的 NOTICE.md 变长。）
+- **五处一致**（实测）：PCL 部署 jar 29077969 B / 同 sha1、分发包 jar 同、PCL 版本 json 第 662-663 行、分发包版本 json、分发包 `install.bat` 第 103/105 行。
+- 部署 jar 根目录只 `LICENSE`(7817)、`NOTICE.md`(11263)、两个 mixin json；`META-INF/NOTICE.md` 同 11263 B，含新增的 4.1 节。
+- 实机重跑：`[uicapture] sequence complete, shutting down`（12:58:45），`Mixin apply failed` **0**，中文输入 `len=2` 通过，无贴图/音效加载失败。
 
 ### D-3 敏感性清零（`jar tf` 实测）
 
