@@ -92,18 +92,38 @@
 
 ---
 
+### B-6 资产与音效的出处取证（逐件比对，消灭「待核实」）
+
+对仓库内全部非代码资产做了一次逐件溯源，目的是把上一轮遗留的「待核实」项变成确定结论。
+
+**图片：** `src/main/resources` 下 62 个 png，逐个与上游 `Legacy-SoarClient` 比对，**58 个逐字节相同、0 个不同**，剩余 4 个是本仓库独有的 `assets/soar/targetinfo/{boom,nice,smash,ultra}.png`，与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致（`d9235d6e…` / `d589032a…` / `bc31177e…` / `7611d1db…`）。即没有一张图是本项目自绘的。
+
+**其它资源：** `oof.wav` 与上游 `cmp` 相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；`soundtitles/data.json` 与上游 8386/8587 B 的差异只是 CRLF，去 CR 后双方 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`。
+
+**键盘/鼠标音效（本轮唯一的新发现，是真实授权风险）：** 功能是上游自带的 Mechvibes 模组，78 个 wav 与上游逐字节相同。但逐包核对后确认这些音效**不可再分发**：
+
+1. 应用本体 MIT（`hainguyents13/mechvibes`，Copyright (c) 2021 Hai Nguyen），音色包不在 MIT 之下。
+2. `https://mechvibes.com/terms` 原文：「**Personal use packs may not be redistributed or used commercially**」。
+3. 下载本地对应音色包读包内 `LICENSE.txt`：NK Cream、HyperX Aqua、Topre Purple 三份均为 `Personal use only.`。
+4. 本地文件确实出自这些包：`nk_cream/`、`hyperX_aqua/` 各 11 个 wav 的时长与该包 `config.json` 的按键时间跨度逐一精确相等（差值 0.0000），`nk_cream/1.wav` 对包内拼接音频对应段的归一化包络相关系数 0.9464。
+5. 其余 4 个轴体与 `mouse.wav` 未定位到具体包，按同一站点条款同样不能默认可再分发。
+
+该项已升级为 **C2 / 高**，处置方式仍待维护者裁定。详细证据链写在 `NOTICE.md` 第 4.1 节。
+
+---
+
 ## C. 剩余风险（未解决 / 需维护者拍板）
 
 | # | 风险 | 等级 | 现状 |
 |---|---|---|---|
 | C1 | ~~`libs/jcef.jar` 留在 `libs/` 但零引用~~ → **已处理** | — | 维护者裁定「没用到的直接去除」。`libs/jcef.jar`（173068 B）、`libs/jfxswt.jar`（33905 B）、`libs/Java-WebSocket-1.5.4.jar`（139344 B）、`libs/slf4j-api-2.0.7.jar`（63635 B）已全部删除：前两者源码与编译产物引用数 0；后两者的 `org/slf4j`、`java_websocket` 引用在全部 7 个剩余 jar 与客户端 jar 的 1274 个 class 里计数为 0，唯一引用者是 ViaVersion 的 Velocity 平台类（本项目不加载）。两份版本清单里的 `soar:jcef:1.0`、`soar:jfxswt:8`、`soar:java-websocket:1.5.4`、`soar:slf4j-api:2.0.7` 条目一并移除，`libs/` 从 11 个减到 7 个。`licenses/BSD-3-Clause-JCEF.txt` 随之删除 |
-| C2 | `assets/minecraft/soar/mechvibes/` 77 个 wav、`oof.wav`、`soundtitles/data.json`、`assets/soar/targetinfo/{boom,nice,smash,ultra}.png`、其余界面 png —— **授权未取证** | 中 | 逐文件 md5 比对上游（见 B-5）：清理前 79 个 wav **全部与上游字节相同**，0 个本仓库自加；清理前 75 个 png 中 71 个与上游相同，剩下 4 个是 targetinfo 的 boom/nice/smash/ultra，**与参考版 jar 内同名文件 md5 完全一致**。即没有一张图、一个音效是本仓库自绘/自制的。B-5 之后又删了 13 张零引用 png。文档中已标「待核实」（指上游本身的授权来源），**处置由维护者拍板** |
+| C2 | `assets/minecraft/soar/mechvibes/` 78 个 wav —— **授权已取证：Personal use only，不可再分发** | **高** | 逐文件比对见 B-6。58 张 png 全部与上游逐字节相同（0 张自绘），不涉新增授权；`oof.wav`、`soundtitles/data.json` 与上游逐字节/内容相同。**唯一硬风险是键盘音效**：本地 `nk_cream/`、`hyperX_aqua/`、`topre_purple/` 已实测对应到 mechvibes.com 的音色包，包内 `LICENSE.txt` 均为 `Personal use only.`，站点条款明写「Personal use packs may not be redistributed」。**处置须维护者拍板**（删除 / 换可再分发音色 / 要求使用者自备），见 `NOTICE.md` 4.1 |
 | C3 | 内置浏览器不可用 | 中 | 缺 CEF 原生运行库；`DownloadManager` 里原有下载逻辑已被移除（注释保留说明）。不是本次引入 |
 | C4 | 本地音乐播放不可用 | 中 | 见 B-2，缺 JavaFX 原生库，需换 JDK，非代码问题 |
 | C5 | `Icon.ttf`（5 个字体之一）来源不明 | 低 | 文档标「EldoD 自制非第三方」，未独立取证。MiSans 已按小米协议写明允许/禁止/署名 |
 | C6 | 数据库/账号模块的 `tokenlogin` i18n 键仍在（`TranslateText.java:204-205` 与三语 properties） | 低 | `TokenLoginScene` 类已删，`AccountScene` 仍引用这些键做 UI 标签。**功能可用**（走正版微软登录），无凭据泄漏 |
 | C7 | `DangoMusicApi.class` 仍在包里 | 设计如此 | 它是反射桥，`me.sorihiko.*` 外挂模块已从包内移除；运行期实测抛 `ClassNotFoundException` 后静默降级（`available=false`），不崩溃。这是「对接网易云但自己不打包它」的预期行为 |
-| C8 | 上游 `mechvibes` 音效包许可 | 中 | 与 C2 同源，一并待核实 |
+| C8 | ~~上游 `mechvibes` 音效包许可~~ → **已取证** | — | 与 C2 合并。结论：应用本体 MIT，音色包各自授权且实测为 `Personal use only`。证据见 `NOTICE.md` 4.1：三份包内 `LICENSE.txt` 原文、站点条款原文、11 个 wav 时长与包 `config.json` 逐一精确相等、包络相关系数 0.9464。剩余 4 个轴体与 `mouse.wav` 未定位到具体包，按同一站点条款不能默认可再分发 |
 
 ---
 
@@ -141,16 +161,16 @@
 ## E. 发布判断（5 问）
 
 **Q1：源码可以公开吗？**
-可以。LGPL-3.0 继承链完整，衍生声明到位，第三方许可逐项落文档，密钥与个人路径清零，无用依赖与零引用资源已按维护者裁定清理。剩余前置只有 C2/C5 两个「授权来源待核实」——它们属于上游既有资源的出处问题，不是本仓库新增代码的问题。
+**技术上可以，但会与 C2 冲突。** 除 C2 外的条件都已满足：LGPL-3.0 继承链完整，衍生声明到位，第三方许可逐项落文档，密钥与个人路径清零，无用依赖与无引用资源已清理，资产出处已逐件取证（B-6）。C5（`Icon.ttf` 来源）仍是低等级待核实。**卡住的是 C2**：78 个键盘音效已取证为 `Personal use only`，仓库公开即等于再分发。这一点与旧判断不同——旧判断按「上游既有资源、不是本仓库新增代码」豁免，但再分发行为发生在**本仓库**，义务就在本仓库。要么先处理 C2，要么公开时明确接受该风险并删除音效。
 
 **Q2：可以发二进制 Release 吗？**
-不建议现在发。C2（音效与贴图授权未取证）在二进制分发里风险比源码更直接——源码里的资源同样受版权约束，但二进制包会被当作「SoarClient-Custom 的正式发行物」。建议先把这个查清。
+**不可以**，直到 C2 解决。二进制包会把 78 个 `Personal use only` 的 wav 一起发给所有下载者，且会被当作 SoarClient-Custom 的正式发行物，风险比源码公开更直接。解决方式三选一（维护者拍板）：删掉 Mechvibes 模组与 `assets/minecraft/soar/mechvibes/`；换成 CC0/CC BY 的可再分发键盘音色；或保留模组但要求使用者自备音效文件、仓库与发行包内不含音效。
 
 **Q3：仓库现在能转公开吗？**
-技术上可以（一切就绪，`git status` 干净，无双提交历史泄漏）。但**公开是维护者的决定，我不代做**。仓库名已改为 `SoarClient-Custom`，与项目名一致。
+工程条件全部就绪（`git status` 干净、无个人路径、无凭据、无构建产物、无双提交历史泄漏），唯一的阻塞是 Q1 讲过的 C2。**公开与否是维护者的决定，我不代做**。仓库名已改为 `SoarClient-Custom`，与项目名一致，仍是私有。
 
 **Q4：还能继续改什么？**
-高风险低收益的都做完了。剩下的都是需要外部信息或维护者拍板的：C2/C5 授权取证、C4 换 JDK。**代码层面没有已知的、有证据支持的待修项。**
+高风险低收益的都做完了。剩下的都要维护者拍板或外部条件：C2 音效处置、C5 `Icon.ttf` 取证、C4 换带 JavaFX 的 JDK 才能恢复本地音乐。**代码层面没有已知的、有证据支持的待修项。**
 
 **Q5：有什么必须如实告诉使用者？**
-三条：本地音乐播放不可用（缺 JavaFX 原生库）；内置浏览器不可用（缺 CEF 运行库）；网易云对接需要外部 DangoMusic 模块，否则静默降级。这三条已写进 `NOTICE.md`。
+四条：本地音乐播放不可用（缺 JavaFX 原生库）；内置浏览器不可用（缺 CEF 运行库）；网易云对接需要外部 DangoMusic 模块，否则静默降级；**Mechvibes 键盘音效按原始许可为个人使用，不可再分发**（C2）。前三条已写进 `NOTICE.md`，第四条写进 `NOTICE.md` 第 4.1 节。

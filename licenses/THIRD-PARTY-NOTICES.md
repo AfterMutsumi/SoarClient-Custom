@@ -115,11 +115,11 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 
 | 资源 | 路径 | 状态 |
 |---|---|---|
-| 机械键盘音效 78 wav | `assets/minecraft/soar/mechvibes/` | **待核实**（上游即存在，未标注出处） |
-| 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | **待核实**（上游即存在） |
-| `oof.wav` | `assets/minecraft/soar/oof.wav` | **待核实**（上游即存在） |
-| 目标信息贴图 4 png | `assets/soar/targetinfo/{boom,nice,smash,ultra}.png` | **待核实**（上游没有；与参考版 7.1.2 发行 jar 内同名文件 md5 一致） |
-| 界面图标/背景/准星等 | `assets/minecraft/soar/{icons,backgrounds,mainmenu,cosmetics,flag,...}` | **待核实**（上游即存在） |
+| 机械键盘音效 78 wav | `assets/minecraft/soar/mechvibes/` | **已取证：Personal use only，不可再分发**（详见 `NOTICE.md` 第 4.1 节） |
+| 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | 与上游同名文件内容完全相同（差异仅 CRLF；去 CR 后 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`）；上游未标注出处 |
+| `oof.wav` | `assets/minecraft/soar/oof.wav` | 与上游同名文件逐字节相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；上游未标注出处 |
+| 目标信息贴图 4 png | `assets/soar/targetinfo/{boom,nice,smash,ultra}.png` | 上游没有；与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致，授权随该发行物继承 |
+| 界面图标/背景/准星等 58 张 png | `assets/minecraft/soar/{icons,backgrounds,mainmenu,cosmetics,flag,...}` | 58 张与上游逐字节相同、0 张不同；上游未标注出处 |
 | HitFX 36 wav | `assets/minecraft/soar/hitfx/` | **已删除**（功能整体移除） |
 | `fogblur.{fsh,json}`、`soar/logo.png`、`mainmenu/microsoft-background.png`、11 张未注册的 hypixel 图标 | 见左 | **已删除**（源码零引用，逐一比对后清理；见 `NOTICE.md` 第 4 节） |
 
@@ -154,8 +154,9 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 |---|---|
 | LGPL-3.0 | 本项目自身（衍生自 Legacy-SoarClient） |
 | GPL-3.0 | ViaVersion、ViaBackwards、ViaRewind；vendored `viaversion/` 包 |
-| MIT | Java-WebSocket、SLF4J、mp3agic、MoBends、SpongePowered Mixin |
+| MIT | mp3agic、MoBends、SpongePowered Mixin（曾用的 Java-WebSocket、SLF4J 已从 `libs/` 移除） |
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
-| BSD-3-Clause | LWJGL 2、JCEF |
+| BSD-3-Clause | LWJGL 2（曾用的 JCEF 已随内置浏览器移除） |
 | 小米自定义协议 | MiSans 三个 ttf |
-| 待核实 | mechvibes 音效、soundtitles、oof.wav、targetinfo 贴图、界面 png |
+| 不可再分发（Personal use only） | mechvibes 78 个键盘/鼠标音效 wav |
+| 出处未标注（上游既有资产） | soundtitles/data.json、oof.wav、targetinfo 4 png、界面 png 58 张 |

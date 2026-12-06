@@ -75,13 +75,30 @@ MaterialSymbolsRounded.ttf 属 Apache-2.0，允许再分发与闭源嵌入；署
 
 | 资源 | 位置 | 状态 |
 |---|---|---|
-| 机械键盘音效（78 个 wav） | `assets/minecraft/soar/mechvibes/` | **来源与许可未标注，待核实**。上游仓库即存在，不是本项目新增 |
-| 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | **来源未标注，待核实**。上游仓库即存在 |
-| `oof.wav` | `assets/minecraft/soar/oof.wav` | **来源未标注，待核实**。上游仓库即存在 |
-| 目标信息贴图（boom/nice/smash/ultra） | `assets/soar/targetinfo/` | **来源未标注，待核实**。上游没有这 4 张；与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致，属于从既有发行物带回 |
-| 界面图标、背景、准星等 png | `assets/minecraft/soar/{icons,backgrounds,mainmenu,...}` | **来源未标注，待核实**。上游仓库即存在 |
+| 机械键盘音效（78 个 wav） | `assets/minecraft/soar/mechvibes/` | **已取证：不可再分发（Personal use only）**。详见下方专段 |
+| 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | 与上游 `Legacy-SoarClient` 同名文件**内容完全相同**（8587 B 与 8369 B 的差异只是 CRLF；去 CR 后 md5 双方均为 `f0408accc3cf91ee4a0e39c81b87c5b3`）。上游即存在，非本项目新增；上游未标注出处 |
+| `oof.wav` | `assets/minecraft/soar/oof.wav` | 与上游同名文件**逐字节相同**（md5 `0408ec207bfef3ee62132bbf38fc4106`）。上游即存在；上游未标注出处 |
+| 目标信息贴图（boom/nice/smash/ultra） | `assets/soar/targetinfo/` | 上游没有这 4 张；与参考版 7.1.2 发行 jar 内同名文件 **md5 完全一致**（boom `d9235d6e…`、nice `d589032a…`、smash `bc31177e…`、ultra `7611d1db…`），属从既有发行物带回，授权随该发行物一并继承 |
+| 界面图标、背景、准星等 png（58 张） | `assets/minecraft/soar/{icons,backgrounds,mainmenu,cosmetics,flag,...}` | 逐个比对上游：**58 张与上游逐字节相同，0 张不同**，即没有一张是本项目自绘。上游未标注出处 |
 
-上述「待核实」项目在再分发前需要确认原始出处；本项目不为其授权状态作任何保证。
+### 4.1 机械键盘音效（mechvibes）：不可再分发
+
+这批音效不是本项目新增，上游就有，功能本体是 Soar 原版自带的 Mechvibes 模组（播放键盘和鼠标声音）。取证结果如下。
+
+1. **应用本体是 MIT。** `https://github.com/hainguyents13/mechvibes` 的 LICENSE 为 MIT License, Copyright (c) 2021 Hai Nguyen。
+2. **但音色包不在 MIT 之下，每包各自授权。** `https://mechvibes.com/terms` 原文：「Each pack is provided by its author under the license shown on its page. Follow that license: for example, CC BY 4.0 requires credit to the author, and **Personal use packs may not be redistributed or used commercially**. Publishing a changed copy of someone else's pack is only allowed when its license permits it, with the credit it requires.」
+3. **本项目用到的包逐一下载核对了包内 `LICENSE.txt`，结论均为 Personal use only：**
+
+| 本地目录 | 对应音色包 | 包内 LICENSE.txt 原文要点 |
+|---|---|---|
+| `nk_cream/` | NK Cream（`mv-d9f16fbc9efc4664953cbeee953511d6`） | `Personal use only.` / Original author: unknown / Source: mechvibes.com/sound-packs/sound-pack-1200000000011/ |
+| `hyperX_aqua/` | HyperX Aqua（`mv-799552b14b2d4f0b8c0c60fa261b6f12`） | `Personal use only.` / Original author: TheRealOXY |
+| `topre_purple/` | Topre Purple（`default-keyboard-topre-purple-hybrid-pbt`） | `Personal use only.` / Original author: Mechvibes |
+
+4. **本地文件确实出自这些包（已实测，非推断）**：`nk_cream/` 与 `hyperX_aqua/` 各 11 个 wav 的时长与该包 `config.json` 里按键时间跨度逐一精确相等（差值全为 0.0000）；`nk_cream/1.wav` 与包内拼接音频对应段的归一化包络相关系数 0.9464。
+5. **其余 4 个轴体（`mx_black`、`mx_blue`、`mx_silver`、`razer_green`）与 `mouse.wav` 未定位到具体音色包**，上游与参考版都没写出处。按同一站点的条款推断，未标注的包同样受各包自身许可约束，不能默认可再分发。
+
+**结论**：这 78 个 wav 依其原始条款**不可随源码或发行包再分发**。当前它们仍随私有仓库与分发包存在于 `assets/minecraft/soar/mechvibes/`，属于已知的授权风险，**处置方式须由维护者裁定**（删除模组与音效 / 换成可再分发的音色 / 保留但要求使用者自备）。本项目不为其授权状态作任何保证。
 
 > **已完成的无引用资源清理。** 逐文件比对 `src/main/java` 的引用后，删除了一批源码中已无任何引用的资源：
 > `shaders/{post,program}/fogblur.*`（3 个文件）、`soar/logo.png`、`soar/mainmenu/microsoft-background.png`、
