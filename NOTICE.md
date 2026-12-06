@@ -16,20 +16,21 @@
 这些是**编译期依赖**，由 ForgeGradle 自动从 `libs/` 读入（`build.gradle` 未显式声明）。
 与上游同名文件字节数一致，本项目未修改。
 
+`Java-WebSocket-1.5.4.jar`、`slf4j-api-2.0.7.jar`、`jcef.jar`、`jfxswt.jar` 已从 `libs/` 删除：
+前者只被 ViaVersion 的 Velocity 平台类引用（本项目不加载该平台），后三者零引用。
+删除后编译与实机启动均通过，详见 `PUBLICATION_AUDIT.md`。
+
 | 文件 | 组件 | 许可 | 取证情况 |
 |---|---|---|---|
 | `ViaVersion-4.7.0-1.20-pre2-SNAPSHOT.jar` | ViaVersion | GPL-3.0 | jar 根目录内含 LICENSE 全文 |
 | `ViaBackwards-4.7.0-1.20-pre1-SNAPSHOT.jar` | ViaBackwards | GPL-3.0 | 同属 ViaVersion 项目体系 |
 | `ViaRewind-2.0.4-SNAPSHOT.jar` | ViaRewind | GPL-3.0 | 同属 ViaVersion 项目体系 |
-| `Java-WebSocket-1.5.4.jar` | Java-WebSocket | MIT | Copyright (c) 2010-2020 Nathan Rajlich |
-| `snakeyaml-2.0.jar` | SnakeYAML | Apache-2.0 | jar 内含 META-INF/LICENSE.txt |
-| `slf4j-api-2.0.7.jar` | SLF4J | MIT | jar 内含 META-INF/LICENSE.txt，Copyright (c) 2004-2023 QOS.ch |
-| `jcef.jar` | JCEF / Chromium Embedded Framework | BSD-3-Clause | Copyright (c) 2008-2013 Marshall A. Greenblatt，部分 Copyright (c) 2006-2009 Google Inc. |
+| `snakeyaml-2.0.jar` | SnakeYAML | Apache-2.0 | jar 内含 META-INF/LICENSE.txt；ViaVersion 的 `util/Config` → `compatibility/Yaml1Compat` 需要它 |
 | `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | LWJGL 2 定制构建 | BSD-3-Clause | Copyright (c) 2002-2008 Lightweight Java Game Library Project |
-| `jfxrt.jar`、`jfxswt.jar` | JavaFX 8 运行时（Azul Zulu FX 构建） | GPL-2.0 + Classpath Exception | 见下方说明，全文在 `licenses/GPL-2.0-CE-OpenJFX.txt` |
+| `jfxrt.jar` | JavaFX 8 运行时（Azul Zulu FX 构建） | GPL-2.0 + Classpath Exception | 见下方说明，全文在 `licenses/GPL-2.0-CE-OpenJFX.txt` |
 
-> **JavaFX jar 的来源与许可（已替换）。** 仓库内的 `libs/jfxrt.jar` 与 `libs/jfxswt.jar`
-> 取自 **Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar` 与 `jre/lib/jfxswt.jar`，
+> **JavaFX jar 的来源与许可（已替换）。** 仓库内的 `libs/jfxrt.jar`
+> 取自 **Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar`，
 > 该构建以 **GPL-2.0 + Classpath Exception** 授权，许可全文随发行包放在
 > `META-INF/licenses/GPL-2.0-CE-OpenJFX.txt`。
 >
@@ -37,7 +38,7 @@
 > `ORACLE PROPRIETARY/CONFIDENTIAL`），那份**不可再分发**，已从仓库移除。
 >
 > **代码仍在使用 JavaFX**：`management/music/MusicManager.java` 通过
-> `javafx.scene.media.MediaPlayer` 播放本地音乐文件。`jfxswt.jar` 已无代码引用。
+> `javafx.scene.media.MediaPlayer` 播放本地音乐文件。`jfxswt.jar` 实测零引用，已从 `libs/` 删除。
 >
 > **已知限制**：JavaFX 的原生库（`jfxmedia.dll`、`prism_*.dll`、`glass.dll` 等）随 JDK 的
 > `jre/bin` 一起分发，不在这两个 jar 内。本项目使用的 Adoptium JDK 8 不含 JavaFX，
@@ -77,19 +78,25 @@ MaterialSymbolsRounded.ttf 属 Apache-2.0，允许再分发与闭源嵌入；署
 | 机械键盘音效（78 个 wav） | `assets/minecraft/soar/mechvibes/` | **来源与许可未标注，待核实**。上游仓库即存在，不是本项目新增 |
 | 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | **来源未标注，待核实**。上游仓库即存在 |
 | `oof.wav` | `assets/minecraft/soar/oof.wav` | **来源未标注，待核实**。上游仓库即存在 |
-| 目标信息贴图（boom/nice/smash/ultra） | `assets/soar/targetinfo/` | **来源未标注，待核实**。本项目新增 |
+| 目标信息贴图（boom/nice/smash/ultra） | `assets/soar/targetinfo/` | **来源未标注，待核实**。上游没有这 4 张；与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致，属于从既有发行物带回 |
 | 界面图标、背景、准星等 png | `assets/minecraft/soar/{icons,backgrounds,mainmenu,...}` | **来源未标注，待核实**。上游仓库即存在 |
 
 上述「待核实」项目在再分发前需要确认原始出处；本项目不为其授权状态作任何保证。
+
+> **已完成的无引用资源清理。** 逐文件比对 `src/main/java` 的引用后，删除了一批源码中已无任何引用的资源：
+> `shaders/{post,program}/fogblur.*`（3 个文件）、`soar/logo.png`、`soar/mainmenu/microsoft-background.png`、
+> `soar/icons/hypixel/` 下 11 张（Blitz、BuildBattle、ClassicLobby、CopsAndCrims、Housing、MegaWalls、
+> Pit、Prototype、Skyblock、SmashHeroes、Warlords —— `QuickPlayManager` 只注册 8 个模式）。
+> 仍在用的 8 张 hypixel 图、其余图标、4 组 shader、5 个字体全部保留。
 
 ## 5. 已从本项目移除的组件
 
 - **HitFX 命中特效**：整个功能已删除（模组类、事件监听、渲染、音效播放、设置项、语言条目，以及
   `assets/minecraft/soar/hitfx/` 下全部 wav）。其它命中反馈与战斗特效不受影响。
 - **MCEF / JCEF 内置浏览器**：CEF 运行库约 200 MB，上游下载源已停止服务。已删除 `mcef` 包、
-  `GuiWebBrowser`、`WebBrowserMod` 与相关下载代码。`libs/jcef.jar` 作为历史编译依赖保留，运行时不加载。
+  `GuiWebBrowser`、`WebBrowserMod` 与相关下载代码。`libs/jcef.jar` 已从仓库删除（源码与编译产物均零引用）。
 - **微软登录旧界面**：`MicrosoftLoginScene`、`MicrosoftLoginWindow`，改为 `MicrosoftBrowserAuth`（系统浏览器 OAuth）。
-  `jfxswt.jar` 随之不再被代码引用；`jfxrt.jar` 仍被本地音乐播放（`MusicManager`）使用。
+  `jfxswt.jar` 零引用，已从仓库删除；`jfxrt.jar` 仍被本地音乐播放（`MusicManager`）使用。
 
 ## 6. 源码内的 vendored 包
 

@@ -54,7 +54,8 @@ DangoMusic 模块，不改它的字节码；模块不存在时静默降级：
   设置项、语言条目，以及 `assets/minecraft/soar/hitfx/` 下 36 个 wav 音效。
   其它命中反馈（击退、粒子、音效字幕等）不受影响。
 - 内置浏览器（MCEF/JCEF）：`mcef` 包、`GuiWebBrowser`、`WebBrowserMod`、`management/download/file`。
-  原因：CEF 运行库约 200 MB，上游下载源已停。`libs/jcef.jar` 仅作为编译期依赖保留，运行时不加载。
+  原因：CEF 运行库约 200 MB，上游下载源已停。`libs/jcef.jar` 与 `libs/jfxswt.jar` 已一并从仓库删除
+  （实测零引用：源码 0 处、编译产物 0 个 class），版本清单里的 `soar:jcef`、`soar:jfxswt` 条目也已移除。
 - 微软登录的旧界面：`MicrosoftLoginScene`、`MicrosoftLoginWindow`，改为 `MicrosoftBrowserAuth`（系统浏览器 OAuth）。
 
 ### 4. 其它修复
@@ -66,7 +67,7 @@ DangoMusic 模块，不改它的字节码；模块不存在时静默降级：
 
 ## 构建
 
-需要 **JDK 8**。仓库自带 `libs/` 目录，里面 11 个 jar 是编译期依赖，
+需要 **JDK 8**。仓库自带 `libs/` 目录，里面 7 个 jar 是编译期依赖，
 `build.gradle` 没有显式声明它们，靠 ForgeGradle 默认把 `libs/` 加进类路径，**不要删除该目录**。
 
 ```

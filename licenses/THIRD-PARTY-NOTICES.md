@@ -28,26 +28,28 @@
 | ViaVersion | `ViaVersion-4.7.0-1.20-pre2-SNAPSHOT.jar` | GPL-3.0 | jar 根 `LICENSE` 全文 |
 | ViaBackwards | `ViaBackwards-4.7.0-1.20-pre1-SNAPSHOT.jar` | GPL-3.0 | 同项目体系（jar 内无独立 LICENSE） |
 | ViaRewind | `ViaRewind-2.0.4-SNAPSHOT.jar` | GPL-3.0 | 同项目体系（jar 内无独立 LICENSE） |
-| Java-WebSocket | `Java-WebSocket-1.5.4.jar` | MIT | Copyright (c) 2010-2020 Nathan Rajlich |
-| SnakeYAML | `snakeyaml-2.0.jar` | Apache-2.0 | jar 内 `META-INF/LICENSE.txt` |
-| SLF4J API | `slf4j-api-2.0.7.jar` | MIT | jar 内 `META-INF/LICENSE.txt`，Copyright (c) 2004-2023 QOS.ch |
-| JCEF | `jcef.jar` | BSD-3-Clause | Copyright (c) 2008-2013 Marshall A. Greenblatt；部分 Copyright (c) 2006-2009 Google Inc. |
+| SnakeYAML | `snakeyaml-2.0.jar` | Apache-2.0 | jar 内 `META-INF/LICENSE.txt`；被 ViaVersion `util/Config` 经 `compatibility/Yaml1Compat` 引用 |
 | LWJGL 2（定制构建） | `lwjgl-soar.jar`、`lwjgl-soar-natives.jar` | BSD-3-Clause | Copyright (c) 2002-2008 Lightweight Java Game Library Project |
-| OpenJFX 8（Azul Zulu FX 构建） | `jfxrt.jar`、`jfxswt.jar` | GPL-2.0 + Classpath Exception | `licenses/GPL-2.0-CE-OpenJFX.txt` |
+| OpenJFX 8（Azul Zulu FX 构建） | `jfxrt.jar` | GPL-2.0 + Classpath Exception | `licenses/GPL-2.0-CE-OpenJFX.txt` |
 
-**关于 jfxrt / jfxswt（已替换为 GPL-2.0+CE 版本）**：仓库内的这两个 jar 提取自
+**已从 `libs/` 删除且不再随仓库分发**：`jcef.jar`（BSD-3，零引用）、`jfxswt.jar`（GPL-2.0+CE，零引用）、
+`Java-WebSocket-1.5.4.jar`（MIT，只被 ViaVersion 的 Velocity 平台类引用，本项目不加载该平台）、
+`slf4j-api-2.0.7.jar`（MIT，仅被上述 Velocity 平台类引用；`org.slf4j` 引用计数已归零）。
+删除后编译与实机启动均通过，见 `PUBLICATION_AUDIT.md`。
+**关于 jfxrt（已替换为 GPL-2.0+CE 版本）**：仓库内的 `libs/jfxrt.jar` 提取自
 **Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar`（9150720 B / sha1
-`d7050c5e0720c9878566d2c2e28fe32f5d41291c`）与 `jre/lib/jfxswt.jar`（33905 B / sha1
-`27f2f2aba558719c0ce4af28ac2714af878047f0`）。该构建的 `OPENJFX_LICENSE` 是
+`d7050c5e0720c9878566d2c2e28fe32f5d41291c`）。该构建的 `OPENJFX_LICENSE` 是
 GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0-CE-OpenJFX.txt`。
-两个 jar 内 `ORACLE PROPRIETARY` 字符串计数均为 0。
+该 jar 内 `ORACLE PROPRIETARY` 字符串计数为 0。
+
+同源的 `jfxswt.jar`（`javafx.embed.swt`）在本项目零引用，已从 `libs/` 删除，不再随仓库分发。
 
 替换前用的是 Oracle JDK 8 自带的 `jfxrt.jar`（18211499 B，17 处类文件头含
 `ORACLE PROPRIETARY/CONFIDENTIAL`），**不可再分发**，已移除。
 
 代码中仍在使用 JavaFX：
 `src/main/java/me/eldodebug/soar/management/music/MusicManager.java` 用 `javafx.scene.media.MediaPlayer`
-播放本地音乐，运行时依赖 `jfxrt.jar`；`jfxswt.jar` 已无引用。
+播放本地音乐，运行时依赖 `jfxrt.jar`。
 
 **GPL-2.0 + CE 的义务**：Classpath Exception 允许把本库与独立模块链接后以自选条款分发，
 因此本项目整体仍按 LGPL-3.0 分发；但 JavaFX 本身若被修改须按 GPL-2.0 提供源码，
@@ -116,9 +118,10 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 | 机械键盘音效 78 wav | `assets/minecraft/soar/mechvibes/` | **待核实**（上游即存在，未标注出处） |
 | 音效字幕数据 | `assets/minecraft/soar/soundtitles/data.json` | **待核实**（上游即存在） |
 | `oof.wav` | `assets/minecraft/soar/oof.wav` | **待核实**（上游即存在） |
-| 目标信息贴图 4 png | `assets/soar/targetinfo/{boom,nice,smash,ultra}.png` | **待核实**（本项目新增，来源未标注） |
+| 目标信息贴图 4 png | `assets/soar/targetinfo/{boom,nice,smash,ultra}.png` | **待核实**（上游没有；与参考版 7.1.2 发行 jar 内同名文件 md5 一致） |
 | 界面图标/背景/准星等 | `assets/minecraft/soar/{icons,backgrounds,mainmenu,cosmetics,flag,...}` | **待核实**（上游即存在） |
 | HitFX 36 wav | `assets/minecraft/soar/hitfx/` | **已删除**（功能整体移除） |
+| `fogblur.{fsh,json}`、`soar/logo.png`、`mainmenu/microsoft-background.png`、11 张未注册的 hypixel 图标 | 见左 | **已删除**（源码零引用，逐一比对后清理；见 `NOTICE.md` 第 4 节） |
 
 ---
 

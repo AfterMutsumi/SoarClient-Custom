@@ -98,6 +98,10 @@ del /q "%W%\old\assets\minecraft\shaders\program\fogblur.fsh" 2>nul
 del /q "%W%\old\assets\minecraft\shaders\program\fogblur.json" 2>nul
 del /q "%W%\old\assets\minecraft\shaders\program\mica.fsh" 2>nul
 del /q "%W%\old\assets\minecraft\shaders\program\mica.json" 2>nul
+rem 源码里已无引用的资源：旧部署包还带着，xcopy 只覆盖不删除，必须显式清掉。
+del /q "%W%\old\assets\minecraft\soar\logo.png" 2>nul
+del /q "%W%\old\assets\minecraft\soar\mainmenu\microsoft-background.png" 2>nul
+for %%i in (Blitz BuildBattle ClassicLobby CopsAndCrims Housing MegaWalls Pit Prototype Skyblock SmashHeroes Warlords) do del /q "%W%\old\assets\minecraft\soar\icons\hypixel\%%i.png" 2>nul
 
 rem ---- 开源发行隔离：旧部署包里的这些内容不属于本项目，必须从产物中剔除 ----
 rem HitFX 功能已整体删除，源码与资源都不再有；旧部署包还带 36 个 wav，缝合时必须清掉。
