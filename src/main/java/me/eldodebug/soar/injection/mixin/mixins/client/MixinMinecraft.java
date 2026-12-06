@@ -147,18 +147,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 		return next;
 	}
 	
-    @Inject(method = "run", at = @At("HEAD"))
-    public void preRun(CallbackInfo callbackInfo) {
-    	
-        if (displayWidth < 1100) {
-        	displayWidth = 1100;
-        }
-            
-        if (displayHeight < 630) {
-        	displayHeight = 630;
-        }
-    }
-    
+
     @Inject(method = "shutdownMinecraftApplet", at = @At("HEAD"))
     public void preShutdown(CallbackInfo ci) {
     	Soar.getInstance().stop();

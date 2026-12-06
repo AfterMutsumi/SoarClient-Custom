@@ -22,7 +22,10 @@ import me.eldodebug.soar.management.event.impl.EventLocationCape;
 import me.eldodebug.soar.management.event.impl.EventLocationSkin;
 import me.eldodebug.soar.management.event.impl.EventReceivePacket;
 import me.eldodebug.soar.management.event.impl.EventTick;
+import me.eldodebug.soar.management.event.impl.EventUpdateFramebufferSize;
 import me.eldodebug.soar.management.event.impl.EventUpdate;
+import me.eldodebug.soar.management.mods.HUDMod;
+import me.eldodebug.soar.management.mods.Mod;
 import me.eldodebug.soar.management.music.MusicGate;
 import me.eldodebug.soar.management.profile.Profile;
 import me.eldodebug.soar.utils.OptifineUtils;
@@ -49,6 +52,26 @@ public class SoarHandler {
 	public void onTick(EventTick event) {
 		OptifineUtils.disableFastRender();
 		UiCapture.tick();
+	}
+	
+	/**
+	 * 窗口尺寸变了 —— HUD 重新按锚点算坐标。
+	 *
+	 * <p>HUD 的坐标重算原来只挂在各自的 draw 里（setWidth/setHeight），
+	 * 一旦某个 HUD 当帧没在绘制（未启用、暂停菜单里、当前没有计分板），
+	 * 窗口缩放就完全没人处理，重新放大后它还停在旧尺寸的边上。
+	 * 这个事件由 {@code MixinMinecraft.updateFramebufferSize} 触发，每次 resize 必到。</p>
+	 */
+	@EventTarget
+	public void onUpdateFramebufferSize(EventUpdateFramebufferSize event) {
+		
+		if(instance.getModManager() == null) {
+			return;
+		}
+		
+		for(Mod m : instance.getModManager().getHudMods()) {
+			((HUDMod) m).onScreenResized();
+		}
 	}
 	
 	/**

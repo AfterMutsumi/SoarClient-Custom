@@ -88,17 +88,15 @@ public class GuiEditHUD extends GuiScreen {
 						    float scaleChange = 0.1F;
 						    float newScale = m.getScale();
 
-						    if (dWheel > 1) {
+						    // LWJGL 的 getDWheel() 每格是 ±120，原来判 >1 / <1 等于「除了 1 全都减」。
+						    if (dWheel > 0) {
 						        newScale += scaleChange;
-						    }
-
-						    if (dWheel < 1) {
+						    } else {
 						        newScale -= scaleChange;
 						    }
 
 						    float roundedScale = Math.round(newScale * 10.0F) / 10.0F;
 						    
-						    System.out.println(roundedScale);
 						    m.setScale(roundedScale);
 						}
 					}
@@ -204,8 +202,12 @@ public class GuiEditHUD extends GuiScreen {
 		for(HUDMod m : mods) {
 			if(m.isToggled() && !m.isHide()) {
 				
-				boolean isInside = MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter(m2 -> m2.isToggled() && 
-						MouseUtils.isInside(mouseX, mouseY, m2.getX(), m2.getY(), m2.getWidth(), m2.getHeight())).findFirst().get().equals(m);
+				// 原来这里 findFirst().get() 没有兜底：鼠标落点没命中任何 HUD 时会抛
+				// NoSuchElementException，把整个 GuiEditHUD 的点击处理炸掉。
+				HUDMod topMost = mods.stream().filter(m2 -> m2.isToggled() && m2.isHide() == false &&
+						MouseUtils.isInside(mouseX, mouseY, m2.getX(), m2.getY(), m2.getWidth(), m2.getHeight())).findFirst().orElse(null);
+				
+				boolean isInside = topMost == m && MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight());
 				
 				if(mouseButton == 0) {
 					canSnap = true;

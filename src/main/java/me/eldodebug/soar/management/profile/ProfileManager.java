@@ -132,9 +132,19 @@ public class ProfileManager {
 					mJsonObject.addProperty("Toggle", hMod.isToggled());
 					mJsonObject.addProperty("X", hMod.getX());
 					mJsonObject.addProperty("Y", hMod.getY());
+					// Width/Height 保留原样是为了旧版本还能读；读的时候值已经乘过 scale，
+					// 再喂给 setWidth 会被 setScale 乘第二次，所以真正的存储值换成 WidthRaw/HeightRaw。
 					mJsonObject.addProperty("Width", hMod.getWidth());
 					mJsonObject.addProperty("Height", hMod.getHeight());
+					mJsonObject.addProperty("WidthRaw", hMod.getRawWidth());
+					mJsonObject.addProperty("HeightRaw", hMod.getRawHeight());
 					mJsonObject.addProperty("Scale", hMod.getScale());
+					// 贴边锚点以前只活在内存里，重进游戏就是「没锚定」，窗口一小一大之后
+					// 右/下贴边的 HUD 只会被夹紧、不会贴回边缘。落到 profile 才能跨会话保持。
+					mJsonObject.addProperty("AnchorRight", hMod.isAnchorRight());
+					mJsonObject.addProperty("AnchorBottom", hMod.isAnchorBottom());
+					mJsonObject.addProperty("AnchorGapX", hMod.getAnchorGapX());
+					mJsonObject.addProperty("AnchorGapY", hMod.getAnchorGapY());
 				}
 				
 				modJsonObject.add(m.getNameKey(), mJsonObject);
@@ -254,11 +264,35 @@ public class ProfileManager {
 						
 						HUDMod hMod = (HUDMod) m;
 						
+						// 顺序有讲究：先定 scale（它决定 getWidth 的换算比），再定原始宽高，
+						// 最后放坐标与锚点。反过来的话 setWidth 里的 reanchor 会拿旧 scale 算一遍。
+						float hScale = JsonUtils.getFloatProperty(mJsonObject, "Scale", 1);
+						
+						hMod.setScale(hScale);
+						
+						// 旧 profile 里没有 WidthRaw：那份 Width 是已经乘过 scale 的值，
+						// 除以 scale 还原成原始宽度，避免每重启一次就放大 scale 倍。
+						int rawWidth = JsonUtils.getIntProperty(mJsonObject, "WidthRaw", -1);
+						int rawHeight = JsonUtils.getIntProperty(mJsonObject, "HeightRaw", -1);
+						
+						if(rawWidth < 0) {
+							rawWidth = Math.round(JsonUtils.getIntProperty(mJsonObject, "Width", 100) / Math.max(hScale, 0.2F));
+						}
+						
+						if(rawHeight < 0) {
+							rawHeight = Math.round(JsonUtils.getIntProperty(mJsonObject, "Height", 100) / Math.max(hScale, 0.2F));
+						}
+						
+						hMod.setWidth(rawWidth);
+						hMod.setHeight(rawHeight);
+						
 						hMod.setX(JsonUtils.getIntProperty(mJsonObject, "X", 100));
 						hMod.setY(JsonUtils.getIntProperty(mJsonObject, "Y", 100));
-						hMod.setWidth(JsonUtils.getIntProperty(mJsonObject, "Width", 100));
-						hMod.setHeight(JsonUtils.getIntProperty(mJsonObject, "Height", 100));
-						hMod.setScale(JsonUtils.getFloatProperty(mJsonObject, "Scale", 1));
+						
+						hMod.restoreAnchor(JsonUtils.getBooleanProperty(mJsonObject, "AnchorRight", false),
+								JsonUtils.getBooleanProperty(mJsonObject, "AnchorBottom", false),
+								JsonUtils.getIntProperty(mJsonObject, "AnchorGapX", 0),
+								JsonUtils.getIntProperty(mJsonObject, "AnchorGapY", 0));
 					}
 					
 					if(modManager.getSettingsByMod(m) != null) {

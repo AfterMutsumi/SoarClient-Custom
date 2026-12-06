@@ -379,6 +379,17 @@ public class HUDMod extends Mod {
 		this.reanchor();
 	}
 
+	/**
+	 * 未乘 scale 的原始宽度/高度。
+	 *
+	 * <p>写 profile 必须用这两个：{@link #getWidth()} 返回的是已经乘过 scale 的值，
+	 * 读回来再走 {@link #setWidth(int)} 与 {@link #setScale(float)} 会被 scale 再乘一次，
+	 * 于是每重启一次宽高就按 scale² 膨胀。</p>
+	 */
+	public int getRawWidth() {
+		return this.width;
+	}
+
 	public int getHeight() {
 		return (int) (height * scale);
 	}
@@ -386,6 +397,11 @@ public class HUDMod extends Mod {
 	public void setHeight(int height) {
 		this.height = height;
 		this.reanchor();
+	}
+
+	/** 未乘 scale 的原始高度，写 profile 用，理由同 {@link #getRawWidth()}。 */
+	public int getRawHeight() {
+		return this.height;
 	}
 
 	/**
@@ -472,6 +488,17 @@ public class HUDMod extends Mod {
 			anchorGapY = bottomGap;
 		}
 
+		applyAnchor(sr);
+	}
+
+	/**
+	 * 按当前缩放分辨率把锚定的边贴回去，没锚定的一边只做保底夹紧。
+	 *
+	 * <p>抽出来是因为有两个入口要走同一套算术：{@link #reanchor()}（尺寸/缩放变了）
+	 * 与 {@link #onScreenResized()}（窗口尺寸变了）。</p>
+	 */
+	private void applyAnchor(ScaledResolution sr) {
+
 		if(anchorRight) {
 			this.x = sr.getScaledWidth() - getWidth() - anchorGapX;
 		}
@@ -482,8 +509,63 @@ public class HUDMod extends Mod {
 
 		// 没锚定的一边也要保底：宽度一涨就把右边缘顶出去了，至少得留在屏幕里。
 		// 这一步不写锚点，用户把 HUD 放在屏幕中间时不会被拉到边上。
-		this.x = Math.max(0, Math.min(this.x, sr.getScaledWidth() - getWidth()));
-		this.y = Math.max(0, Math.min(this.y, sr.getScaledHeight() - getHeight()));
+		this.x = Math.max(0, Math.min(this.x, Math.max(0, sr.getScaledWidth() - getWidth())));
+		this.y = Math.max(0, Math.min(this.y, Math.max(0, sr.getScaledHeight() - getHeight())));
+	}
+
+	/**
+	 * 窗口尺寸变了：按锚点把坐标重算一遍。
+	 *
+	 * <p>以前只有 {@link #setWidth(int)} / {@link #setHeight(int)} / {@link #setScale(float)}
+	 * 会重算，而这些都在 HUD 自己的 draw 里调用 —— HUD 没在绘制（未启用、暂停菜单里、
+	 * 当前没有计分板）时，窗口不管怎么缩放都不会修正坐标，重新放大后它还停在旧尺寸的边上。
+	 * 现在由 {@code SoarHandler.onUpdateFramebufferSize} 在 resize 那一刻统一调这里。</p>
+	 */
+	public void onScreenResized() {
+
+		if(dragging || mc == null) {
+			return;
+		}
+
+		applyAnchor(new ScaledResolution(mc));
+	}
+
+	public boolean isAnchorRight() {
+		return anchorRight;
+	}
+
+	public boolean isAnchorBottom() {
+		return anchorBottom;
+	}
+
+	public int getAnchorGapX() {
+		return anchorGapX;
+	}
+
+	public int getAnchorGapY() {
+		return anchorGapY;
+	}
+
+	/**
+	 * 从 profile 恢复锚点，并立刻按当前分辨率重算坐标。
+	 *
+	 * <p>锚点原来只活在内存里（{@code captureAnchor()} 记、{@code clearAnchor()} 清），
+	 * 从不写进 profile，所以每次重进游戏都是「没锚定」。窗口一小一大之后，
+	 * 没锚定的 HUD 只会被夹紧、不会被贴回右边 —— 这正是「缩小再放大后停在旧边缘」的成因。</p>
+	 */
+	public void restoreAnchor(boolean right, boolean bottom, int gapX, int gapY) {
+
+		this.anchorRight = right;
+		this.anchorBottom = bottom;
+		this.anchorGapX = right ? Math.max(0, gapX) : 0;
+		this.anchorGapY = bottom ? Math.max(0, gapY) : 0;
+
+		this.lastRightGap = Integer.MIN_VALUE;
+		this.lastBottomGap = Integer.MIN_VALUE;
+
+		if(mc != null) {
+			applyAnchor(new ScaledResolution(mc));
+		}
 	}
 
 	public boolean isDragging() {
