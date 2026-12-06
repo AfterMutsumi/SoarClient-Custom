@@ -2,7 +2,6 @@ package me.eldodebug.soar.injection.mixin.mixins.world;
 
 import java.util.List;
 
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -39,10 +37,6 @@ import net.minecraft.world.World;
 @Mixin(World.class)
 public abstract class MixinWorld implements IMixinWorld {
 
-	@Shadow 
-	@Final 
-	public boolean isRemote;
-	
     @Unique
     private int updateRange;
     
@@ -85,11 +79,6 @@ public abstract class MixinWorld implements IMixinWorld {
 		return isChunkLoaded(x, z, allowEmpty);
 	}
 	
-    @ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("HEAD"), argsOnly = true)
-    private boolean checkIfWorldIsRemoteBeforeForceUpdating(boolean isForced) {
-        return isForced && !this.isRemote;
-    }
-    
     @Inject(method = "getCollidingBoundingBoxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"), cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT)
     private void filterEntities(Entity entityIn, AxisAlignedBB bb, CallbackInfoReturnable<List<AxisAlignedBB>> cir, List<AxisAlignedBB> list) {
         if (entityIn instanceof EntityTNTPrimed || entityIn instanceof EntityFallingBlock || entityIn instanceof EntityItem || entityIn instanceof EntityFX) {
