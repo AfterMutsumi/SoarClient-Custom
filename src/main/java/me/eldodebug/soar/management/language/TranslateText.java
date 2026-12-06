@@ -163,6 +163,7 @@ public enum TranslateText {
 	TARGET_INFO_FOLLOW("text.targetinfo.follow"), TARGET_INFO_SCALE("text.targetinfo.scale"),
 	FREELOOK_SPEED("text.freelook.speed"),
 	DANGO_MUSIC("text.dangomusic"),
+	MUSIC_CARD_HINT("text.musiccard.hint"),
 	DANGO_ISLAND("text.dango.island"), DANGO_ISLAND_DESCRIPTION("text.dango.island.description"),
 	DANGO_SONG_CARD("text.dango.songcard"), DANGO_SONG_CARD_DESCRIPTION("text.dango.songcard.description"),
 	DANGO_COVER("text.dango.cover"), DANGO_PROGRESS("text.dango.progress"), DANGO_WAVE("text.dango.wave"),
