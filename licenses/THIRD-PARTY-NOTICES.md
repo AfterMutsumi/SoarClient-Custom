@@ -35,6 +35,7 @@
 **已从 `libs/` 删除且不再随仓库分发**：`jcef.jar`（BSD-3，零引用）、`jfxswt.jar`（GPL-2.0+CE，零引用）、
 `Java-WebSocket-1.5.4.jar`（MIT，只被 ViaVersion 的 Velocity 平台类引用，本项目不加载该平台）、
 `slf4j-api-2.0.7.jar`（MIT，仅被上述 Velocity 平台类引用；`org.slf4j` 引用计数已归零）。
+对应的 `licenses/MIT-Java-WebSocket.txt`、`licenses/MIT-SLF4J.txt` 一并删除，避免为已不存在的依赖保留许可声明。
 删除后编译与实机启动均通过，见 `PUBLICATION_AUDIT.md`。
 **关于 jfxrt（已替换为 GPL-2.0+CE 版本）**：仓库内的 `libs/jfxrt.jar` 提取自
 **Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514** 的 `jre/lib/ext/jfxrt.jar`（9150720 B / sha1
@@ -154,7 +155,7 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 |---|---|
 | LGPL-3.0 | 本项目自身（衍生自 Legacy-SoarClient） |
 | GPL-3.0 | ViaVersion、ViaBackwards、ViaRewind；vendored `viaversion/` 包 |
-| MIT | mp3agic、MoBends、SpongePowered Mixin（曾用的 Java-WebSocket、SLF4J 已从 `libs/` 移除） |
+| MIT | mp3agic、MoBends、SpongePowered Mixin（曾用的 Java-WebSocket、SLF4J 已从 `libs/` 移除，许可声明一并删除） |
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
 | BSD-3-Clause | LWJGL 2（曾用的 JCEF 已随内置浏览器移除） |
 | 小米自定义协议 | MiSans 三个 ttf |

@@ -18,6 +18,7 @@
 
 `Java-WebSocket-1.5.4.jar`、`slf4j-api-2.0.7.jar`、`jcef.jar`、`jfxswt.jar` 已从 `libs/` 删除：
 前者只被 ViaVersion 的 Velocity 平台类引用（本项目不加载该平台），后三者零引用。
+`licenses/MIT-Java-WebSocket.txt`、`licenses/MIT-SLF4J.txt` 随之删除。
 删除后编译与实机启动均通过，详见 `PUBLICATION_AUDIT.md`。
 
 | 文件 | 组件 | 许可 | 取证情况 |
