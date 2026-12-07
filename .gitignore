@@ -47,6 +47,9 @@ _stitch/
 
 # 调试与取证材料：截图、启动日志、jar 解包、探针脚本、反编译缓存
 _tools/
+
+# Release 打包暂存目录与产物
+_rel/
 _shots/
 _ec_research/
 *.log

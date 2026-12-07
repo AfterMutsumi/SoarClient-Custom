@@ -159,7 +159,7 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 | MIT | mp3agic、MoBends、SpongePowered Mixin（曾用的 Java-WebSocket、SLF4J 已从 `libs/` 移除，许可声明一并删除） |
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
 | BSD-3-Clause | LWJGL 2（曾用的 JCEF 已随内置浏览器移除） |
-| SIL OFL 1.1 / Apache-2.0 / LGPL-2.1 | DangoMusic 内嵌：Inter 字体子集、ZXing core、JLayer、Kotlin 标准库 |
+| SIL OFL 1.1 / Apache-2.0 / LGPL-2.1 | DangoMusic 内嵌：Inter 字体子集、ZXing core、JLayer、JOrbis、Kotlin 标准库 |
 | 小米自定义协议 | MiSans 三个 ttf |
 | 已删除（原为 Personal use only） | mechvibes 78 个键盘/鼠标音效 wav，功能整体移除 |
 | 出处未标注（上游既有资产） | soundtitles/data.json、oof.wav、targetinfo 4 png、界面 png 58 张 |

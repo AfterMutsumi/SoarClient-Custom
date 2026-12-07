@@ -1,9 +1,9 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，当前 **PRIVATE**，分支 `main`）
-审计时间：2026-12-07
-审计基线：`f3c2aeb` + 本次许可清理
-构建产物：一键构建 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / **27134995 B** / 1622 条目 / 27128234 B（缝合前）
+审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PUBLIC**，分支 `main`）
+审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
+审计基线：`f3c2aeb` + 许可清理 + JOrbis 补齐
+构建产物：一键构建 `232a0dc6f71727bc6187ef6fcb5e30530b03ad69c8ccbcf8f8aefe6a60205fd0` / **27155128 B** / 3322 条目 / 部署 sha1 `600edb267ca7aa9adc5e4e9f657501919f099606`
 
 > 本报告分两个独立结论：**源码公开**（第一节）与 **JAR 分发**（第二节）。
 > 两者的义务不同 —— 源码公开触发的是「代码与资产的再分发」，JAR 分发额外触发「编译产物与嵌入资产的再分发」。
@@ -59,7 +59,7 @@
 | # | 检查项 | 结论 | 证据（均在实测 jar 内） |
 |---|---|---|---|
 | 1 | 根目录许可文件 | 合规 | `LICENSE`（LGPL-3.0 全文）+ `NOTICE.md` |
-| 2 | 第三方全文 | 合规 | `META-INF/licenses/` **10 个文件** + 目录项（Apache-2.0、BSD-3-Clause-LWJGL、GPL-2.0-CE-OpenJFX、GPL-3.0、LGPL-3.0、MIT、MIT-MoBends、MIT-mixin、MIT-mp3agic、THIRD-PARTY-NOTICES.md） |
+| 2 | 第三方全文 | 合规 | `META-INF/licenses/` **15 个文件** + 目录项（Apache-2.0、BSD-3-Clause-LWJGL、GPL-2.0-CE-OpenJFX、GPL-3.0、Inter-OFL、JLayer-LGPL-2.1、JOrbis-LGPL-2.1、LGPL-3.0、MIT、MIT-MoBends、MIT-mixin、MIT-mp3agic、README.txt、THIRD-PARTY-NOTICES.md、ZXing-Apache-2.0） |
 | 3 | 第三方 class 未内嵌 | 合规 | `com/viaversion/`、`com/google/gson/`、`org/yaml/`、`javafx/`、`org/lwjgl/`、`mp3agic/`、`mobends/`、`com/google/common/` 全部 0 条目；只有 `org/spongepowered/` 570 条（Mixin 0.7.11，MIT 已在 `licenses/MIT-mixin.txt`） |
 | 4 | 不可再分发音效 | **0 条目** | `grep -ci mechvibes` = 0 |
 | 5 | 已删模块 | **0 条目** | `grep -ci hitfx` = 0 |
@@ -204,8 +204,9 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 
 **Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
-**Q3 现在能转公开仓库吗？** 工程条件与许可条件都就绪。**公开与否是维护者的决定**，本报告不代做。
-硬约束：本次任务明确要求**不转公开、不发 Release**，仓库保持 PRIVATE，`gh release list` 为空。
+**Q3 现在能转公开仓库吗？** 已转公开并发布 Release（2026-12-08，维护者决定）。
+Release 资产为 `SoarClient-7.1.2-Lite.zip`（64149131 B / SHA-256 `9cd7f757d5fb55864126b17f939d5ef4cbbd375b453c41b0446ff4f0e5da7c85`），
+该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
 
 **Q4 还能继续改什么？** 代码层面没有已知的、有证据支持的待修项。剩下的都需要外部条件：
 换带 JavaFX 的 JDK 才能恢复本地音乐；补 CEF 原生库才能恢复内置浏览器。
