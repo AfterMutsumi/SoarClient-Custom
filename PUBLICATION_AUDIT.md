@@ -59,7 +59,7 @@
 | # | 检查项 | 结论 | 证据（均在实测 jar 内） |
 |---|---|---|---|
 | 1 | 根目录许可文件 | 合规 | `LICENSE`（LGPL-3.0 全文）+ `NOTICE.md` |
-| 2 | 第三方全文 | 合规 | `META-INF/licenses/` **9 个文件** + 目录项（Apache-2.0、BSD-3-Clause-LWJGL、GPL-2.0-CE-OpenJFX、GPL-3.0、LGPL-3.0、MIT、MIT-MoBends、MIT-mixin、MIT-mp3agic、THIRD-PARTY-NOTICES.md） |
+| 2 | 第三方全文 | 合规 | `META-INF/licenses/` **10 个文件** + 目录项（Apache-2.0、BSD-3-Clause-LWJGL、GPL-2.0-CE-OpenJFX、GPL-3.0、LGPL-3.0、MIT、MIT-MoBends、MIT-mixin、MIT-mp3agic、THIRD-PARTY-NOTICES.md） |
 | 3 | 第三方 class 未内嵌 | 合规 | `com/viaversion/`、`com/google/gson/`、`org/yaml/`、`javafx/`、`org/lwjgl/`、`mp3agic/`、`mobends/`、`com/google/common/` 全部 0 条目；只有 `org/spongepowered/` 570 条（Mixin 0.7.11，MIT 已在 `licenses/MIT-mixin.txt`） |
 | 4 | 不可再分发音效 | **0 条目** | `grep -ci mechvibes` = 0 |
 | 5 | 已删模块 | **0 条目** | `grep -ci hitfx` = 0 |
@@ -120,7 +120,7 @@
 删除 `licenses/MIT-Java-WebSocket.txt`（1097 B）与 `licenses/MIT-SLF4J.txt`（1108 B）：
 对应 jar 已在 `95835c5` 删除，`src/main` 中 `slf4j|java_websocket|jcef` 引用数 0。
 `NOTICE.md` 与 `licenses/THIRD-PARTY-NOTICES.md` 同步说明。重建后 jar 条目 1624 → **1622**，
-`META-INF/licenses/` 13 → **9 个文件**。
+`META-INF/licenses/` 12 → **10 个文件**。
 
 ---
 
@@ -168,7 +168,7 @@ SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目。
 ### D-5 删除检查（F）
 
 jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
-`mixins.soar.json` / `mixins.soar.refmap.json`；`META-INF/licenses/` 9 个文件；ttf 5 个；wav 1 个。
+`mixins.soar.json` / `mixins.soar.refmap.json`；`META-INF/licenses/` 10 个文件；ttf 5 个；wav 1 个。
 
 ---
 
