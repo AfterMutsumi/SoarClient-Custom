@@ -1,0 +1,148 @@
+# 更新日志
+
+本文件记录 SoarClient-Custom（Dango 分支）相对上游
+[Soar-Client/Legacy-SoarClient](https://github.com/Soar-Client/Legacy-SoarClient) 基线的全部改动。
+
+上游基线提交：`cd02a9e`（`Update LICENSE`）。
+本项目是从该基线 fork 出来的 1.8.9 客户端，项目名统一为 **SoarClient-Custom**，许可 LGPL-3.0。
+
+条目按时间倒序。每条都对应仓库里真实存在的提交，提交号列在末尾。
+
+---
+
+## 2026-12-07
+
+### 文档
+
+- 重写 `README.md`：加入一键构建的六项配置说明、相对上游的真实改动统计（按 `git diff -M -w`
+  口径）、与 Soar 8.0 的关系说明、已知限制。
+- 新增 `FEATURE-COMPARISON.md`：三方对照（上游 `cd02a9e` / 本项目 / Soar 8.0 `a757238`），
+  并逐文件比对双方同名的 5 个模组。
+- 重写 `PUBLICATION_AUDIT.md`，把「源码公开」与「JAR 分发」拆成两个独立结论。
+- 新增本文件 `CHANGELOG.md`。
+
+---
+
+## 2026-12-06
+
+### 修复（三个用户报告的 Bug）
+
+- **进世界后实体冻结、抽搐、玩家不能移动（P0）**。
+  根因是 `injection/mixin/mixins/world/MixinWorld.java` 的
+  `@ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("HEAD"), argsOnly = true)`
+  把 `isForced` 改成 `isForced && !isRemote`。客户端世界 `WorldClient` 恒以 `isRemote = true`
+  构造，于是所有实体的 `isForced` 被清成 `false`，`World.updateEntityWithOptionalForce`
+  跳过 tick 递增与位置更新，只同步上一帧位置 —— 表现为原地抽搐。
+  这个注入在上游本来就处于「apply failed」状态（`0 succeeded`），是审计提交把它改成
+  `HEAD` 后才第一次真正生效，因此是回归。
+  处理：整块删除该注入。
+  `3f08dbb`
+
+- **饱和度设置退出重进后数值不一致（P1）**。
+  根因是 `management/mods/impl/ColorSaturationMod.java` 的 `onShader` 在窗口尺寸变化时
+  重建 `ShaderGroup`，重建后把 `prevHue/prevSaturation/prevBrightness/prevContrast`
+  同步成当前值，紧接着的 `if (prev* != *)` 恒为假，新 group 的 uniform 从不下发，
+  实际渲染用的是 `colorsaturation.fsh` 里的默认值 0.8。
+  处理：加 `uniformsDirty` 标志，重建后置 `true`，判断改为
+  `if (uniformsDirty || prev* != *)`。
+  `8ef8753`
+
+- **HUD 靠边与窗口缩放错位（P1）**。四个原因叠加：
+  1. 锚点 `anchorRight / anchorBottom / anchorGapX / anchorGapY` 只存在内存里，不写进 profile；
+  2. 重新锚定只由 `setWidth / setHeight / setScale` 触发，HUD 未绘制时缩放窗口无人处理；
+  3. `EventUpdateFramebufferSize` 全仓零监听者；
+  4. `ProfileManager` 保存时写 `getWidth()`（已乘 scale），加载时又 `setWidth + setScale`，
+     每次重启宽高按 `scale²` 膨胀；
+  5. `MixinMinecraft.preRun` 把 displayWidth/Height 伪抬到 ≥1100x630，与真实窗口不符。
+  处理：`HUDMod` 增加 `getRawWidth / getRawHeight / applyAnchor / onScreenResized / restoreAnchor`
+  与锚点 getter；`ProfileManager` 改存 `WidthRaw / HeightRaw / Anchor*` 并对旧档除以 scale 反算；
+  `SoarHandler` 监听 `EventUpdateFramebufferSize` 遍历 `getHudMods()` 调 `onScreenResized()`；
+  删除 `MixinMinecraft.preRun`。顺带修 `GuiEditHUD` 的 `findFirst().get()` 无保护、
+  滚轮条件写反（`if (dWheel > 1)` / `if (dWheel < 1)` 重复命中）、调试残留 `println`。
+  `deedb59`
+
+### 重构
+
+- **一键构建脚本重写**（`一键构建.bat`，30335 B / 981 行 / CRLF）。
+  六项配置：`SOAR_JDK8`、`SOAR_MC_DIR`、`SOAR_VERSION`、`SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、
+  `SOAR_PKG`，环境变量优先于 `build-config.ini`。首次运行自动生成配置文件和 `logs/`。
+  菜单 0-7：完整构建部署 / 仅构建 / 仅部署 / 清理缓存 / 检查环境 / 改配置 / 看日志。
+  环境检测覆盖 JDK8（实测 `javac` 与 `java -version`）、gradlew、`libs/`、`.minecraft`、
+  版本清单、写权限。部署后校验大小、条目数、`mixins.soar.json`、`LICENSE`、sha1。
+  失败给恢复提示。日志记录 Git SHA、Java 版本、产物 SHA-256。
+  `SOAR_BUILD_ACTION` 支持无人值守。
+  `c007c59`
+
+### 移除
+
+- **Mechvibes 键盘/鼠标音效功能整体删除**。
+  原音色包为 `Personal use only`，不可再分发（证据见 `NOTICE.md` 4.1 节）。
+  删除范围：`MechvibesMod.java`、`management/mods/impl/mechibes/SoundKey.java`、
+  `ModManager` 中的模块注册、`ModIcons` 图标映射、`TranslateText` 13 个常量、
+  三份语言包 14 个键、`assets/minecraft/soar/mechvibes/` 下 78 个 wav。
+  共用件保留（`Sound` 仍被 `KillSoundsMod` 使用，`MaterialIcons.KEYBOARD` 多处共用）。
+  `19b78f4`
+
+### 功能
+
+- **模组菜单首页右上角「更新日志」卡片改为音乐播放面板**。
+  复用现有 `DangoMusicApi` / `MusicManager`，沿用 ModMenuTheme 视觉，
+  无播放器与无歌曲时显示空状态，不挤压左侧列表。版本胶囊改为打开更新日志悬浮窗的入口。
+  `75c364d`
+
+### 测试
+
+- `debug/UiCapture.java` 增加首页两处点击探针（音乐卡、版本胶囊），
+  实测音乐卡跳转正确、版本胶囊打开更新日志悬浮窗正确。
+  `3f4cfb1`
+
+---
+
+## 2026-12-05
+
+### 导入
+
+- 以 Dango 分支形式导入 Legacy-SoarClient `cd02a9e`，补充衍生声明。
+  `32211fb`
+
+### 修复
+
+- 五个整类回滚的 Mixin 修到 0 条 `Mixin apply failed`：
+  `MixinWorld` 删死注入、`MixinSoundManager` 改重定向 `Map.keySet()`、
+  `MixinRenderGlobal` 改 `@ModifyVariable(STORE)`、`MixinRenderItem` 补 `@Final`、
+  `MixinBlockModelRenderer` 整删。
+- `libs/jfxrt.jar` 从 Oracle 专有构建换成 Azul Zulu FX 构建（GPL-2.0 + Classpath Exception），
+  仓库内 `ORACLE PROPRIETARY` 头计数归零。
+- 统一两个构建产物的许可布局：根目录 `LICENSE` + `NOTICE.md`，
+  `META-INF/licenses/` 放第三方全文。
+- 删除 `HitFX` 模块，隔离发布 jar。
+  `99f54d4`、`060cf7b`
+
+### 清理
+
+- 删除零引用的 `libs/jcef.jar`、`libs/jfxswt.jar`、`libs/Java-WebSocket-1.5.4.jar`、
+  `libs/slf4j-api-2.0.7.jar`（`libs/` 从 11 个 jar 减到 7 个）。
+- 删除 19 个无引用资源（fogblur 三件套、`logo.png`、`microsoft-background.png`、
+  11 张 hypixel 图标等，共 293225 B）。
+  `95835c5`
+
+### 文档
+
+- 新增发布前审计报告，记录许可证取证与构建验证。
+  `5df7cd9`
+- 补齐资产出处取证与 Mechvibes 音色包许可结论。
+  `b74e081`、`fc01199`、`715ac9f`
+
+---
+
+## 与 Soar 8.0 的关系
+
+本项目**没有复制** Soar 8.0 的任何源码。8.0 是 MIT 许可的 1.21.4 客户端，本项目是
+LGPL-3.0 的 1.8.9 客户端，渲染栈（NanoVG vs Skia）、事件系统（`EventTarget` vs
+`EventBus.EventListener<T>`）、模组基类都不同，代码无法直接搬运。
+
+但**有 5 个功能的创意来自 8.0**：`SnapTapMod`、`JumpResetIndicatorMod`、`NoJumpDelayMod`、
+`PitchDisplayMod`、`YawDisplayMod`。做法是反编译 8.0 看到效果，再按 1.8.9 的架构重新实现。
+创意不受版权保护，代码为本项目自写，此处如实标注来源。
+
+逐文件比对与判定依据见 `FEATURE-COMPARISON.md`。

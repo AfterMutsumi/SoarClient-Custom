@@ -1,176 +1,214 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（git 仓库 https://github.com/AfterMutsumi/SoarClient-Custom，当前 PRIVATE，分支 main）
-审计时间：2026-12-06；构建号：一键构建产物 sha1 `06d6ed46abe6a6c52c711c21565d8b4f3ac1dd47` / 29073915 B
+审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，当前 **PRIVATE**，分支 `main`）
+审计时间：2026-12-07
+审计基线：`f3c2aeb` + 本次许可清理
+构建产物：一键构建 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / **27134995 B** / 1622 条目 / 27128234 B（缝合前）
+
+> 本报告分两个独立结论：**源码公开**（第一节）与 **JAR 分发**（第二节）。
+> 两者的义务不同 —— 源码公开触发的是「代码与资产的再分发」，JAR 分发额外触发「编译产物与嵌入资产的再分发」。
+> 上一版（2026-12-06）把两者混在一个结论里，且依据已过时（当时 Mechvibes 音效尚未处置），本版重写。
 
 ---
 
-## A. 审计报告（源码公开）
+## 一、源码公开结论
 
-| 项 | 结论 | 证据 |
-|---|---|---|
-| 许可继承 | 合规 | 上游 Soar-Client/Legacy-SoarClient 为 LGPL-3.0；本仓库 `LICENSE` 为 LGPL-3.0 全文 7817 B，未改动上游版权声明 |
-| 衍生声明 | 合规 | `README.md` 明写「不是 Soar Client 官方发布，也没有获得上游团队的授权或背书」 |
-| 第三方 jar（libs/ 7 个） | 合规 | 逐项许可见 `NOTICE.md` 与 `licenses/THIRD-PARTY-NOTICES.md`；ViaVersion/ViaBackwards/ViaRewind = GPL-3.0，全文在 `licenses/GPL-3.0.txt`。原 11 个中有 4 个零引用 jar 已按维护者裁定删除（见 B-5） |
-| JavaFX（本次修复） | 合规 | `libs/jfxrt.jar` 原为 Oracle 专有（17 处 ORACLE PROPRIETARY 头），已替换为 Azul Zulu FX 8.98.0.201 构建（GPL-2.0 + Classpath Exception），全文 `licenses/GPL-2.0-CE-OpenJFX.txt`；替换后专有头计数 0。同源的 `jfxswt.jar` 零引用，已删除 |
-| vendored 三包（viaversion/mp3agic/mobends） | 合规 | 105 个文件全部补版权头，覆盖率 100%（28/28、36/36、41/41） |
-| 硬编码密钥 | 无 | 全 `src/main` 扫描，仅命中变量名与 `Bearer <token>` 拼接逻辑，无真实凭据 |
-| 个人路径泄漏 | 无 | `grep MSS_Yee / G:/PCL / D:/Download` 在 `src/` 命中 0 |
-| Eclipse launch 配置 | 已修 | 原 `C:\Users\eldod\...` 与 `C:\Users\EldoD\...` 改为 `${workspace_loc:/Client}/run`；过时的项目名 `Soar Client 1.8.9` 改为实际值 `Client` |
-| 存档/账号文件 | 未入库 | `.gitignore` 排除 `saves/`、`soar/profile/`、`soar/Account.json`、`soar/menu-prefs.json` |
-| 构建产物 | 未入库 | `.gitignore` 排除 `build/`、`.gradle/`、`_stitch/`、`_tools/`、`_shots/`、`*.log` |
+**结论：可以公开。** 阻塞项已全部解除。
 
-### A-1 体积
+| # | 检查项 | 结论 | 证据 |
+|---|---|---|---|
+| 1 | 许可继承 | 合规 | 上游 `Soar-Client/Legacy-SoarClient` 为 LGPL-3.0；本仓库 `LICENSE` 为 LGPL-3.0 全文 7817 B，未改动上游版权声明 |
+| 2 | 衍生声明 | 合规 | `README.md` 明写「不是 Soar Client 官方发布，也没有获得上游团队的授权或背书」 |
+| 3 | 项目名一致 | 合规 | 仓库名、`README`、主菜单署名、`NOTICE.md` 全部为 SoarClient-Custom |
+| 4 | 第三方 jar（`libs/7` 个） | 合规 | 逐项见 `NOTICE.md` 第 2 节与 `licenses/THIRD-PARTY-NOTICES.md` 第二节 |
+| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0 |
+| 6 | vendored 三包 | 合规 | `viaversion/28`、`mp3agic/36`、`mobends/41` 共 105 个文件，版权头覆盖 105/105，缺失 0（脚本实测） |
+| 7 | 字体 | 合规（有约束） | MiSans 三档按小米协议「随软件嵌入允许、禁止单独再分发」，主菜单左下角已署名；MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
+| 8 | 键盘音效（原 Mechvibes） | **已消除** | 整个功能已删除（模组类、设置项、语言键、78 个 wav），见第三节 B-4 |
+| 9 | 硬编码密钥 | 无 | 全 `src/main` 扫描，无真实凭据 |
+| 10 | 个人路径泄漏 | 无 | `grep MSS_Yee / G:/PCL / D:/Download / eldod\\` 在 `src/main` 命中 0 |
+| 11 | 存档与账号 | 未入库 | `.gitignore` 排除 `saves/`、`soar/profile/`、`soar/Account.json`、`soar/menu-prefs.json` |
+| 12 | 构建产物 | 未入库 | `.gitignore` 排除 `build/`、`.gradle/`、`_stitch/`、`_tools/`、`_shots/`、`*.log` |
+| 13 | 无用许可文件 | 已清 | `licenses/MIT-Java-WebSocket.txt`、`licenses/MIT-SLF4J.txt` 对应 jar 已在上一轮删除，本次连同许可声明一并移除，避免为不存在的依赖保留声明 |
 
-- 提交文件 911 个，`.git` 55 MB；`src/main/java` 4.4 MB / 697 个 .java / 75257 行；`src/main/resources` 34.8 MB / 160 个文件（B-5 清理后）；`libs/` 17.8 MB / 7 个 jar。
-- 最大的单文件 `libs/jfxrt.jar` 现为 9150720 B（替换后从 18211499 B 降一半），远低于 GitHub 100 MB 单文件上限，**不需要 Git LFS**。
+### 1.1 规模（实测）
 
----
+| 项 | 数值 |
+|---|---|
+| Git 追踪文件 | **811** |
+| `.java` | 695 个 / **76235 行** / 2793161 B |
+| 资源 | 82 个 / 33418732 B（ttf 25039900、png 8216203、properties 75823、wav 65870、json 16570、fsh 4366） |
+| `libs/` | 7 个 jar / **18182170 B**（另 `gradle/wrapper/gradle-wrapper.jar` 59203 B，合计 8 个 jar） |
+| Mixin | 源码 103 个文件（102 个 `Mixin*.java` + `SoarTweaker.java`），配置注册 102 条 |
+| 最大的单文件 | `libs/jfxrt.jar` 9150720 B，低于 GitHub 100 MB 单文件上限，**不需要 Git LFS** |
 
-## B. 修改报告（本轮实际改动）
+### 1.2 唯一仍需维护者知情的约束
 
-提交 `99f54d4`，14 个文件，+422 / -95。
-
-### B-1 五个整类回滚的 Mixin（审计前 5 条 `Mixin apply failed`，现 0 条）
-
-根源不在本仓库代码，而在 **OptiFine 的 jar 覆盖了原版类**：`optifine-1.8.9.jar` 根目录打包 108 个混淆原版类，classpath 上排在原版 jar 之前。
-
-| Mixin | 原失败原因 | 处理 |
-|---|---|---|
-| `world.MixinWorld` | `@ModifyVariable(ordinal=1)` 在 `updateEntityWithOptionalForce` 里找不到 boolean STORE（该方法只有 3 个 int 的 istore）；另有一个 `getHorizon` 重定向是**死注入**——`World.getHorizon()` 实测根本不调 `WorldProvider.getHorizon()` | 死注入整块删除 |
-| `audio.MixinSoundManager` | target 写成 `SoundManager$SoundSystemStarterThread.pause`，该方法继承自 paulscode、**不在 `joined.srg` 里**，任何 remap 都解析不到 | 改为重定向 `Map.keySet()`，只暂停真正在播的声音 |
-| `render.MixinRenderGlobal` | 重定向 `EnumFacing.values()`：OptiFine 的 `bfr` 里该调用点已 0 处 | 改抓 `getVisibleFacings` 的 VisGraph 构造；`@At("NEW")` 对已被加载器解析的类不可靠，最终用 `@ModifyVariable(at=@At("STORE"))` 命中 |
-| `item.MixinRenderItem` | 同上（OptiFine `bjh` 里 0 处） | 删掉该重定向；顺带补 `@Final` 修掉 `@Shadow target ...::e is final but shadow is not decorated with @Final` 告警 |
-| `render.MixinBlockModelRenderer` | 4 个重定向全打 `EnumFacing.values()`，OptiFine `bgf` 里 0 处 | **整个文件删除**，并从 `mixins.soar.json` 摘除 |
-
-判断依据：OptiFine 的 `cq`（EnumFacing）自己已内建缓存（`public static final cq[] n`，`values()` 返回 `q.clone()`），所以本仓库这三处「优化」在 OptiFine 环境下**本来就是 0 收益的冗余注入**，删掉不损失任何功能。
-
-验证：trace 级日志实测 `Mixin apply failed` **0 条 / `Mixing ... into` 96 条**（102 个 mixin 配置里其余 6 个是 client/server 侧不加载的）。
-
-### B-2 JavaFX 换源（许可问题，非功能问题）
-
-- 旧：`libs/jfxrt.jar` 18211499 B / sha1 `f0d06e2d...`，17 处 `ORACLE PROPRIETARY/CONFIDENTIAL`，**不可再分发**。
-- 新：Azul Zulu 8.98.0.201-ca-fx-jdk8.0.514 的 `jre/lib/ext/jfxrt.jar`，9150720 B / sha1 `d7050c5e0720c9878566d2c2e28fe32f5d41291c`，专有头计数 0。同源的 `jfxswt.jar` 零引用，已删除。
-- API 等价：`javap javafx.scene.media.MediaPlayer` 两版都是 152 行；6811 条目 / 75 个 `javafx/scene/media/` 类。
-- **限制（如实说明）**：JavaFX 原生库（`jfxmedia.dll`、`prism_d3d.dll`、`glass.dll`、`decora_sse.dll`）只在 JDK 的 `jre/bin`，不在 jar 内。用 Adoptium JDK8 跑，新旧两个 jfxrt 都报 `Graphics Device initialization failed for : d3d, sw` 与 `Error initializing QuantumRenderer: no suitable pipeline found`。**即本地音乐播放在替换前就不可用，本次只解决许可，没修功能。** 要真能播需把 JDK 换成 Zulu FX。
-
-### B-3 产物许可布局统一
-
-- 问题：`gradlew build` 的产物根目录**没有** `LICENSE`（任务级 exclude 把本项目自己那份也挡了），而一键构建缝合的产物**有**——两份产物结构不一致。
-- 修复：把 exclude 下移到内嵌依赖层（`configurations.embed` 在 build.gradle 里被展开**两次**，两处都要加），任务级改为显式 `from('LICENSE')` + `from('NOTICE.md')`。
-- 结果：`build/libs/SoarClient-Release.jar` 根目录现在只剩 `LICENSE`(7817 B LGPL-3.0) / `NOTICE.md`(7883 B) / 两个 mixin json；`META-INF/licenses/` 13 个许可全文 + `THIRD-PARTY-NOTICES.md`。
-
-### B-4 launch 配置
-
-`Client_Client.launch` / `SoarClient_Client.launch` 的工作目录与项目名已改成本仓库实际值，原作者绝对路径 0 命中。
-
-### B-5 无用依赖与无引用资源的清理（维护者裁定「没用到的直接去除」）
-
-依赖侧：`libs/` 从 11 个 jar 减到 7 个。
-
-| 删除项 | 体积 | 判定依据 |
-|---|---|---|
-| `libs/jcef.jar` | 173068 B | 源码 0 处引用；客户端 jar 1274 个 class 中 `org/cef` 命中 0 |
-| `libs/jfxswt.jar` | 33905 B | 源码 0 处；`javafx/embed/swt` 命中 0 |
-| `libs/Java-WebSocket-1.5.4.jar` | 139344 B | `java_websocket` 命中 0（另 7 个 jar 内部也不引用它） |
-| `libs/slf4j-api-2.0.7.jar` | 63635 B | `org/slf4j` 在客户端 jar 命中 0；仅 ViaVersion/ViaBackwards/ViaRewind 的 `VelocityPlugin`、`velocity/util/LoggerWrapper` 引用，这两个类只在 Velocity 平台包内被调用，本项目不加载该平台 |
-
-保留 `snakeyaml`：`com/viaversion/viaversion/util/Config` → `compatibility/Yaml1Compat` 是可达路径，实测启动日志无缺类。
-
-两份版本清单同步删掉 `soar:jcef:1.0`、`soar:jfxswt:8`、`soar:java-websocket:1.5.4`、`soar:slf4j-api:2.0.7` 四条（libraries 52 → 48），部署目录与分发包目录里对应的 4 个 jar 文件也删了。
-
-资源侧：逐文件比对 `src/main/java` 的引用后删了 19 个文件 / 293225 B：
-
-- `assets/minecraft/shaders/post/fogblur.json`、`assets/minecraft/shaders/program/fogblur.{fsh,json}` —— 三个文件互相引用成一个闭环，没有任何 Java 代码加载 `shaders/post/fogblur.json`（对比 `BlurRenderer` 里的 `shaders/post/blurArea.json`）。上游也没有这三份。
-- `assets/minecraft/soar/logo.png`（110987 B）—— 全仓 0 处 `soar/logo` 引用；界面上的 logo 是 `Icon.SOAR` 字形画的渐变圆，不是这张图。
-- `assets/minecraft/soar/mainmenu/microsoft-background.png`（180067 B）—— 旧微软登录界面专用，`MicrosoftLoginScene` 已删除。
-- `assets/minecraft/soar/icons/hypixel/` 11 张（Blitz、BuildBattle、ClassicLobby、CopsAndCrims、Housing、MegaWalls、Pit、Prototype、Skyblock、SmashHeroes、Warlords）—— `QuickPlayManager` 只注册 8 个模式，这 11 张无引用；实际用到的 8 张保留。
-
-`一键构建.bat` 增加了对应的 `del` 行：旧部署 jar 里还留着这些资源，缝合时 `xcopy` 只覆盖不删除，不显式清掉就会继续带下去。
-
-清理后实测：`jar tf` 对 7 个已删资源名全部 0 命中，对 `Arcade.png`/`command.png`/`crosshair.png`/`blurArea.json`/`MiSans-Regular.ttf` 全部 1 命中。
+- MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤销**许可。协议三条硬性要求
+  （软件内注明、不得改编字形、不得单独再分发字体文件）本仓库均已满足。
+  仓库里保留字体文件是为「随软件嵌入」，**不能把 `src/main/resources/assets/minecraft/soar/fonts/`
+  当独立字体包对外分发**。
+- 字体子集化是否构成协议禁止的「改编」，小米 FAQ 未直接答复，**标注为未取证**。
 
 ---
 
-### B-6 资产与音效的出处取证（逐件比对，消灭「待核实」）
+## 二、JAR 分发结论
 
-对仓库内全部非代码资产做了一次逐件溯源，目的是把上一轮遗留的「待核实」项变成确定结论。
+**结论：可以分发。** 上一版因 Mechvibes 音效阻塞的判断已解除。
 
-**图片：** `src/main/resources` 下 62 个 png，逐个与上游 `Legacy-SoarClient` 比对，**58 个逐字节相同、0 个不同**，剩余 4 个是本仓库独有的 `assets/soar/targetinfo/{boom,nice,smash,ultra}.png`，与参考版 7.1.2 发行 jar 内同名文件 md5 完全一致（`d9235d6e…` / `d589032a…` / `bc31177e…` / `7611d1db…`）。即没有一张图是本项目自绘的。
+| # | 检查项 | 结论 | 证据（均在实测 jar 内） |
+|---|---|---|---|
+| 1 | 根目录许可文件 | 合规 | `LICENSE`（LGPL-3.0 全文）+ `NOTICE.md` |
+| 2 | 第三方全文 | 合规 | `META-INF/licenses/` **9 个文件** + 目录项（Apache-2.0、BSD-3-Clause-LWJGL、GPL-2.0-CE-OpenJFX、GPL-3.0、LGPL-3.0、MIT、MIT-MoBends、MIT-mixin、MIT-mp3agic、THIRD-PARTY-NOTICES.md） |
+| 3 | 第三方 class 未内嵌 | 合规 | `com/viaversion/`、`com/google/gson/`、`org/yaml/`、`javafx/`、`org/lwjgl/`、`mp3agic/`、`mobends/`、`com/google/common/` 全部 0 条目；只有 `org/spongepowered/` 570 条（Mixin 0.7.11，MIT 已在 `licenses/MIT-mixin.txt`） |
+| 4 | 不可再分发音效 | **0 条目** | `grep -ci mechvibes` = 0 |
+| 5 | 已删模块 | **0 条目** | `grep -ci hitfx` = 0 |
+| 6 | 字体 | 随软件嵌入 | 5 个 ttf 在 `assets/minecraft/soar/fonts/` 内，未作为独立文件分发 |
+| 7 | 残留音效 | 仅 1 个 | `assets/minecraft/soar/oof.wav`，与上游逐字节相同（md5 `0408ec207bfef3ee62132bbf38fc4106`） |
+| 8 | 版本清单一致 | 合规 | 部署 jar、分发包 jar、两处版本 json、`install.bat` 五处 size/sha1 一致 |
 
-**其它资源：** `oof.wav` 与上游 `cmp` 相同（md5 `0408ec207bfef3ee62132bbf38fc4106`）；`soundtitles/data.json` 与上游 8369/8587 B 的差异只是 CRLF，去 CR 后双方 md5 均为 `f0408accc3cf91ee4a0e39c81b87c5b3`。
+### 2.1 分发时必须同时告知使用者的四条
 
-**键盘/鼠标音效（本轮唯一的新发现，是真实授权风险）：** 功能是上游自带的 Mechvibes 模组，78 个 wav 与上游逐字节相同。但逐包核对后确认这些音效**不可再分发**：
-
-1. 应用本体 MIT（`hainguyents13/mechvibes`，Copyright (c) 2021 Hai Nguyen），音色包不在 MIT 之下。
-2. `https://mechvibes.com/terms` 原文：「**Personal use packs may not be redistributed or used commercially**」。
-3. 下载本地对应音色包读包内 `LICENSE.txt`：NK Cream、HyperX Aqua、Topre Purple 三份均为 `Personal use only.`。
-4. 本地文件确实出自这些包：`nk_cream/`、`hyperX_aqua/` 各 11 个 wav 的时长与该包 `config.json` 的按键时间跨度逐一精确相等（差值 0.0000），`nk_cream/1.wav` 对包内拼接音频对应段的归一化包络相关系数 0.9464。
-5. 其余 4 个轴体与 `mouse.wav` 未定位到具体包，按同一站点条款同样不能默认可再分发。
-
-该项已升级为 **C2 / 高**，处置方式仍待维护者裁定。详细证据链写在 `NOTICE.md` 第 4.1 节。
+1. **本地音乐播放不可用**：JavaFX 原生库（`jfxmedia.dll`、`prism_*.dll`、`glass.dll`）只在 JDK 的 `jre/bin`，
+   用 Adoptium JDK8 会报 `Error initializing QuantumRenderer: no suitable pipeline found`。
+   换源只解决许可，没修功能。
+2. **内置浏览器不可用**：缺 CEF 原生运行库，`WebBrowserMod` 与 MCEF 相关类已删除。
+3. **网易云对接需要外部模块**：`DangoMusicApi` 是反射桥，`me.sorihiko.*` 字节码不在仓库内，
+   缺失时静默降级（`available=false`），不崩溃。
+4. **Mechvibes 功能已整体移除**：原音色包为 `Personal use only`，不可再分发。
 
 ---
 
-## C. 剩余风险（未解决 / 需维护者拍板）
+## 三、本轮实际改动
+
+### B-1 三个用户报告的 Bug（详见 `CHANGELOG.md`）
+
+| Bug | 等级 | 根因 | 提交 |
+|---|---|---|---|
+| 进世界后实体冻结、抽搐、玩家不能移动 | P0 | `MixinWorld` 的 `@ModifyVariable(HEAD, argsOnly)` 把 `isForced` 改成 `isForced && !isRemote`，客户端世界恒 `isRemote=true` → 所有实体跳过 tick | `3f08dbb` |
+| 饱和度退出重进数值不一致 | P1 | `ColorSaturationMod.onShader` 重建 `ShaderGroup` 后同步 `prev*`，`if (prev* != *)` 恒假，uniform 从不下发 | `8ef8753` |
+| HUD 靠边与窗口缩放错位 | P1 | 锚点不进 profile + 缩放无监听 + `EventUpdateFramebufferSize` 零监听者 + profile 存的是乘过 scale 的宽高 + `MixinMinecraft.preRun` 伪造最小窗口 | `deedb59` |
+
+### B-2 一键构建脚本重写
+
+`一键构建.bat` 全量重写：30335 B / 981 行 / CRLF / UTF-8 无 BOM。六项配置（`SOAR_JDK8`、
+`SOAR_MC_DIR`、`SOAR_VERSION`、`SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、`SOAR_PKG`），
+环境变量优先于 `build-config.ini`。菜单 0-7，环境检测，部署后五项校验，失败给恢复提示，
+日志记录 Git SHA / Java 版本 / 产物 SHA-256，`SOAR_BUILD_ACTION` 支持无人值守。`c007c59`
+
+### B-3 模组菜单首页音乐面板
+
+右上角「更新日志」卡片换成音乐播放卡，复用 `DangoMusicApi` / `MusicManager`，
+沿用 ModMenuTheme 视觉，空状态处理到位，不挤压左侧列表。版本胶囊改为打开更新日志悬浮窗。
+`75c364d`
+
+### B-4 Mechvibes 功能整体删除
+
+原音色包许可为 `Personal use only`（`https://mechvibes.com/terms` 原文，三个包内 `LICENSE.txt`
+实测均为该表述），不可再分发。删除：`MechvibesMod.java`、`mechibes/SoundKey.java`、
+`ModManager` 注册、`ModIcons` 映射、`TranslateText` 13 个常量、三份语言包 14 个键、
+`assets/minecraft/soar/mechvibes/` 78 个 wav。共用件保留（`Sound` 仍被 `KillSoundsMod` 用）。
+`19b78f4`
+
+### B-5 文档重写
+
+`README.md` 重写（12796 B）、`FEATURE-COMPARISON.md` 新增（三方对照 + 5 个同名模组逐文件比对）、
+`CHANGELOG.md` 新增。`f3c2aeb`
+
+### B-6 许可文件清理（本次）
+
+删除 `licenses/MIT-Java-WebSocket.txt`（1097 B）与 `licenses/MIT-SLF4J.txt`（1108 B）：
+对应 jar 已在 `95835c5` 删除，`src/main` 中 `slf4j|java_websocket|jcef` 引用数 0。
+`NOTICE.md` 与 `licenses/THIRD-PARTY-NOTICES.md` 同步说明。重建后 jar 条目 1624 → **1622**，
+`META-INF/licenses/` 13 → **9 个文件**。
+
+---
+
+## 四、构建与测试验证（全部实测，非推断）
+
+### D-1 构建
+
+一键构建 `SOAR_BUILD_ACTION=1` 全流程 `EXIT=0`：
+环境检测 7 项全 `[OK]` → 构建 → 缝合 → 部署（自动备份）→ 五项校验通过 → 分发包三件同步。
+
+最终产物：缝合前 27128234 B / SHA256 `d43b00b0…`；部署 jar **27134995 B** /
+SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目。
+
+### D-2 游戏基础（B）
+
+| 检查项 | 结果 |
+|---|---|
+| 启动 | `[uicapture] sequence complete, shutting down`，`EXIT=0` |
+| `Mixin apply failed` | **0** 条 |
+| 中文输入 | `injected char U+4e2d accepted=true` → `after-zhongwen len=2 codepoints=[U+4e2d U+6587]` |
+| 世界加载 | `launching flat capture world` → `world ready` |
+| 粒子剔除 | `tested=11103 culled=7298` |
+
+### D-3 HUD 与 UI（C / E）
+
+| 检查项 | 结果 |
+|---|---|
+| 窗口缩放后重锚（700x400 → 1200x700 → 854x480） | `click-after-enlarge hit=true`、`click-after-shrink hit=true` |
+| guiScale 切换 | `gs1 854x480` / `gs2 427x240` 均正确 |
+| 缩放动画正反向 | `rev-done display=0.7862069 target=0.7862069`（无漂移） |
+| 模糊半径 0/10/22/40 | 四张截图 `ui-radius-*` 无异常 |
+| 首页音乐卡点击 | `navigated=true overlay=false->false` |
+| 版本胶囊点击 | `overlay=false->true`（打开更新日志） |
+| 中英文搜索 | `keyword=keystrokes hit=1/134`、`keyword=fps hit=5/134`、中文 `hit=8/134` |
+
+### D-4 配置持久化（D）
+
+实测运行后的 `Default.json`（20786 B）：**134 个模组条目**，其中
+`AnchorRight` / `AnchorBottom` / `AnchorGapX` / `AnchorGapY` 各 51 条、`WidthRaw` 51 条
+—— Bug3 的锚点与原始宽高已真实落盘。
+`text.fpsdisplay.name` 实测为 `{"X":130,"Y":166,"Width":36,"Height":10,"WidthRaw":60,"HeightRaw":18,"Scale":0.6,...}`，
+`Width=WidthRaw×Scale` 关系成立，往返不膨胀。
+`text.colorsaturation.name` 实测 `{"Toggle":false,"Settings":{"text.saturation":0.32, ...}}` —— Bug2 的设置值已持久化。
+
+### D-5 删除检查（F）
+
+jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
+`mixins.soar.json` / `mixins.soar.refmap.json`；`META-INF/licenses/` 9 个文件；ttf 5 个；wav 1 个。
+
+---
+
+## 五、无法验证的项（如实列出）
+
+| 项 | 原因 |
+|---|---|
+| Bug3-A 计分板靠边（单人环境） | `ScoreboardMod` 在 `mc.isSingleplayer()` 时把 objective 置 null，单人世界不显示计分板。已验证的是通用 HUD 锚点与缩放行为 |
+| 首页音乐卡「有歌」状态 | Adoptium JDK8 缺 JavaFX 原生库，本地音乐无法播放 |
+| 首页音乐卡「网易云」那路 | `me.sorihiko.dango.*` 字节码不在仓库内，运行时 `ClassNotFoundException` 后静默降级 |
+| 字体子集化是否违约 | 小米 FAQ 未答复，标注未取证 |
+| 真实 GPU 性能 | 全部验证在软件渲染的无头捕捉环境完成，不代表真机帧率 |
+
+---
+
+## 六、剩余风险
 
 | # | 风险 | 等级 | 现状 |
 |---|---|---|---|
-| C1 | ~~`libs/jcef.jar` 留在 `libs/` 但零引用~~ → **已处理** | — | 维护者裁定「没用到的直接去除」。`libs/jcef.jar`（173068 B）、`libs/jfxswt.jar`（33905 B）、`libs/Java-WebSocket-1.5.4.jar`（139344 B）、`libs/slf4j-api-2.0.7.jar`（63635 B）已全部删除：前两者源码与编译产物引用数 0；后两者的 `org/slf4j`、`java_websocket` 引用在全部 7 个剩余 jar 与客户端 jar 的 1274 个 class 里计数为 0，唯一引用者是 ViaVersion 的 Velocity 平台类（本项目不加载）。两份版本清单里的 `soar:jcef:1.0`、`soar:jfxswt:8`、`soar:java-websocket:1.5.4`、`soar:slf4j-api:2.0.7` 条目一并移除，`libs/` 从 11 个减到 7 个。`licenses/BSD-3-Clause-JCEF.txt` 随之删除 |
-| C2 | `assets/minecraft/soar/mechvibes/` 78 个 wav —— **授权已取证：Personal use only，不可再分发** | **高** | 逐文件比对见 B-6。58 张 png 全部与上游逐字节相同（0 张自绘），不涉新增授权；`oof.wav`、`soundtitles/data.json` 与上游逐字节/内容相同。**唯一硬风险是键盘音效**：本地 `nk_cream/`、`hyperX_aqua/`、`topre_purple/` 已实测对应到 mechvibes.com 的音色包，包内 `LICENSE.txt` 均为 `Personal use only.`，站点条款明写「Personal use packs may not be redistributed」。**处置须维护者拍板**（删除 / 换可再分发音色 / 要求使用者自备），见 `NOTICE.md` 4.1 |
-| C3 | 内置浏览器不可用 | 中 | 缺 CEF 原生运行库；`DownloadManager` 里原有下载逻辑已被移除（注释保留说明）。不是本次引入 |
-| C4 | 本地音乐播放不可用 | 中 | 见 B-2，缺 JavaFX 原生库，需换 JDK，非代码问题 |
-| C5 | `Icon.ttf`（5 个字体之一）来源不明 | 低 | 文档标「EldoD 自制非第三方」，未独立取证。MiSans 已按小米协议写明允许/禁止/署名 |
-| C6 | 数据库/账号模块的 `tokenlogin` i18n 键仍在（`TranslateText.java:204-205` 与三语 properties） | 低 | `TokenLoginScene` 类已删，`AccountScene` 仍引用这些键做 UI 标签。**功能可用**（走正版微软登录），无凭据泄漏 |
-| C7 | `DangoMusicApi.class` 仍在包里 | 设计如此 | 它是反射桥，`me.sorihiko.*` 外挂模块已从包内移除；运行期实测抛 `ClassNotFoundException` 后静默降级（`available=false`），不崩溃。这是「对接网易云但自己不打包它」的预期行为 |
-| C8 | ~~上游 `mechvibes` 音效包许可~~ → **已取证** | — | 与 C2 合并。结论：应用本体 MIT，音色包各自授权且实测为 `Personal use only`。证据见 `NOTICE.md` 4.1：三份包内 `LICENSE.txt` 原文、站点条款原文、11 个 wav 时长与包 `config.json` 逐一精确相等、包络相关系数 0.9464。剩余 4 个轴体与 `mouse.wav` 未定位到具体包，按同一站点条款不能默认可再分发 |
+| C1 | MiSans 许可是自定义且可撤销 | 低 | 三条硬性要求已满足；不可当作独立字体包分发 |
+| C2 | 字体子集化定性 | 低 | 未取证，小米 FAQ 无答复 |
+| C3 | `Icon.ttf` 作者自制性 | 已取证 | 内部串 `Copyright (c) 2022, EldoD`，随上游项目 |
+| C4 | 内置浏览器不可用 | 中 | 缺 CEF 原生库，非本次引入 |
+| C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
+| C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
+| C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
 
 ---
 
-## D. 构建验证（实测）
+## 七、发布判断
 
-### D-1 独立构建（不带缝合）
+**Q1 源码可以公开吗？** 可以。第一节 13 项检查全部通过，无阻塞项。
 
-- `gradlew.bat build --offline`（JDK8）：`BUILD SUCCESSFUL in 10s`，`EXIT=0`。
-- 产物 `build/libs/SoarClient-Release.jar` 29082177 B（B-6 文档更新后重测；B-5 清理时那次为 29078123 B，差异来自 NOTICE.md 变长）。
-- 根目录条目：`LICENSE`、`NOTICE.md`、`mixins.soar.json`、`mixins.soar.refmap.json`（**无多余 LICENSE.txt**）。
-- `META-INF/licenses/` 14 项。
+**Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
-### D-2 一键构建（缝合 + 部署 + 同步）
+**Q3 现在能转公开仓库吗？** 工程条件与许可条件都就绪。**公开与否是维护者的决定**，本报告不代做。
+硬约束：本次任务明确要求**不转公开、不发 Release**，仓库保持 PRIVATE，`gh release list` 为空。
 
-- 五步全过，输出 `size = 29077969` / `sha1 = 40aef1bb1b6005be564e4b33492c0e535f2d173a` / 「分发包已更新」。（B-6 文档更新后的重测；B-5 清理时那次为 29073915 / `06d6ed46…`，差异只是打包进去的 NOTICE.md 变长。）
-- **五处一致**（实测）：PCL 部署 jar 29077969 B / 同 sha1、分发包 jar 同、PCL 版本 json 第 662-663 行、分发包版本 json、分发包 `install.bat` 第 103/105 行。
-- 部署 jar 根目录只 `LICENSE`(7817)、`NOTICE.md`(11263)、两个 mixin json；`META-INF/NOTICE.md` 同 11263 B，含新增的 4.1 节。
-- 实机重跑：`[uicapture] sequence complete, shutting down`（12:58:45），`Mixin apply failed` **0**，中文输入 `len=2` 通过，无贴图/音效加载失败。
+**Q4 还能继续改什么？** 代码层面没有已知的、有证据支持的待修项。剩下的都需要外部条件：
+换带 JavaFX 的 JDK 才能恢复本地音乐；补 CEF 原生库才能恢复内置浏览器。
 
-### D-3 敏感性清零（`jar tf` 实测）
-
-`hitfx` = 0、`sorihiko` = 0、`assets/dangomusic` = 0、`firebase.properties` = 0、`account/token` = 0、`TokenLoginScene` = 0、`javafx/` = 0；B-5 删除的 7 类资源名全部 0。
-
-### D-4 实机启动
-
-- `[uicapture] sequence complete, shutting down` 正常收尾，无崩溃。
-- `Mixin apply failed` **0** 条；`Mixing ... into` 96 条。
-- 中文输入实测通过：`injected char U+4e2d accepted=true` → `after-zhong len=1 codepoints=[U+4e2d]` → `after-zhongwen len=2 codepoints=[U+4e2d U+6587]`，截图 `ui-cn-typed` 搜索框内可见「中文」。（B-5 后又重跑一次，同上）
-- `grep -i hitfx` 运行日志 **0 行**；模块列表截图无 HitFX 卡片。
-- DangoMusic 缺类警告为预期行为（反射桥静默降级），客户端继续正常运行。删掉 Java-WebSocket / slf4j 后重跑，`ClassNotFoundException` 仍是同一组 7 条 `me.sorihiko.dango.*`，无新增；ViaVersion / ViaBackwards / ViaRewind 三个平台照常 `Loaded Platform`。资源清理后重跑，日志里没有任何贴图/音效加载失败行。
-- 唯一 ERROR 是 `broken aspect ratio and not an animation`（`mycelium_side.png`，原版资源 + OptiFine 缩放），**旧包日志里同样存在**，非本次引入。
-
----
-
-## E. 发布判断（5 问）
-
-**Q1：源码可以公开吗？**
-**技术上可以，但会与 C2 冲突。** 除 C2 外的条件都已满足：LGPL-3.0 继承链完整，衍生声明到位，第三方许可逐项落文档，密钥与个人路径清零，无用依赖与无引用资源已清理，资产出处已逐件取证（B-6）。C5（`Icon.ttf` 来源）仍是低等级待核实。**卡住的是 C2**：78 个键盘音效已取证为 `Personal use only`，仓库公开即等于再分发。这一点与旧判断不同——旧判断按「上游既有资源、不是本仓库新增代码」豁免，但再分发行为发生在**本仓库**，义务就在本仓库。要么先处理 C2，要么公开时明确接受该风险并删除音效。
-
-**Q2：可以发二进制 Release 吗？**
-**不可以**，直到 C2 解决。二进制包会把 78 个 `Personal use only` 的 wav 一起发给所有下载者，且会被当作 SoarClient-Custom 的正式发行物，风险比源码公开更直接。解决方式三选一（维护者拍板）：删掉 Mechvibes 模组与 `assets/minecraft/soar/mechvibes/`；换成 CC0/CC BY 的可再分发键盘音色；或保留模组但要求使用者自备音效文件、仓库与发行包内不含音效。
-
-**Q3：仓库现在能转公开吗？**
-工程条件全部就绪（`git status` 干净、无个人路径、无凭据、无构建产物、无双提交历史泄漏），唯一的阻塞是 Q1 讲过的 C2。**公开与否是维护者的决定，我不代做**。仓库名已改为 `SoarClient-Custom`，与项目名一致，仍是私有。
-
-**Q4：还能继续改什么？**
-高风险低收益的都做完了。剩下的都要维护者拍板或外部条件：C2 音效处置、C5 `Icon.ttf` 取证、C4 换带 JavaFX 的 JDK 才能恢复本地音乐。**代码层面没有已知的、有证据支持的待修项。**
-
-**Q5：有什么必须如实告诉使用者？**
-四条：本地音乐播放不可用（缺 JavaFX 原生库）；内置浏览器不可用（缺 CEF 运行库）；网易云对接需要外部 DangoMusic 模块，否则静默降级；**Mechvibes 键盘音效按原始许可为个人使用，不可再分发**（C2）。前三条已写进 `NOTICE.md`，第四条写进 `NOTICE.md` 第 4.1 节。
+**Q5 必须告诉使用者什么？** 第二节 2.1 的四条：本地音乐不可用、内置浏览器不可用、
+网易云需外部模块、Mechvibes 已移除。
