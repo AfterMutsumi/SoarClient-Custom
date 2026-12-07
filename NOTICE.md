@@ -128,8 +128,13 @@ DangoMusic（`me/sorihiko/**` + `assets/dangomusic/**` + `firebase.properties`�
 
 - 源码树内没有 `me/sorihiko/**`，缝合基底取自已在本地部署好的 jar；
 - `firebase.properties` 内含明文 Firebase `apiKey` 与 Realtime Database 地址，
-  **不应提交进公开仓库**（该文件在上游 DangoMusic 项目中同样不上传 Git）。
-  随部署包分发意味着该凭据公开可读——分发给他人前由维护者自行权衡，
-  删除会中断 DangoMusic 的联网对局功能。
+  **不提交进源码仓库**（该文件在上游 DangoMusic 项目中同样不上传 Git）。
+  它随发行包分发，因为 DangoMusic 的联网对局读取该文件。
+
+  已核实：包内文件的 `apiKey` 与 `databaseUrl` 两行与上游官方发行资产
+  `DangoMusic-1.8.0+1.8.9.jar`（GitHub Release v1.8.0）内同名文件**完全相同**——
+  该凭据本来就随 DangoMusic 公开发布，本项目分发不新增暴露面。
+  上游使用 `database.rules.json` 限制房间写入需鉴权并校验 host。
+  本项目删掉了上游的 `relayUrl`（未使用的转发服务地址）。
 
 第三方许可文本已随 `licenses/` 入库并打进包内 `META-INF/licenses/`。
