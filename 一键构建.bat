@@ -663,9 +663,7 @@ rd /s /q "%STITCH%\old\assets\minecraft\soar\mechvibes" 2>nul
 rd /s /q "%STITCH%\new\me\eldodebug\soar\management\mods\impl\mechibes" 2>nul
 del /q "%STITCH%\old\assets\minecraft\soar\hitfx\*.*" 2>nul
 rd /s /q "%STITCH%\old\assets\minecraft\soar\hitfx" 2>nul
-rd /s /q "%STITCH%\old\me\sorihiko" 2>nul
-rd /s /q "%STITCH%\old\assets\dangomusic" 2>nul
-del /q "%STITCH%\old\firebase.properties" 2>nul
+rem DangoMusic（me/sorihiko + assets/dangomusic + firebase.properties）是本项目依赖的第三方模块，必须保留
 del /q "%O%\gui\mainmenu\impl\TokenLoginScene*.class" 2>nul
 rd /s /q "%O%\management\account\token" 2>nul
 del /q "%O%\management\mods\impl\HitFXMod.class" 2>nul

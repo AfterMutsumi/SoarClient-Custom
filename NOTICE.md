@@ -117,9 +117,19 @@ MaterialSymbolsRounded.ttf 属 Apache-2.0，允许再分发与闭源嵌入；署
 > `VLBBaseVersionProvider` 等类名来自该项目），该项目以 GPL-3.0 授权，因此该包按 **GPL-3.0** 对待，
 > 不是 MIT／LGPL。详见 [licenses/THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md)。
 
-## 7. 不应进入公开仓库的构建产物
+## 7. DangoMusic 模块的处理
 
-历史部署包内曾出现 DangoMusic 模块（GPL-3.0）的整包 class、其 `assets/dangomusic/` 资源、
-`META-INF/licenses/*` 以及明文 `firebase.properties`（含 apiKey 与数据库地址）。
-这些内容来自作者的本地部署环境，**不属于本项目源码，也不得随源码或发行包公开分发**。
-源码树中不存在 `firebase.properties`；`一键构建.bat` 在缝合阶段会把这些残留从产物中剔除。
+DangoMusic（`me/sorihiko/**` + `assets/dangomusic/**` + `firebase.properties`，GPL-3.0）
+是本项目的**运行依赖**：`integration/dango/` 下的桥接类通过反射调用它，缺失时相关功能
+（音乐岛、歌曲卡片、M 键音乐界面、网易云对局）静默降级为不可用。因此它**必须随部署包保留**，
+`一键构建.bat` 在缝合阶段不剔除这些内容。
+
+它不进入源码树，因为本项目是二进制缝合部署，不做源码编译：
+
+- 源码树内没有 `me/sorihiko/**`，缝合基底取自已在本地部署好的 jar；
+- `firebase.properties` 内含明文 Firebase `apiKey` 与 Realtime Database 地址，
+  **不应提交进公开仓库**（该文件在上游 DangoMusic 项目中同样不上传 Git）。
+  随部署包分发意味着该凭据公开可读——分发给他人前由维护者自行权衡，
+  删除会中断 DangoMusic 的联网对局功能。
+
+第三方许可文本已随 `licenses/` 入库并打进包内 `META-INF/licenses/`。

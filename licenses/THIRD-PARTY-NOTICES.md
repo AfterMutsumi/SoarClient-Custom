@@ -138,14 +138,15 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 
 ## 八、二进制分发时的额外注意事项
 
-发行 jar **不包含**、也不应包含下列内容（它们来自作者本地部署环境）：
+发行 jar **必须包含** `me/sorihiko/**`（DangoMusic，GPL-3.0）、`assets/dangomusic/**` 与 `firebase.properties`：本项目源码通过反射调用 `me.sorihiko.dango.*`，缺失时 DangoMusic 静默降级为不可用。`一键构建.bat` 在缝合阶段**不做**剔除。
 
-- `firebase.properties`（含明文 `apiKey` 与 `realtime-database` 地址）—— 该文件在上游 DangoMusic 项目中明确「不上传 Git」；
-- `me/sorihiko/**`（DangoMusic 模块，GPL-3.0）与 `assets/dangomusic/**`；
-- `META-INF/licenses/{Inter-OFL,JLayer-LGPL-2.1,ZXing-Apache-2.0,README}.txt`（DangoMusic 附带的第三方许可，与本项目无关）；
-- `TokenLoginScene` / `TokenAuthentication` 早期残留 class（当前源码已不引用，登录由 `AccountScene` 原生实现）。
+仍会被剔除的内容（源码零引用，或属作者本地环境残留）：
 
-`一键构建.bat` 在缝合阶段会主动剔除上述内容，避免旧部署包残留被带进新产物。
+- `TokenLoginScene` / `TokenAuthentication` 早期残留 class（当前源码已不引用，登录由 `AccountScene` 原生实现）；
+- `Mechvibes` 相关 class 与 78 个 wav、`HitFX` 相关 class 与 36 个 wav（功能整体移除）；
+- `fogblur` 三件套、`soar/logo.png`、`mainmenu/microsoft-background.png`、11 张未注册的 hypixel 图标（源码零引用）。
+
+**注意**：`firebase.properties` 内含明文 Firebase `apiKey` 与 Realtime Database 地址，随包分发意味着该凭据公开可读。这是 DangoMusic 联网对局（`Firebase` / `ListenParty`）的运行前提，删除会中断该功能。是否保留由维护者在分发包形态（自用 / 公开）之间权衡。
 
 ---
 
@@ -154,10 +155,11 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 | 许可类型 | 涉及组件 |
 |---|---|
 | LGPL-3.0 | 本项目自身（衍生自 Legacy-SoarClient） |
-| GPL-3.0 | ViaVersion、ViaBackwards、ViaRewind；vendored `viaversion/` 包 |
+| GPL-3.0 | ViaVersion、ViaBackwards、ViaRewind；vendored `viaversion/` 包；DangoMusic 模块 `me/sorihiko/**` + `assets/dangomusic/**` |
 | MIT | mp3agic、MoBends、SpongePowered Mixin（曾用的 Java-WebSocket、SLF4J 已从 `libs/` 移除，许可声明一并删除） |
 | Apache-2.0 | SnakeYAML、MaterialSymbolsRounded.ttf |
 | BSD-3-Clause | LWJGL 2（曾用的 JCEF 已随内置浏览器移除） |
+| SIL OFL 1.1 / Apache-2.0 / LGPL-2.1 | DangoMusic 内嵌：Inter 字体子集、ZXing core、JLayer、Kotlin 标准库 |
 | 小米自定义协议 | MiSans 三个 ttf |
 | 已删除（原为 Personal use only） | mechvibes 78 个键盘/鼠标音效 wav，功能整体移除 |
 | 出处未标注（上游既有资产） | soundtitles/data.json、oof.wav、targetinfo 4 png、界面 png 58 张 |
