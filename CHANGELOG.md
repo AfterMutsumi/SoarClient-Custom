@@ -1,6 +1,6 @@
 # 更新日志
 
-本文件记录 SoarClient-Custom（Dango 分支）相对上游
+本文件记录 SoarClient-Custom 相对上游
 [Soar-Client/Legacy-SoarClient](https://github.com/Soar-Client/Legacy-SoarClient) 基线的全部改动。
 
 上游基线提交：`cd02a9e`（`Update LICENSE`）。
@@ -102,7 +102,7 @@
 
 ### 导入
 
-- 以 Dango 分支形式导入 Legacy-SoarClient `cd02a9e`，补充衍生声明。
+- 以 SoarClient-Custom 分支形式导入 Legacy-SoarClient `cd02a9e`，补充衍生声明。
   `32211fb`
 
 ### 修复

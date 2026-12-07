@@ -218,7 +218,7 @@ ProtocolVersion、MusicWaveform 波形、BloodParticle）本项目一个都没�
 |---|---|---|
 | 模组菜单 | 自绘 NanoVG 面板 + 分类岛（`CategoryIslandRenderer`）+ 首页音乐卡 | Skia Material3 组件（41 类）+ `ModMenuSettings` |
 | HUD 基类 | `HUDMod` / `SimpleHUDMod` + 拖拽编辑（`GuiEditHUD`）+ 锚点 | `api/hud/HUDMod`，拖拽走 `HUDModSettings` |
-| 音乐 | 本地 mp3（mp3agic + JavaFX）+ 可选 Dango 桥接 | `MusicWaveformMod` + 自带 FLAC 解码（`libraries/flac` 44 类） |
+| 音乐 | 本地 mp3（mp3agic + JavaFX）+ 可选 DangoMusic 桥接 | `MusicWaveformMod` + 自带 FLAC 解码（`libraries/flac` 44 类） |
 | 协议版本 | vendored ViaVersion / ViaBackwards / ViaRewind + 自研 `ViaLoadingBase` | ViaFabricPlus 4.0.2 |
 | 浏览器 | 已删除（原 MCEF / JCEF） | `browser/JCefBrowser`（1 个类，JCef） |
 | 聊天 | 翻译（Bing `ttranslatev3`）+ 绿色后缀点击翻译 + 光标修复 | 无对应实现 |
