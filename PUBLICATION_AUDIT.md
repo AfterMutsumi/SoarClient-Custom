@@ -2,8 +2,9 @@
 
 审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PRIVATE**（2026-12-08 维护者改回私有），分支 `main`）
 审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
-审计基线：`f3c2aeb` + 许可清理 + JOrbis 补齐
-构建产物：一键构建 `232a0dc6f71727bc6187ef6fcb5e30530b03ad69c8ccbcf8f8aefe6a60205fd0` / **27155128 B** / 3322 条目 / 部署 sha1 `600edb267ca7aa9adc5e4e9f657501919f099606`
+审计基线：`f3c2aeb` + 许可清理 + JOrbis 补齐；构建工具在 `c007c59` 与 `7ba8bce` 两次重写
+构建产物（2026-12-08 最后一次构建 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` / **27155448 B** / 缝合后 3322 条目 / 部署 sha1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82`）
+已发布 Release 资产内的 jar：sha1 `600edb267ca7aa9adc5e4e9f657501919f099606` / 30306972 B（该资产发布于 `7ba8bce` 之前，按纪律不重建，差异见 4.4）
 
 > 本报告分两个独立结论：**源码公开**（第一节）与 **JAR 分发**（第二节）。
 > 两者的义务不同 —— 源码公开触发的是「代码与资产的再分发」，JAR 分发额外触发「编译产物与嵌入资产的再分发」。
@@ -126,10 +127,13 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 
 ### B-2 一键构建脚本重写
 
-`一键构建.bat` 全量重写：30335 B / 981 行 / CRLF / UTF-8 无 BOM。六项配置（`SOAR_JDK8`、
-`SOAR_MC_DIR`、`SOAR_VERSION`、`SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、`SOAR_PKG`），
-环境变量优先于 `build-config.ini`。菜单 0-7，环境检测，部署后五项校验，失败给恢复提示，
-日志记录 Git SHA / Java 版本 / 产物 SHA-256，`SOAR_BUILD_ACTION` 支持无人值守。`c007c59`
+`一键构建.bat` 全量重写：实测 `git show c007c59:一键构建.bat` 为 **35831 B / 1009 行**
+（CRLF / UTF-8 无 BOM）。六项配置（`SOAR_JDK8`、`SOAR_MC_DIR`、`SOAR_VERSION`、
+`SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、`SOAR_PKG`），环境变量优先于 `build-config.ini`。
+菜单 0-7，环境检测，部署后五项校验，失败给恢复提示，日志记录 Git SHA / Java 版本 /
+产物 SHA-256，`SOAR_BUILD_ACTION` 支持无人值守。`c007c59`
+
+> 早期文档把这一版写成 30335 B / 981 行，与仓库实际内容不符，已按 `git show` 实测值更正。
 
 ### B-3 模组菜单首页音乐面板
 
@@ -157,17 +161,92 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 `NOTICE.md` 与 `licenses/THIRD-PARTY-NOTICES.md` 同步说明。重建后 jar 条目 1624 → **1622**，
 `META-INF/licenses/` 12 → **10 个文件**。
 
+### B-7 构建工具再重写：校验、回滚、helper（本次）
+
+`c007c59` 那版 `一键构建.bat` 有三个实测缺陷，本次全部修掉并把工具升级为 **1445 行 / 57203 B**
+（SHA-256 `572f76b51c33031808a79a6f0e3a849c46d450b31d3608447bb05632a156587b`）：
+
+| # | 缺陷 | 复现 | 修法 |
+|---|---|---|---|
+| 1 | `derive_paths` 用括号块 `set`，`%GAMEDIR%` 在 parse 阶段就被展开为空 | `VJSON` 变成 `\1.8.9-SoarClient.json`，环境检测报「版本清单缺失」 | 改成 `if not defined X goto :dp_label` + 逐行 `set`，不再用括号块（本版 `setlocal DisableDelayedExpansion`，文件内 `!var!` 出现 0 次） |
+| 2 | helper 调用参数未加引号 | 路径含空格（`D:/DSH lele/…`）时 PowerShell 直接失败，缝合那步 SHA1 输出 `unknown`、部署报「备份文件校验不符」 | 四处改 `-Path "%~1"` / `-JarPath "%~2"` |
+| 3 | 只读目标文件导致部署失败、且回滚也失败 | 目标 `attrib +R` 后 `copy /y` 报 `Access is denied.`，回滚同样报错 → `ROLLBACK=FAILED` | `:deploy_copy` 改三段：先 copy → 失败则 `attrib -R` 重试一次 → 仍失败才判失败；`:rollback` 恢复前也 `attrib -R` |
+
+同时新增：部署前备份并 SHA-256 比对（备份坏则不动原文件）、四路回滚（有备份 / 原本无 jar /
+无备份 / 删不掉）、分发包同步改为无条件复制并逐项校验（原先 `if not exist goto` 会在
+分发包缺 jar 时静默跳过）。新增 `tools/soar-helper.ps1`（316 行 / 13752 B，SHA-256
+`1ef1bd41fc5a00ae2b8032b922c1d02848e4ef775c3df5ca75d8597a74aa81f4`，无硬编码机器路径，
+**首次进版本库，缺它新克隆会 `goto no_helper` 直接失败**）。
+
+另修三个菜单 bug：菜单 7 列日志的 PowerShell 管道被批处理解析坏（改 `dir /b /o-d`）、
+菜单 7 中文乱码（日志 UTF-8 无 BOM，PS 5.1 默认按 ANSI 读，改 `-Encoding UTF8`）、
+空输入（EOF）导致无限回菜单（加 `EMPTYREAD` 三次上限）。
+
+`install.bat` 同步重写为 **325 行 / 11180 B**（SHA-256 `574f93f5774f83c4d75c16e2e9393aea4dd402d9e5762ff639982e6ae2eddb9b`）：
+自动探测 `.minecraft`（APPDATA → USERPROFILE → PCL `Setup.ini` 的 `LaunchFolderSelect` →
+各盘常见目录）、任何含 `install.bat` 的目录判为安装包并跳过、`certutil` 取 SHA1 与 40 位常量比对。
+修一个实测缺陷：正斜杠路径会绕过「装到安装包自身」判断，最后 `xcopy` 报
+`Cannot perform a cyclic copy`；改为 `set "MC=%MC:/=\%"` 后重判。
+
+验证方式为 **沙箱真跑**（假 `.minecraft`、假分发包、路径故意含 `!` 与空格）加上一次真实全流程，
+见 D-1。`7ba8bce`
+
 ---
 
 ## 四、构建与测试验证（全部实测，非推断）
 
+### D-0 测试总表
+
+状态口径：**实跑通过** = 有日志/文件哈希/截图证据；**实跑失败** = 真跑且报错（均已修）；
+**仅静态检查** = 只读代码或结构，未运行；**未执行** = 完全没做。
+
+| # | 测试 | 状态 | 证据位置 |
+|---|---|---|---|
+| 1 | 环境检测（JDK8 / gradlew / libs / .minecraft / 版本清单 / 写权限 / 部署目录） | 实跑通过 | 菜单 5，7 项全 `[OK]` |
+| 2 | 完整构建 → 缝合 → 部署 → 清单同步 → 分发包同步 | 实跑通过 | D-1 三次 `EXIT=0` |
+| 3 | 部署后五项校验（大小 / 条目数 / mixins.soar.json / LICENSE / sha1） | 实跑通过 | D-1 |
+| 4 | 五处哈希一致（部署 jar / 分发包 jar / install.bat 常量 / 两侧清单） | 实跑通过 | D-1 |
+| 5 | 只读目标文件部署（`attrib +R`） | 实跑失败 → 已修复 → 复测通过 | 日志一行 `Access is denied.` 后 `[OK] 已部署` |
+| 6 | 回滚四场景（有备份 / 原本无 jar / 备份丢失 / 备份被篡改） | 实跑通过 | 沙箱 S1-S4 |
+| 7 | 部署失败回滚（只读且不可解除时） | 实跑通过（正确报 `ROLLBACK=FAILED` 并给手工提示） | 沙箱 |
+| 8 | 分发包缺 jar 时同步 | 实跑失败 → 已修复 → 复测通过 | 沙箱原为静默跳过，现正确复制并校验 |
+| 9 | 菜单 0 / 4 / 9 / 空输入 / 首次生成配置 | 实跑通过 | D-6 |
+| 10 | 菜单 2（无产物）/ 菜单 3（无产物）失败分支 | 实跑通过（退出码非 0，提示正确） | 沙箱 |
+| 11 | 菜单 7 列日志与显示中文 | 实跑失败 → 已修复 → 复测通过 | 现能列出 `build-*.log` 且中文正常 |
+| 12 | `install.bat` 五场景（正斜杠 / 环境变量 / 安装包自身 / 不存在 / 尾斜杠） | 实跑通过 | D-7 |
+| 13 | 游戏启动、`Mixin apply failed=0`、中文输入 len=2、世界加载 | 实跑通过 | D-2 |
+| 14 | HUD 窗口缩放重锚、guiScale、缩放动画、模糊半径 | 实跑通过 | D-3 |
+| 15 | 配置持久化（134 模组条目 / 锚点 51 条 / `Width=WidthRaw×Scale`） | 实跑通过 | D-4 |
+| 16 | 删除检查（`mechvibes`/`hitfx` 均为 0） | 实跑通过 | D-5 |
+| 17 | 已发布资产 jar 与当前 jar 逐条目比对 | 实跑通过 | D-1 末段 |
+
+
 ### D-1 构建
 
-一键构建 `SOAR_BUILD_ACTION=1` 全流程 `EXIT=0`：
+一键构建 `SOAR_BUILD_ACTION=1` 全流程 `EXIT=0`（已完成三次，最后一次在构建工具重写之后）：
 环境检测 7 项全 `[OK]` → 构建 → 缝合 → 部署（自动备份）→ 五项校验通过 → 分发包三件同步。
 
-最终产物：缝合前 27128234 B / SHA256 `d43b00b0…`；部署 jar **27134995 B** /
-SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目。
+| # | 时间 | 构建产物 | 缝合后 jar | 日志 |
+|---|---|---|---|---|
+| 1 | 阶段 7（`c007c59` 版脚本） | 27128234 B / SHA256 `d43b00b0…` | 27134995 B / SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目 | — |
+| 2 | 2026-12-08 07:12（首跑新脚本） | — | 30307292 B / SHA1 `ad1355a4a0acafe01c5c79653e8e570576bfdcc9` / 3322 条目 | `logs/build-20261208-071243.log` |
+| 3 | 2026-12-08 07:24（修完菜单 bug 后） | 27155448 B / SHA256 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` | 30307292 B / SHA1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82` / 3322 条目 | `logs/build-20261208-072423.log` |
+
+**第 1 行与第 3 行的 jar 条目数差 1700，原因是 `6b0a429` 把 DangoMusic 模块重新打回包内**，不是构建不稳定。
+逐条目实测：缝合后多出的 1699 条中，`me/sorihiko/` 1670 条、`assets/dangomusic/` 24 条、
+`firebase.properties` 1 条、`me/eldodebug/` 4 条；同时构建产物里另有 3 个纯目录条目
+（`mechibes/`、`mcef/`、`download/file/`）不在缝合结果里。
+
+第 3 次构建后的五处哈希实测一致（`ALL CONSISTENT=true`）：部署 jar = 分发包 jar = `919b1881…`、
+`install.bat` 内唯一 40 位常量 = `919b1881…`、部署侧与分发包侧版本清单的 size/sha1 同为 `30307292`/`919b1881…`。
+
+相邻两次构建的 jar 逐条目比对（自写中央目录解析）：3322 vs 3322 条目，缺失 0，CRC/大小差异 0
+—— 重新构建只改 zip 元数据，文件内容不变。
+
+**已发布资产 jar 与当前部署 jar 的逐条目比对**（同样方法）：3322 vs 3322，条目名集合完全一致，
+CRC 有差异的仅 3 个许可/说明文件（`META-INF/licenses/THIRD-PARTY-NOTICES.md`、
+`META-INF/NOTICE.md`、`NOTICE.md`），**其余 3319 个条目逐字节相同**
+—— 即 D-2 至 D-5 的游戏实测所对应的代码，与当前部署包、与已发布资产是同一份代码。
 
 ### D-2 游戏基础（B）
 
@@ -207,6 +286,29 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 
 ---
 
+### D-6 构建菜单回归（沙箱）
+
+沙箱目录 `_btest/clean`，假 `gradlew` 不产 jar：菜单 0 打印「再见 / bye.」`EXIT=0`；
+菜单 9 「[warn] 没有这个编号」；菜单 4 确认 y 时 `build` / `_stitch` / `.gradle` 三目录全删、
+确认 n 或空时「已取消, 什么都没删」；菜单 2 报「[X] 构建没有产出」+「构建失败」+「什么都没部署」，
+退出码非 0；菜单 3 报「[X] 没有构建产物」+「先跑菜单 2」；删掉 `build-config.ini` 首次运行正确重建
+（该沙箱 `%APPDATA%\.minecraft` 不存在，故 `SOAR_MC_DIR` 为空，属预期）。
+
+另一沙箱 `_btest/My!Proj/run`（路径故意含 `!` 与空格）验证：菜单 3 全流程在含 `!` 的路径下跑通，
+无字符被吞、无变量展开错误。
+
+### D-7 安装脚本（沙箱 `_btest/inst`）
+
+| 场景 | 结果 |
+|---|---|
+| S1 以路径参数传正斜杠目录 | 装成功（假 jar → SHA1 校验 warn，属预期） |
+| S2 用 `MINECRAFT_DIR` 环境变量 | 装成功（须用 wrapper `.bat` 设变量，`cmd /c "set X= && bat"` 不生效） |
+| S3 拖入安装包自身目录 | 正确拒绝：「[X] 目标就是安装包自己, 已停止」 |
+| S4 不存在的路径 | 正确报 `BADMC` |
+| S5 路径带尾斜杠 | 装成功 |
+
+---
+
 ## 五、无法验证的项（如实列出）
 
 | 项 | 原因 |
@@ -231,6 +333,7 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 | C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
 | C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
+| C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（1738 B）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建；代码逐字节与当前一致，差异仅 3 个许可/说明文件，已在第七节 Q3 披露 |
 
 ---
 
@@ -240,9 +343,14 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 
 **Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
-**Q3 现在能转公开仓库吗？** 曾转公开并发布 Release（2026-12-08，维护者决定），其后维护者将仓库改回 **PRIVATE**，Release 与资产保留。
+**Q3 现在能转公开仓库吗？** 曾转公开并发布 Release（2026-12-08，维护者决定），其后维护者将仓库改回 **PRIVATE**（`gh repo view` 实测 `visibility=PRIVATE`），Release 与资产保留。
 Release 资产为 `SoarClient-7.1.2-Lite.zip`（64149131 B / SHA-256 `9cd7f757d5fb55864126b17f939d5ef4cbbd375b453c41b0446ff4f0e5da7c85`），
 该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
+
+> **该资产已过时，但按纪律不重建。** 资产内 jar 为 `600edb26…`（30306972 B）、`install.bat` 为旧版 1738 B；
+> 当前源码（`7ba8bce`）的构建产物是 `919b1881…`（30307292 B）。两者代码逐字节相同，
+> 差异仅在 3 个许可/说明文件（已发布资产落后于 `e46b8f0` 的文档修正）。
+> 若将来重新发版，以 `7ba8bce` 之后的提交重新构建并另打新 tag，**不覆盖 v7.1.2 资产**。
 
 **Q4 还能继续改什么？** 代码层面没有已知的、有证据支持的待修项。剩下的都需要外部条件：
 换带 JavaFX 的 JDK 才能恢复本地音乐；补 CEF 原生库才能恢复内置浏览器。
