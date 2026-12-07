@@ -11,7 +11,7 @@ Upstream copyright belongs to EldoDebug and all Soar Client contributors.
 
 ## Install
 
-Download `SoarClient-7.1.2-Lite.zip` from [Releases](../../releases), extract it anywhere, run `install.bat`.
+Download `SoarClient-7.1.2-Lite.zip` from [Releases](https://github.com/AfterMutsumi/SoarClient-Custom/releases/latest), extract it anywhere, run `install.bat`.
 
 The script finds your `.minecraft` automatically. If it can't, drag the folder onto `install.bat`, or run
 

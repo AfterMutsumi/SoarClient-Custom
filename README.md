@@ -9,7 +9,7 @@
 
 ## 安装
 
-从 [Releases](../../releases) 下载 `SoarClient-7.1.2-Lite.zip`，解压到任意目录，双击 `install.bat`。
+从 [Releases](https://github.com/AfterMutsumi/SoarClient-Custom/releases/latest) 下载 `SoarClient-7.1.2-Lite.zip`，解压到任意目录，双击 `install.bat`。
 
 脚本会自动找 `.minecraft`；找不到时把该文件夹拖到 `install.bat` 上，或先执行
 
