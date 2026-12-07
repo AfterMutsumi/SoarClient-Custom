@@ -1,6 +1,6 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PUBLIC**，分支 `main`）
+审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PRIVATE**（2026-12-08 维护者改回私有），分支 `main`）
 审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
 审计基线：`f3c2aeb` + 许可清理 + JOrbis 补齐
 构建产物：一键构建 `232a0dc6f71727bc6187ef6fcb5e30530b03ad69c8ccbcf8f8aefe6a60205fd0` / **27155128 B** / 3322 条目 / 部署 sha1 `600edb267ca7aa9adc5e4e9f657501919f099606`
@@ -23,7 +23,7 @@
 | 4 | 第三方 jar（`libs/7` 个） | 合规 | 逐项见 `NOTICE.md` 第 2 节与 `licenses/THIRD-PARTY-NOTICES.md` 第二节 |
 | 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0 |
 | 6 | vendored 三包 | 合规 | `viaversion/28`、`mp3agic/36`、`mobends/41` 共 105 个文件，版权头覆盖 105/105，缺失 0（脚本实测） |
-| 7 | 字体 | 合规（有约束） | MiSans 三档按小米协议「随软件嵌入允许、禁止单独再分发」，主菜单左下角已署名；MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
+| 7 | 字体 | **待核实（有约束）** | MiSans 三档**逐字节未改动**（见 1.2 节实测），主菜单左下角已署名；小米协议禁止改编，因此「未改动」这一点是可通过的前提，但**未改动情形下的再分发许可解释仍待核实**，不得标记为完全合规。MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
 | 8 | 键盘音效（原 Mechvibes） | **已消除** | 整个功能已删除（模组类、设置项、语言键、78 个 wav），见第三节 B-4 |
 | 9 | 硬编码密钥 | 无 | 全 `src/main` 扫描，无真实凭据 |
 | 10 | 个人路径泄漏 | 无 | `grep MSS_Yee / G:/PCL / D:/Download / eldod\\` 在 `src/main` 命中 0 |
@@ -42,13 +42,48 @@
 | Mixin | 源码 103 个文件（102 个 `Mixin*.java` + `SoarTweaker.java`），配置注册 102 条 |
 | 最大的单文件 | `libs/jfxrt.jar` 9150720 B，低于 GitHub 100 MB 单文件上限，**不需要 Git LFS** |
 
-### 1.2 唯一仍需维护者知情的约束
+### 1.2 唯一仍需维护者知情的约束：MiSans 字体
 
-- MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤销**许可。协议三条硬性要求
-  （软件内注明、不得改编字形、不得单独再分发字体文件）本仓库均已满足。
-  仓库里保留字体文件是为「随软件嵌入」，**不能把 `src/main/resources/assets/minecraft/soar/fonts/`
-  当独立字体包对外分发**。
-- 字体子集化是否构成协议禁止的「改编」，小米 FAQ 未直接答复，**标注为未取证**。
+MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤销**许可。协议禁止对字体或其任何单独
+组件改编、二次开发，禁止单独再分发字体文件，并要求在软件中特别注明使用了 MiSans。
+
+**结论：未子集化、未改动；小米协议禁止改编，「未改动」是可通过的前提，但未改动情形下的再分发
+许可解释仍待核实。不得标记为完全合规。**
+
+#### 实测证据（2026-12-08，逐字节）
+
+| 文件 | 大小 | SHA-256 | maxp 字形数 |
+|---|---|---|---|
+| `MiSans-Regular.ttf` | 7924400 B | `7172aa1b5c703780ee12df3fe4c50481dde01f3b125a045a398000a88d032ae5` | 29093 |
+| `MiSans-Medium.ttf` | 7876052 B | `93528275ee67039c1daeb2ef700625bcf72abab2d3f97e1b6afae6273b579fc1` | 29093 |
+| `MiSans-Demibold.ttf` | 7846136 B | `402d3ded24120a657916ab0c0253dfe1a2a21c8b4a6cb59be992c8a3288dcae4` | 29093 |
+
+对照基准：参考版 `D:/soar vanillia/SoarClient-7.1.2-Full/source/legacy-src/src/main/resources/assets/minecraft/soar/fonts/`
+下同名文件 SHA-256 **完全一致**（三个 MiSans 加上 `Icon.ttf` `fc1d465f…`、
+`MaterialSymbolsRounded.ttf` `89552555…` 共五个 ttf 全部一致）。
+29093 字形是三档字体的**完整字形集**，删字形后该计数必然下降，因此**未做子集化、未改字体表**。
+
+#### name table 原文（三档一致）
+
+| 字段 | 值 |
+|---|---|
+| Copyright（nameID 0） | `Copyright (c)  2020-2021  Beijing Xiaomi Mobile Software Co.,Ltd. All Rights Reserved.` |
+| 唯一标识（nameID 3） | `2.000;HNYI;MiSans-Regular`（Medium / Demibold 对应换成各自字重） |
+| 版本（nameID 5） | `Version 2.000` |
+| 设计方（nameID 8） | `Hanyi Fonts` |
+| 设计方网址（nameID 11） | `https://www.hanyi.com.cn/` |
+
+版权人为 Beijing Xiaomi Mobile Software Co.,Ltd，设计为汉仪（HNYI / Hanyi Fonts）。
+
+#### 仍需核实的两点
+
+1. **未改动情形下的再分发许可解释**：小米《MiSans 字体知识产权许可协议》允许将字体用于创作并
+   随作品分发，但同时禁止「单独再分发字体文件」。随本客户端（LGPL-3.0 开源软件）一起以源文件
+   形式提供 ttf，是否被视作「单独再分发」，协议未逐条说明，**未取证**。
+2. **子集化定性**：小米 FAQ 未直接答复，**未取证**。本项目既然未做子集化，该问题不构成本项目的义务。
+
+操作约束：仓库里保留字体文件是为「随软件嵌入」，**不能把 `src/main/resources/assets/minecraft/soar/fonts/`
+当独立字体包对外分发**。
 
 ---
 
@@ -179,7 +214,8 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 | Bug3-A 计分板靠边（单人环境） | `ScoreboardMod` 在 `mc.isSingleplayer()` 时把 objective 置 null，单人世界不显示计分板。已验证的是通用 HUD 锚点与缩放行为 |
 | 首页音乐卡「有歌」状态 | Adoptium JDK8 缺 JavaFX 原生库，本地音乐无法播放 |
 | 首页音乐卡「网易云」那路 | `me.sorihiko.dango.*` 字节码不在仓库内，运行时 `ClassNotFoundException` 后静默降级 |
-| 字体子集化是否违约 | 小米 FAQ 未答复，标注未取证 |
+| 未改动情形下的字体再分发许可解释 | 小米协议未逐条说明「随开源仓库提供 ttf」是否等同「单独再分发」，未取证 |
+| 字体子集化是否违约 | 本项目未做子集化（字形数 29093 全量），该问题不构成本项目义务；小米 FAQ 亦无答复，未取证 |
 | 真实 GPU 性能 | 全部验证在软件渲染的无头捕捉环境完成，不代表真机帧率 |
 
 ---
@@ -188,8 +224,8 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 
 | # | 风险 | 等级 | 现状 |
 |---|---|---|---|
-| C1 | MiSans 许可是自定义且可撤销 | 低 | 三条硬性要求已满足；不可当作独立字体包分发 |
-| C2 | 字体子集化定性 | 低 | 未取证，小米 FAQ 无答复 |
+| C1 | MiSans 许可是自定义且可撤销 | 低 | 字体未子集化未改动（逐字节实测）；不可当作独立字体包分发；未改动情形下的再分发解释仍待核实 |
+| C2 | 字体再分发解释 | 低 | 未取证；小米 FAQ 无答复。本项目未做子集化，故不做改编 |
 | C3 | `Icon.ttf` 作者自制性 | 已取证 | 内部串 `Copyright (c) 2022, EldoD`，随上游项目 |
 | C4 | 内置浏览器不可用 | 中 | 缺 CEF 原生库，非本次引入 |
 | C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
@@ -204,7 +240,7 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 
 **Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
-**Q3 现在能转公开仓库吗？** 已转公开并发布 Release（2026-12-08，维护者决定）。
+**Q3 现在能转公开仓库吗？** 曾转公开并发布 Release（2026-12-08，维护者决定），其后维护者将仓库改回 **PRIVATE**，Release 与资产保留。
 Release 资产为 `SoarClient-7.1.2-Lite.zip`（64149131 B / SHA-256 `9cd7f757d5fb55864126b17f939d5ef4cbbd375b453c41b0446ff4f0e5da7c85`），
 该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
 
