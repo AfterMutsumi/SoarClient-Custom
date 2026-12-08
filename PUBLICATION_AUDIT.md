@@ -422,6 +422,9 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 注：`Classloader restrictions [PACKAGE_CLASSLOADER_EXCLUSION] … optifine.MixinLightMap` 这一行在有 OF 时同样出现（`launch_lic.log` 也有），
 不作为失败判据；只以 OF 版本行与 `ClassNotFoundException` 为准。
 
+**复验（同日 00:42 与 00:43，部署 jar 换成 `de3d58dc…` 之后）**：测试台 `uicapture_launch.bat`（`OptiFine` 143 / `ClassNotFoundException` 0 / `sequence complete` 为真）
+与按新清单重建 classpath 的 `_ofverify_launch.bat`（同样 143 / 0 / 真，并打出 `OpenGL: AMD Radeon RX 6750 XT, version 4.6.0 Compatibility Profile Context 26.11.2.261112`）双双通过。
+
 **防回归**：`一键构建.bat` 新增 `:optifine_hint`，在完整构建与仅部署两条流程的校验之后各调一次，
 清单缺 OF 时打印提示并写日志，**绝不自动添加**（公开包按许可不含）。已实测三态：真部署清单→`[OK] 含 OptiFine`；
 `_rel` 清单→`[warn] 没有 OptiFine`；清单不存在→静默跳过。
