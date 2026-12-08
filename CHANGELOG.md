@@ -21,7 +21,7 @@
   新增部署前备份 + SHA-256 比对、四路回滚、分发包无条件复制并逐项校验。
   新引入 `tools/soar-helper.ps1`（380 行 / 17684 B，无硬编码机器路径），**新克隆缺它脚本会直接退出**。
   修菜单 7 列日志被批处理解析坏、菜单 7 中文乱码、空输入死循环。
-- **`install.bat` 重写**，**325 行 / 11180 B**（SHA-256 `574f93f5…`）：自动探测 `.minecraft`
+- **`install.bat` 重写**，**325 行 / 11180 B**（UTF-8，SHA-256 `574f93f5…`；当日稍后转 GBK，见下节）：自动探测 `.minecraft`
   （含 PCL `Setup.ini` 的 `LaunchFolderSelect`）、跳过安装包自身目录、`certutil` 校验 SHA1。
   修正斜杠路径会绕过「装到安装包自身」判断、最终 `xcopy` 报 `Cannot perform a cyclic copy` 的问题。
 - 文档同步：`PUBLICATION_AUDIT.md` 更正旧版脚本的实测大小（早期写的 30335 B / 981 行与仓库不符，
@@ -32,7 +32,8 @@
 ### 编码（控制台乱码专项）
 
 - **两个批处理改为 GBK(CP936) 无 BOM**：`一键构建.bat`（54047 B / 1446 行）与
-  `install.bat`（10670 B / 324 行）。此前存成 UTF-8 无 BOM，中文 Windows 的 cmd（CP936）
+  `install.bat`（10670 B / 324 行，正文固定；其中内嵌的 40 位 jar SHA-1 常量由每次构建自动同步，
+  故该文件整体 SHA-256 随构建变化，最近一次为 `f90d8bf1…`，对应常量 `eb312b1a…`）。此前存成 UTF-8 无 BOM，中文 Windows 的 cmd（CP936）
   按字节直出，所有中文都变乱码，命令行参数里的中文路径也跟着解析失败。
   转换后 GBK 解码与 UTF-8 原文逐字符相同，U+FFFD 计数 0，CRLF 行数不变。
 - **看日志改为自动识别编码**：`tools/soar-helper.ps1` 新增 `tail` 动作。构建日志在换编码前
