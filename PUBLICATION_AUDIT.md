@@ -362,10 +362,32 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 四个目标目录均出现 `versions/1.8.9-SoarClient` 与 `libraries/soar/soarclient/7.1.2/soarclient-7.1.2.jar`；
 预置的 `versions/1.8.9-Other/keep.txt` 全部保留（未覆盖、未循环复制）。
 
-**未实测**：真人双击后手动键入或粘贴中文路径。本环境 `WScript.Shell.AppActivate` 对子控制台连续
-返回 `False`，`Start-Process cmd.exe` 的 `MainWindowHandle` 恒为 0，`PostMessage WM_CHAR` 探针拿不到
-窗口句柄，无法模拟键盘输入。旁证：GBK 版脚本 + `chcp 936` 下手工粘贴中文路径得到正确字符，
-同一操作在 `chcp 65001` 下必坏。该项按纪律标为「未实测」，不写成已通过。
+#### D-8-b 粘贴形态（沙箱 `_encprobe/pk2/e 粘贴 cn`，本次补测）
+
+方法：`CreateProcess` 建新控制台跑 `install.bat`，`AttachConsole(pid)` 后向 `CONIN$` 用
+`WriteConsoleInputW` **一次性整串投递** KEY_EVENT 记录（`UnicodeChar` 逐字符、`wRepeatCount=1`），
+等价于 conhost 收到粘贴时写入输入缓冲的那一串，而非逐个按键；屏幕用
+`GetConsoleScreenBufferInfo` + `ReadConsoleOutputCharacterW` 回读。目标目录名含中文与空格。
+
+| 粘贴内容形态 | 字符数 | 结果 |
+|---|---|---|
+| 纯路径 `D:\...\pk2\e 粘贴 cn` | 46 | `EXIT=0`，屏幕回显路径正确，落盘齐全 |
+| 带引号 `"D:\...\e 粘贴 cn"` | 48 | `EXIT=0` |
+| 路径 + 尾反斜杠 `...\e 粘贴 cn\` | 47 | `EXIT=0` |
+| 路径 + 尾 CRLF | 48 | `EXIT=0`，跳过 `set /p` 的二次确认 |
+| 引号 + 尾 CRLF（资源管理器「复制为路径」格式） | 50 | `EXIT=0`，「[1/4]…[4/4]」四步全过 |
+
+五例均落盘 `versions/1.8.9-SoarClient/1.8.9-SoarClient.json`（56645 B）与
+`libraries/soar/soarclient/7.1.2/soarclient-7.1.2.jar`（30307292 B），预置的
+`versions/1.8.9-Other/keep.txt`（4 B）全部保留。剪贴板侧同时核对：写入值与期望串逐字符相等，
+GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（不是替换符）。
+
+**仍未实测**：真实剪贴板 `Ctrl+V` 的触发链路。本会话拿不到前台窗口权限 ——
+`SetForegroundWindow` 恒返回 `False`，`GetForegroundWindow` 始终是另一个窗口，
+`SendInput` 四键全发成功（`SENT=4/4`、`GetLastError=0`）但按键落在前台窗口、不在控制台，
+屏幕无变化；`PostMessage(WM_PASTE)` 与 `PostMessage(WM_KEYDOWN Ctrl+V)` 同样返回 `True` 而无效，
+`GetSystemMenu` 返回 0（无系统菜单可点）。因此「整串进入输入缓冲后的处理」已实测，
+「按键/菜单真把剪贴板送进控制台」这一步由操作系统负责、本地无法复现，按纪律不写成已通过。
 
 ---
 
@@ -379,7 +401,7 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 | 未改动情形下的字体再分发许可解释 | 小米协议未逐条说明「随开源仓库提供 ttf」是否等同「单独再分发」，未取证 |
 | 字体子集化是否违约 | 本项目未做子集化（字形数 29093 全量），该问题不构成本项目义务；小米 FAQ 亦无答复，未取证 |
 | 真实 GPU 性能 | 全部验证在软件渲染的无头捕捉环境完成，不代表真机帧率 |
-| `install.bat` 手动键入/粘贴中文路径 | 本环境无法模拟真人键盘（`AppActivate` 恒 `False`、`MainWindowHandle` 恒 0）；脚本编码与路径分支已用参数、环境变量与特殊字符入口实测 |
+| `install.bat` 真实剪贴板 `Ctrl+V` 触发 | 本会话 `SetForegroundWindow` 恒 `False`，抢不到前台；`SendInput`、`WM_PASTE`、`WM_KEYDOWN` 三条路均返回成功但无效。**粘贴内容进入输入缓冲后的处理已实测通过**（五种形态，见 D-8-b） |
 
 ---
 

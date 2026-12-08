@@ -50,6 +50,11 @@
   `install.bat` 五场景（正斜杠路径 / 环境变量 / 安装包自身 / 不存在路径 / 尾斜杠）全部符合预期。
 - 真实全流程两次 `EXIT=0`，最后一次部署 jar `919b1881…` / 30307292 B / 3322 条目，
   与部署侧版本清单、分发包 jar、分发包清单、`install.bat` 内常量五处哈希一致。
+- `install.bat` 粘贴形态实测（沙箱目标目录 `e 粘贴 cn`，名含中文与空格）：用 `AttachConsole` +
+  `WriteConsoleInputW` 一次性整串投递 KEY_EVENT 模拟粘贴，五种形态（纯路径 46 字符 / 带引号 48 /
+  尾反斜杠 47 / 尾 CRLF 48 / 引号+CRLF 50）全部 `EXIT=0`，落盘齐全，预置的其它版本 `keep.txt` 保留。
+  真实 `Ctrl+V` 的触发链路未实测：本会话 `SetForegroundWindow` 恒 `False`，`SendInput`、`WM_PASTE`、
+  `WM_KEYDOWN` 三条路均返回成功但无效，详见 `PUBLICATION_AUDIT.md` D-8-b。
 
 ---
 
