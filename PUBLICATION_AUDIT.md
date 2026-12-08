@@ -163,8 +163,8 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 
 ### B-7 构建工具再重写：校验、回滚、helper（本次）
 
-`c007c59` 那版 `一键构建.bat` 有三个实测缺陷，本次全部修掉并把工具升级为 **1445 行 / 57203 B**
-（SHA-256 `572f76b51c33031808a79a6f0e3a849c46d450b31d3608447bb05632a156587b`）：
+`c007c59` 那版 `一键构建.bat` 有三个实测缺陷，本次全部修掉并把工具升级为 **1446 行 / 54047 B**
+（GBK(CP936) 无 BOM，SHA-256 `95cc3afb325f77004163865a39334c4e457e265829891447288f3db4d8052c6e`）：
 
 | # | 缺陷 | 复现 | 修法 |
 |---|---|---|---|
@@ -174,13 +174,50 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 
 同时新增：部署前备份并 SHA-256 比对（备份坏则不动原文件）、四路回滚（有备份 / 原本无 jar /
 无备份 / 删不掉）、分发包同步改为无条件复制并逐项校验（原先 `if not exist goto` 会在
-分发包缺 jar 时静默跳过）。新增 `tools/soar-helper.ps1`（316 行 / 13752 B，SHA-256
-`1ef1bd41fc5a00ae2b8032b922c1d02848e4ef775c3df5ca75d8597a74aa81f4`，无硬编码机器路径，
+分发包缺 jar 时静默跳过）。新增 `tools/soar-helper.ps1`（380 行 / 17684 B，SHA-256
+`a0a5da7a2ed928a357ce0110eb1fb74db115ed9286d836162ce0c97f16272c87`，无硬编码机器路径，
 **首次进版本库，缺它新克隆会 `goto no_helper` 直接失败**）。
 
 另修三个菜单 bug：菜单 7 列日志的 PowerShell 管道被批处理解析坏（改 `dir /b /o-d`）、
-菜单 7 中文乱码（日志 UTF-8 无 BOM，PS 5.1 默认按 ANSI 读，改 `-Encoding UTF8`）、
+菜单 7 中文乱码（初版改 `-Encoding UTF8`，见 B-8 第三次修正）、
 空输入（EOF）导致无限回菜单（加 `EMPTYREAD` 三次上限）。
+
+### B-8 批处理编码改为 GBK，看日志改为自动识别（本次）
+
+`一键构建.bat` 与分发包的 `install.bat` 原先都是 **UTF-8 无 BOM**。中文 Windows 的 cmd 控制台
+代码页是 CP936，批处理的 `echo`/提示文字按字节直出，UTF-8 字节被 CP936 解读后整段变成乱码；
+更严重的是命令行参数里的中文路径也随之失效。专项测试里 UTF-8 版运行 `install.bat` 打印
+「锟斤拷装锟斤拷」这类乱码，参数入口把 `D:/...` 路径解析坏并报「文件夹不存在」——
+**这属于真实缺陷，不是显示问题**。
+
+| # | 文件 | 改前 | 改后 |
+|---|---|---|---|
+| 1 | `一键构建.bat` | UTF-8 无 BOM / 1445 行 / 57203 B / SHA-256 `572f76b5…` | **GBK(CP936) 无 BOM** / 1446 行 / 54047 B / SHA-256 `95cc3afb…` |
+| 2 | `install.bat`（分发包） | UTF-8 无 BOM / 325 行 / 11180 B / SHA-256 `574f93f5…` | **GBK(CP936) 无 BOM** / 324 行 / 10670 B / SHA-256 `74a0e6fb…` |
+| 3 | `tools/soar-helper.ps1` | UTF-8 无 BOM / 316 行 / 13752 B | UTF-8 无 BOM / 380 行 / 17684 B（新增 `tail` 动作） |
+
+转换校验：两份 bat 的 GBK 解码结果与转换前 UTF-8 原文**逐字符相同**，U+FFFD 计数 0，
+CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
+
+**看日志必须跟着改**：构建日志在换编码前是 UTF-8、换编码后是 GBK，`Get-Content -Encoding Default`
+按 ANSI 读，两边必然错一边（B-7 里改的 `-Encoding UTF8` 只对旧日志对）。新增 helper `tail` 动作：
+按 BOM → 严格 UTF-8 → CP936 的顺序解码，再按 `[Console]::OutputEncoding.CodePage` 重新编码后
+写 stdout，因此 cp936 与 cp65001 两种控制台都能正常显示。`一键构建.bat` 里看日志（菜单 7）与
+构建失败打印日志末尾两处都改成调用它，不再用 `Get-Content`。
+
+实机验证（本机真实环境，非沙箱）：
+
+| 项 | 结果 |
+|---|---|
+| 菜单 5 环境检查 | 7 项全 `[OK]`，中文与路径全部可读 |
+| 菜单 7 看日志 | 旧 UTF-8 日志 `build-20261208-072423.log` 完整可读，无乱码 |
+| 菜单 2 仅构建 → 菜单 7 | 新 GBK 日志 `build-20261208-221642.log` 完整可读；实测该文件不是合法 UTF-8、按 GBK 解码得「开始时间」，证明新日志确为 GBK |
+| 菜单 1 完整流程 | `FULL_EXIT=0`，部署 `eb312b1a…` / 30307292 B / 3322 条目，清单与分发包全部同步 |
+| 控制台代码页 | cp936 与 cp65001 两种情况分别验证，均正常 |
+
+`install.bat` 五个入口在 GBK 版上的实跑结果见 D-7。
+
+
 
 `install.bat` 同步重写为 **325 行 / 11180 B**（SHA-256 `574f93f5774f83c4d75c16e2e9393aea4dd402d9e5762ff639982e6ae2eddb9b`）：
 自动探测 `.minecraft`（APPDATA → USERPROFILE → PCL `Setup.ini` 的 `LaunchFolderSelect` →
@@ -307,6 +344,29 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 | S4 不存在的路径 | 正确报 `BADMC` |
 | S5 路径带尾斜杠 | 装成功 |
 
+### D-8 安装脚本 GBK 版五入口（沙箱 `_encprobe/pk2`，本次）
+
+夹具：假安装包用真版本清单与真 jar（30307292 B / sha1 `919b1881…`，与 `install.bat` 内常量一致，
+校验分支静默通过）；四个目标目录分别为 `测试 目录 cn`、`b 空格`、`c!bang`、`d(paren)`，
+每个预置 `versions/1.8.9-Other/keep.txt` 用于验证不覆盖其他版本。wrapper 先用 UTF-8 写再转 GBK
+并 `chcp 936`。
+
+| 入口 | 结果 |
+|---|---|
+| 命令行参数（`测试 目录 cn`） | `EXIT=0`，中文全部可读（「安装包」「使用你拖进来的路径」「安装到」「安装完成」） |
+| `MINECRAFT_DIR` 环境变量（`b 空格`） | `EXIT=0`，同上 |
+| 路径含 `!`（`c!bang`） | `EXIT=0` |
+| 路径含括号（`d(paren)`） | `EXIT=0` |
+| 自动探测（无参数，APPDATA 指向不存在目录） | 正确报「没找到 .minecraft」并以 `EXIT=1` 退出，未把安装包自身当游戏目录 |
+
+四个目标目录均出现 `versions/1.8.9-SoarClient` 与 `libraries/soar/soarclient/7.1.2/soarclient-7.1.2.jar`；
+预置的 `versions/1.8.9-Other/keep.txt` 全部保留（未覆盖、未循环复制）。
+
+**未实测**：真人双击后手动键入或粘贴中文路径。本环境 `WScript.Shell.AppActivate` 对子控制台连续
+返回 `False`，`Start-Process cmd.exe` 的 `MainWindowHandle` 恒为 0，`PostMessage WM_CHAR` 探针拿不到
+窗口句柄，无法模拟键盘输入。旁证：GBK 版脚本 + `chcp 936` 下手工粘贴中文路径得到正确字符，
+同一操作在 `chcp 65001` 下必坏。该项按纪律标为「未实测」，不写成已通过。
+
 ---
 
 ## 五、无法验证的项（如实列出）
@@ -319,6 +379,7 @@ jar 内 `mechvibes` = 0、`hitfx` = 0；根目录仅 `LICENSE` / `NOTICE.md` /
 | 未改动情形下的字体再分发许可解释 | 小米协议未逐条说明「随开源仓库提供 ttf」是否等同「单独再分发」，未取证 |
 | 字体子集化是否违约 | 本项目未做子集化（字形数 29093 全量），该问题不构成本项目义务；小米 FAQ 亦无答复，未取证 |
 | 真实 GPU 性能 | 全部验证在软件渲染的无头捕捉环境完成，不代表真机帧率 |
+| `install.bat` 手动键入/粘贴中文路径 | 本环境无法模拟真人键盘（`AppActivate` 恒 `False`、`MainWindowHandle` 恒 0）；脚本编码与路径分支已用参数、环境变量与特殊字符入口实测 |
 
 ---
 

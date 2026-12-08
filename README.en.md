@@ -21,6 +21,10 @@ set "MINECRAFT_DIR=D:\your\path\.minecraft"
 
 first. Afterwards fully close your launcher, reopen it, select `1.8.9-SoarClient` and log in with your own account.
 
+> The batch files are stored in **GBK (CP936)**. They display correctly when double-clicked on a
+> Chinese Windows system. If you edit them in Notepad or another editor, save as ANSI/GBK, not UTF-8 —
+> a UTF-8 save turns the Chinese text into mojibake and the path handling breaks with it.
+
 Requires **Java 8** (PCL2 ships one as `jre-legacy`). The game jar and 1.8 assets are not bundled —
 your launcher downloads them from the version manifest.
 

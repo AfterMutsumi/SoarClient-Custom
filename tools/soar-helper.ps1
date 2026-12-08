@@ -7,7 +7,7 @@
 #             3 unknown (could not inspect), 4 write / validate failure.
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('hash', 'mc-process', 'jar-info', 'manifest-sync', 'manifest-check', 'installer-sync')]
+    [ValidateSet('hash', 'mc-process', 'jar-info', 'manifest-sync', 'manifest-check', 'installer-sync', 'tail')]
     [string]$Action,
 
     [string]$Path,
@@ -17,7 +17,8 @@ param(
     [string]$LibVersion = '7.1.2',
     [ValidateSet('sha1', 'sha256')]
     [string]$Algorithm = 'sha256',
-    [string]$Sha1
+    [string]$Sha1,
+    [int]$Tail = 60
 )
 
 $ErrorActionPreference = 'Stop'
@@ -284,32 +285,96 @@ switch ($Action) {
     }
 
     'installer-sync' {
-        # install.bat carries the jar sha1 as a constant. Replace it only when the
-        # file really contains a 40-hex constant, and verify the write afterwards.
+        # install.bat is a CP936 (GBK) file. Its Chinese renders correctly only in a
+        # 936 console, and set /p reads Chinese paths correctly only there too, so the
+        # file must never be re-encoded. Work on raw bytes and touch only the 40-hex
+        # sha1 constants, which are pure ASCII.
         if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { Result @('STATUS=NOFILE'); exit 2 }
         if (-not $Sha1 -or $Sha1 -notmatch '^[0-9a-fA-F]{40}$') { Result @('STATUS=BADSHA'); exit 2 }
         $want = $Sha1.ToLowerInvariant()
-        $text = [System.IO.File]::ReadAllText($Path)
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+            Result @('STATUS=BOMFOUND', 'DETAIL=REFUSED_TO_WRITE'); exit 4
+        }
+        # Latin-1 maps bytes to chars 1:1, so every non-ASCII byte survives unchanged.
+        $latin = [System.Text.Encoding]::GetEncoding(28591)
+        $text = $latin.GetString($bytes)
         $found = [regex]::Matches($text, '[0-9a-f]{40}')
         if ($found.Count -eq 0) { Result @('STATUS=NOCONST', ('PATH=' + $Path)); exit 2 }
         $new = [regex]::Replace($text, '[0-9a-f]{40}', $want)
         if ($new -eq $text) { Result @('STATUS=UNCHANGED', ('SHA1=' + $want)); exit 0 }
+        $newBytes = $latin.GetBytes($new)
+        if ($newBytes.Length -ne $bytes.Length) { Result @('STATUS=VALIDATEFAIL', 'DETAIL=LENGTH_CHANGED'); exit 4 }
         $bak = Backup-File $Path
         if (-not $bak) { Result @('STATUS=BACKUPFAIL'); exit 4 }
         try {
-            Write-Utf8NoBom $Path $new
+            [System.IO.File]::WriteAllBytes($Path, $newBytes)
         } catch {
             Copy-Item -LiteralPath $bak -Destination $Path -Force
             Result @('STATUS=WRITEFAIL', ('DETAIL=' + $_.Exception.Message))
             exit 4
         }
-        $back = [System.IO.File]::ReadAllText($Path)
-        if ($back -notmatch [regex]::Escape($want)) {
+        # Verify: the wanted sha1 is in, every byte outside the constants is unchanged,
+        # CRLF count is unchanged, and the whole file still decodes as GBK cleanly.
+        $backBytes = [System.IO.File]::ReadAllBytes($Path)
+        $back = $latin.GetString($backBytes)
+        $bad = ''
+        if ($backBytes.Length -ne $bytes.Length) { $bad = 'LENGTH' }
+        elseif ([regex]::Matches($back, [regex]::Escape($want)).Count -ne $found.Count) { $bad = 'MISSING_SHA1' }
+        else {
+            for ($i = 0; $i -lt $bytes.Length; $i++) {
+                $inside = $false
+                foreach ($m in $found) { if ($i -ge $m.Index -and $i -lt ($m.Index + 40)) { $inside = $true; break } }
+                if (-not $inside -and $bytes[$i] -ne $backBytes[$i]) { $bad = 'BYTE_CHANGED'; break }
+            }
+        }
+        if (-not $bad) {
+            $crlfBefore = ([regex]::Matches($text, "`r`n")).Count
+            $crlfAfter = ([regex]::Matches($back, "`r`n")).Count
+            if ($crlfAfter -ne $crlfBefore) { $bad = 'CRLF_CHANGED' }
+            elseif ([System.Text.Encoding]::GetEncoding(936).GetString($backBytes).Contains([string][char]0xFFFD)) { $bad = 'GBK_BROKEN' }
+        }
+        if ($bad) {
             Copy-Item -LiteralPath $bak -Destination $Path -Force
-            Result @('STATUS=VALIDATEFAIL', 'DETAIL=REVERTED')
+            Result @('STATUS=VALIDATEFAIL', ('DETAIL=REVERTED_' + $bad))
             exit 4
         }
         Result @('STATUS=OK', ('REPLACED=' + $found.Count), ('SHA1=' + $want), ('BACKUP=' + $bak))
+        exit 0
+    }
+
+    'tail' {
+        # Print the last N lines of a log whose encoding is not known in advance.
+        # The build log used to be UTF-8 and is now GBK, so Get-Content guesses
+        # wrong either way. Decode explicitly (BOM, then strict UTF-8, else cp936),
+        # then re-encode to the console's own code page so cmd renders it correctly.
+        if (-not $Path) { Result @('STATUS=NOPATH'); exit 2 }
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { Result @('STATUS=NOFILE'); exit 2 }
+        if ($Tail -lt 1) { $Tail = 60 }
+        try { $bytes = [System.IO.File]::ReadAllBytes($Path) } catch { Result @('STATUS=READFAIL', ('DETAIL=' + $_.Exception.Message)); exit 4 }
+        $text = $null
+        if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+            $text = (New-Object System.Text.UTF8Encoding($false)).GetString($bytes, 3, $bytes.Length - 3)
+        } else {
+            try { $text = (New-Object System.Text.UTF8Encoding($false, $true)).GetString($bytes) }
+            catch { $text = [System.Text.Encoding]::GetEncoding(936).GetString($bytes) }
+        }
+        $all = $text -split "`r`n|`n"
+        if ($all.Length -gt 0 -and $all[$all.Length - 1] -eq '') { $all = $all[0..($all.Length - 2)] }
+        $start = 0
+        if ($all.Length -gt $Tail) { $start = $all.Length - $Tail }
+        $sb = New-Object System.Text.StringBuilder
+        for ($i = $start; $i -lt $all.Length; $i++) {
+            [void]$sb.Append($all[$i])
+            [void]$sb.Append($CRLF)
+        }
+        $cp = [int][Console]::OutputEncoding.CodePage
+        if ($cp -le 0) { $cp = 936 }
+        $enc = [System.Text.Encoding]::GetEncoding($cp, [System.Text.EncoderFallback]::ReplacementFallback, [System.Text.DecoderFallback]::ReplacementFallback)
+        $outBytes = $enc.GetBytes($sb.ToString())
+        $stdout = [Console]::OpenStandardOutput()
+        $stdout.Write($outBytes, 0, $outBytes.Length)
+        $stdout.Flush()
         exit 0
     }
 }

@@ -14,12 +14,12 @@
 
 ### 重构（构建工具）
 
-- **`一键构建.bat` 再重写**：旧版 35831 B / 1009 行，新版 **1445 行 / 57203 B**（SHA-256 `572f76b5…`），
-  UTF-8 无 BOM / 全 CRLF / `setlocal DisableDelayedExpansion`（文件内 `!var!` 出现 0 次）。
+- **`一键构建.bat` 再重写**：旧版 35831 B / 1009 行，新版 **1446 行 / 54047 B**（SHA-256 `95cc3afb…`），
+  **GBK(CP936) 无 BOM** / 全 CRLF / `setlocal DisableDelayedExpansion`（文件内 `!var!` 出现 0 次）。
   修三个实测缺陷：括号块 `set` 导致路径变量在 parse 阶段被清空；helper 调用参数未加引号，
   路径含空格时 PowerShell 失败；只读目标文件导致部署失败且回滚也失败。
   新增部署前备份 + SHA-256 比对、四路回滚、分发包无条件复制并逐项校验。
-  新引入 `tools/soar-helper.ps1`（316 行，无硬编码机器路径），**新克隆缺它脚本会直接退出**。
+  新引入 `tools/soar-helper.ps1`（380 行 / 17684 B，无硬编码机器路径），**新克隆缺它脚本会直接退出**。
   修菜单 7 列日志被批处理解析坏、菜单 7 中文乱码、空输入死循环。
 - **`install.bat` 重写**，**325 行 / 11180 B**（SHA-256 `574f93f5…`）：自动探测 `.minecraft`
   （含 PCL `Setup.ini` 的 `LaunchFolderSelect`）、跳过安装包自身目录、`certutil` 校验 SHA1。
@@ -28,6 +28,19 @@
   实际 `c007c59` 版为 35831 B / 1009 行），新增 B-7 节记录本次工具重写与沙箱验证，
   D-1 节改为三次构建的完整证据表，并在发布判断 Q3 注明已发布资产已过时且按纪律不重建。
   `7ba8bce`
+
+### 编码（控制台乱码专项）
+
+- **两个批处理改为 GBK(CP936) 无 BOM**：`一键构建.bat`（54047 B / 1446 行）与
+  `install.bat`（10670 B / 324 行）。此前存成 UTF-8 无 BOM，中文 Windows 的 cmd（CP936）
+  按字节直出，所有中文都变乱码，命令行参数里的中文路径也跟着解析失败。
+  转换后 GBK 解码与 UTF-8 原文逐字符相同，U+FFFD 计数 0，CRLF 行数不变。
+- **看日志改为自动识别编码**：`tools/soar-helper.ps1` 新增 `tail` 动作。构建日志在换编码前
+  是 UTF-8、换编码后是 GBK，`Get-Content -Encoding Default` 两边都会错一边。
+  helper 按 BOM → 严格 UTF-8 → CP936 的顺序解码，再按 `[Console]::OutputEncoding` 的代码页
+  编码输出，cp936 与 cp65001 两种控制台实测都正常（GBK 样本日志与真实 UTF-8 日志各验一遍）。
+- 文档同步：`README.md`、`README.en.md` 与分发包内 `README.txt`、`README.en.txt`
+  各加一段「脚本按 GBK 保存，改脚本请存 ANSI/GBK，不要存 UTF-8」。
 
 ### 验证
 

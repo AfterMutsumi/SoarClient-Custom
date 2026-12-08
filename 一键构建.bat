@@ -1,24 +1,24 @@
 @echo off
 rem ============================================================
-rem  SoarClient-Custom æ„å»ºå·¥å…· / Build tool
+rem  SoarClient-Custom ¹¹½¨¹¤¾ß / Build tool
 rem
-rem  æµç¨‹: æºç æ„å»º - äº§ç‰©ç¼åˆ - éƒ¨ç½²åˆ° Minecraft - åŒæ­¥ç‰ˆæœ¬æ¸…å•
+rem  Á÷³Ì: Ô´Âë¹¹½¨ - ²úÎï·ìºÏ - ²¿Êğµ½ Minecraft - Í¬²½°æ±¾Çåµ¥
 rem  Pipeline: build - stitch - deploy - sync manifest
 rem
-rem  è·¯å¾„æ¥è‡ª build-config.ini (é¦–æ¬¡è¿è¡Œç”Ÿæˆ, ä¸è¿› Git)ã€‚
+rem  Â·¾¶À´×Ô build-config.ini (Ê×´ÎÔËĞĞÉú³É, ²»½ø Git)¡£
 rem  All paths come from build-config.ini (created on first run, not in Git).
 rem
-rem  ç¯å¢ƒå˜é‡è¦†ç›– / env overrides:
+rem  »·¾³±äÁ¿¸²¸Ç / env overrides:
 rem    SOAR_JDK8  SOAR_MC_DIR  SOAR_VERSION  SOAR_LIB_NAME
 rem    SOAR_LIB_VERSION  SOAR_PKG  SOAR_BUILD_ACTION
 rem
-rem  æ— äººå€¼å®ˆ / unattended: è®¾ SOAR_BUILD_ACTION=<èœå•ç¼–å·>, æ‰§è¡Œå®Œç›´æ¥é€€å‡ºã€‚
+rem  ÎŞÈËÖµÊØ / unattended: Éè SOAR_BUILD_ACTION=<²Ëµ¥±àºÅ>, Ö´ĞĞÍêÖ±½ÓÍË³ö¡£
 rem  Set SOAR_BUILD_ACTION=<menu number> to run once and exit.
 rem
-rem  ä¸¤æ¡çºªå¾‹ / two rules:
-rem  1. å»¶è¿Ÿå±•å¼€å…¨ç¨‹å…³é—­ã€‚è·¯å¾„é‡Œå¸¦ ! æ—¶, !å˜é‡! å†™æ³•ä¼šåƒæ‰å­—ç¬¦ã€‚
+rem  Á½Ìõ¼ÍÂÉ / two rules:
+rem  1. ÑÓ³ÙÕ¹¿ªÈ«³Ì¹Ø±Õ¡£Â·¾¶Àï´ø ! Ê±, !±äÁ¿! Ğ´·¨»á³Ôµô×Ö·û¡£
 rem     Delayed expansion is OFF: a path containing ! would be mangled by it.
-rem  2. å“ˆå¸Œã€è¿›ç¨‹è¯†åˆ«ã€JSON è¯»å†™å…¨éƒ¨äº¤ç»™ tools\soar-helper.ps1ã€‚
+rem  2. ¹şÏ£¡¢½ø³ÌÊ¶±ğ¡¢JSON ¶ÁĞ´È«²¿½»¸ø tools\soar-helper.ps1¡£
 rem     Batch never builds or parses JSON itself; the helper does it.
 rem ============================================================
 setlocal DisableDelayedExpansion
@@ -34,7 +34,7 @@ set "BLDLOG=%ROOT%\build\build.log"
 set "HELPER=%ROOT%\tools\soar-helper.ps1"
 set "PSOUT=%TEMP%\soar-helper.out"
 
-rem æ´¾ç”Ÿå˜é‡å…¨éƒ¨å…ˆæ¸…ç©º, å¦åˆ™ä¸Šä¸€æ¬¡çš„å€¼ä¼šæ®‹ç•™ã€‚
+rem ÅÉÉú±äÁ¿È«²¿ÏÈÇå¿Õ, ·ñÔòÉÏÒ»´ÎµÄÖµ»á²ĞÁô¡£
 rem Clear every derived variable first, or stale values survive.
 call :clear_env
 
@@ -42,7 +42,7 @@ if not exist "%LOGDIR%" mkdir "%LOGDIR%" >nul 2>nul
 
 if not exist "%HELPER%" goto no_helper
 
-rem ç¯å¢ƒå˜é‡ä¼˜å…ˆäº ini: å…ˆå­˜èµ·æ¥, è¯»å®Œ ini å†ç›–å›å»ã€‚
+rem »·¾³±äÁ¿ÓÅÏÈÓÚ ini: ÏÈ´æÆğÀ´, ¶ÁÍê ini ÔÙ¸Ç»ØÈ¥¡£
 rem Env wins over ini: stash now, re-apply after loading ini.
 if defined SOAR_JDK8 set "_ENV_JDK8=%SOAR_JDK8%"
 if defined SOAR_MC_DIR set "_ENV_MC_DIR=%SOAR_MC_DIR%"
@@ -62,27 +62,27 @@ if defined SEL goto dispatch
 :menu
 cls
 echo ============================================================
-echo   SoarClient-Custom æ„å»ºå·¥å…· / build tool
+echo   SoarClient-Custom ¹¹½¨¹¤¾ß / build tool
 echo ============================================================
 echo   JDK 8      : %SOAR_JDK8%
 echo   Minecraft  : %SOAR_MC_DIR%
-echo   ç‰ˆæœ¬å     : %SOAR_VERSION%
-echo   åº“åæ ‡     : soar:%SOAR_LIB_NAME%:%SOAR_LIB_VERSION%
-echo   åˆ†å‘åŒ…     : %SOAR_PKG%
+echo   °æ±¾Ãû     : %SOAR_VERSION%
+echo   ¿â×ø±ê     : soar:%SOAR_LIB_NAME%:%SOAR_LIB_VERSION%
+echo   ·Ö·¢°ü     : %SOAR_PKG%
 echo ------------------------------------------------------------
-echo   1. å®Œæ•´æ„å»ºå¹¶éƒ¨ç½² / full build and deploy
-echo   2. ä»…æ„å»º JAR      / build only
-echo   3. ä»…éƒ¨ç½²å·²æ„å»ºäº§ç‰© / deploy only
-echo   4. æ¸…ç†æ„å»ºç¼“å­˜    / clean build cache
-echo   5. æ£€æŸ¥æ„å»ºç¯å¢ƒ    / check environment
-echo   6. ä¿®æ”¹æ„å»ºé…ç½®    / edit configuration
-echo   7. æŸ¥çœ‹æœ€è¿‘æ„å»ºæ—¥å¿— / view last log
-echo   0. é€€å‡º            / exit
+echo   1. ÍêÕû¹¹½¨²¢²¿Êğ / full build and deploy
+echo   2. ½ö¹¹½¨ JAR      / build only
+echo   3. ½ö²¿ÊğÒÑ¹¹½¨²úÎï / deploy only
+echo   4. ÇåÀí¹¹½¨»º´æ    / clean build cache
+echo   5. ¼ì²é¹¹½¨»·¾³    / check environment
+echo   6. ĞŞ¸Ä¹¹½¨ÅäÖÃ    / edit configuration
+echo   7. ²é¿´×î½ü¹¹½¨ÈÕÖ¾ / view last log
+echo   0. ÍË³ö            / exit
 echo ------------------------------------------------------------
 set "SEL="
-set /p "SEL=è¯·è¾“å…¥ç¼–å·åå›è½¦ / enter a number: "
+set /p "SEL=ÇëÊäÈë±àºÅºó»Ø³µ / enter a number: "
 if defined SEL goto dispatch
-rem è¯»ä¸åˆ°è¾“å…¥(ç®¡é“æˆ– EOF)æ—¶ä¼šä¸€ç›´å›åˆ°èœå•, è®¡æ¬¡é€€å‡ºé¿å…æ­»å¾ªç¯ã€‚
+rem ¶Á²»µ½ÊäÈë(¹ÜµÀ»ò EOF)Ê±»áÒ»Ö±»Øµ½²Ëµ¥, ¼Æ´ÎÍË³ö±ÜÃâËÀÑ­»·¡£
 rem On EOF the read yields nothing and the menu would loop forever.
 set /a EMPTYREAD+=1
 if %EMPTYREAD% GEQ 3 goto end
@@ -97,13 +97,13 @@ if "%SEL%"=="5" goto action_env
 if "%SEL%"=="6" goto action_config
 if "%SEL%"=="7" goto action_lastlog
 if "%SEL%"=="0" goto end
-echo [warn] æ²¡æœ‰è¿™ä¸ªç¼–å· / unknown choice: %SEL%
+echo [warn] Ã»ÓĞÕâ¸ö±àºÅ / unknown choice: %SEL%
 set "SEL="
 if defined SOAR_BUILD_ACTION goto end
 goto menu
 
 rem ============================================================
-rem  1) å®Œæ•´æ„å»ºå¹¶éƒ¨ç½² / full pipeline
+rem  1) ÍêÕû¹¹½¨²¢²¿Êğ / full pipeline
 rem ============================================================
 :action_full
 call :new_log full
@@ -127,7 +127,7 @@ call :summary
 goto after_action
 
 rem ============================================================
-rem  2) ä»…æ„å»º JAR / build only
+rem  2) ½ö¹¹½¨ JAR / build only
 rem ============================================================
 :action_build_only
 call :new_log build
@@ -138,16 +138,16 @@ if errorlevel 1 goto fail_game
 call :do_build
 if errorlevel 1 goto fail_build
 echo.
-echo æ„å»ºæˆåŠŸ / build ok
-echo äº§ç‰© / output : %BUILT%
+echo ¹¹½¨³É¹¦ / build ok
+echo ²úÎï / output : %BUILT%
 echo SHA-256      : %SHA256%
-call :logwrite "äº§ç‰©    : %BUILT%"
+call :logwrite "²úÎï    : %BUILT%"
 call :logwrite "SHA-256 : %SHA256%"
-call :logwrite "ç»“æœ    : æˆåŠŸ (ä»…æ„å»º)"
+call :logwrite "½á¹û    : ³É¹¦ (½ö¹¹½¨)"
 goto after_action
 
 rem ============================================================
-rem  3) ä»…éƒ¨ç½² / deploy only
+rem  3) ½ö²¿Êğ / deploy only
 rem ============================================================
 :action_deploy_only
 call :new_log deploy
@@ -170,27 +170,27 @@ call :summary
 goto after_action
 
 :deploy_noprod
-echo [X] æ²¡æœ‰æ„å»ºäº§ç‰© / no build output: %BUILT%
-echo     å…ˆè·‘èœå• 2 / run menu 2 first.
-call :logwrite "ç»“æœ    : å¤±è´¥ (æ²¡æœ‰æ„å»ºäº§ç‰©)"
+echo [X] Ã»ÓĞ¹¹½¨²úÎï / no build output: %BUILT%
+echo     ÏÈÅÜ²Ëµ¥ 2 / run menu 2 first.
+call :logwrite "½á¹û    : Ê§°Ü (Ã»ÓĞ¹¹½¨²úÎï)"
 goto after_action
 
 rem ============================================================
-rem  4) æ¸…ç† / clean
+rem  4) ÇåÀí / clean
 rem ============================================================
 :action_clean
-echo å°†åˆ é™¤ / will delete:
+echo ½«É¾³ı / will delete:
 echo   %ROOT%\build
 echo   %STITCH%
 echo   %ROOT%\.gradle
 echo.
-echo åªåˆ è¿™ä¸‰ä¸ªæœ¬é¡¹ç›®ç›®å½•, ä¸ç¢° .minecraftã€å­˜æ¡£å’Œå…¶ä»–ç‰ˆæœ¬ã€‚
+echo Ö»É¾ÕâÈı¸ö±¾ÏîÄ¿Ä¿Â¼, ²»Åö .minecraft¡¢´æµµºÍÆäËû°æ±¾¡£
 echo Only these three project folders; .minecraft, saves and other
 echo versions are never touched.
-echo æ³¨æ„: .gradle åˆ æ‰åä¸‹æ¬¡æ„å»ºè¦é‡æ–°è§£å‹ä¾èµ–, ä¼šæ˜æ˜¾å˜æ…¢ã€‚
+echo ×¢Òâ: .gradle É¾µôºóÏÂ´Î¹¹½¨ÒªÖØĞÂ½âÑ¹ÒÀÀµ, »áÃ÷ÏÔ±äÂı¡£
 echo Note: deleting .gradle forces a slow dependency re-unpack next build.
 set "YN="
-set /p "YN=ç¡®è®¤æ¸…ç†? / confirm (y/N): "
+set /p "YN=È·ÈÏÇåÀí? / confirm (y/N): "
 if /i not "%YN%"=="y" goto clean_cancel
 if exist "%ROOT%\build" rd /s /q "%ROOT%\build"
 if exist "%STITCH%" rd /s /q "%STITCH%"
@@ -199,83 +199,85 @@ set "CLFAIL="
 if exist "%ROOT%\build" set "CLFAIL=1"
 if exist "%STITCH%" set "CLFAIL=1"
 if defined CLFAIL goto clean_fail
-echo å·²æ¸…ç† / cleaned.
+echo ÒÑÇåÀí / cleaned.
 goto after_action
 
 :clean_cancel
-echo å·²å–æ¶ˆ, ä»€ä¹ˆéƒ½æ²¡åˆ  / cancelled, nothing deleted.
+echo ÒÑÈ¡Ïû, Ê²Ã´¶¼Ã»É¾ / cancelled, nothing deleted.
 goto after_action
 
 :clean_fail
-echo [warn] æœ‰ç›®å½•æ²¡åˆ æ‰, å¯èƒ½è¢«å…¶ä»–ç¨‹åºå ç”¨ã€‚
+echo [warn] ÓĞÄ¿Â¼Ã»É¾µô, ¿ÉÄÜ±»ÆäËû³ÌĞòÕ¼ÓÃ¡£
 echo [warn] some folder survived, likely held by another program.
-call :logwrite "æ¸…ç†: éƒ¨åˆ†ç›®å½•åˆ é™¤å¤±è´¥"
+call :logwrite "ÇåÀí: ²¿·ÖÄ¿Â¼É¾³ıÊ§°Ü"
 goto after_action
 
 rem ============================================================
-rem  5) ç¯å¢ƒæ£€æŸ¥ / check env
+rem  5) »·¾³¼ì²é / check env
 rem ============================================================
 :action_env
 call :check_env
 echo.
 if defined SOAR_BUILD_ACTION goto end
 set "ANY="
-set /p "ANY=æŒ‰å›è½¦è¿”å›èœå• / enter to continue: "
+set /p "ANY=°´»Ø³µ·µ»Ø²Ëµ¥ / enter to continue: "
 goto menu
 
 rem ============================================================
-rem  6) æ”¹é…ç½® / edit config
+rem  6) ¸ÄÅäÖÃ / edit config
 rem ============================================================
 :action_config
 call :prompt_config
 call :save_config
 call :load_config
 call :derive_paths
-echo å·²ä¿å­˜ / saved: %CFG%
+echo ÒÑ±£´æ / saved: %CFG%
 echo.
 if defined SOAR_BUILD_ACTION goto end
 set "ANY="
-set /p "ANY=æŒ‰å›è½¦è¿”å›èœå• / enter to continue: "
+set /p "ANY=°´»Ø³µ·µ»Ø²Ëµ¥ / enter to continue: "
 goto menu
 
 rem ============================================================
-rem  7) çœ‹æ—¥å¿— / view last log
+rem  7) ¿´ÈÕÖ¾ / view last log
 rem ============================================================
 :action_lastlog
 set "LASTLOG="
-rem ç”¨ dir æŒ‰æ—¶é—´å€’æ’å–ç¬¬ä¸€è¡Œ, ä¸ç”¨ PowerShell ç®¡é“: æ‰¹å¤„ç†é‡Œ ^| ä¼šè¢«è§£æåã€‚
+rem ÓÃ dir °´Ê±¼äµ¹ÅÅÈ¡µÚÒ»ĞĞ, ²»ÓÃ PowerShell ¹ÜµÀ: Åú´¦ÀíÀï ^| »á±»½âÎö»µ¡£
 rem Use dir ordered newest-first: a PowerShell pipe inside for/f breaks in batch.
 for /f "delims=" %%f in ('dir /b /o-d "%LOGDIR%\*.log" 2^>nul') do if not defined LASTLOG set "LASTLOG=%LOGDIR%\%%f"
 if not defined LASTLOG goto lastlog_none
-echo æ—¥å¿— / log: %LASTLOG%
+echo ÈÕÖ¾ / log: %LASTLOG%
 echo ------------------------------------------------------------
-rem æ—¥å¿—æ˜¯ UTF-8 æ—  BOM, PowerShell 5.1 é»˜è®¤æŒ‰ ANSI è¯»ä¼šä¹±ç ã€‚
-rem The log is UTF-8 without BOM; PS 5.1 reads ANSI by default and mangles it.
-powershell -NoProfile -Command "if (Test-Path -LiteralPath '%LASTLOG%') { Get-Content -LiteralPath '%LASTLOG%' -Encoding UTF8 -Tail 60 }"
+rem ÈÕÖ¾±àÂëËæÅú´¦Àí±ä¹ı (¾É UTF-8, ĞÂ GBK), ½»¸ø helper ×Ô¶¯Ê¶±ğºó°´¿ØÖÆÌ¨´úÂëÒ³Êä³ö¡£
+rem The log encoding changed with the batch file (old UTF-8, now GBK); helper detects it
+rem and re-encodes to the console code page so cmd renders it correctly.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%HELPER%" -Action tail -Path "%LASTLOG%" -Tail 60
+if errorlevel 1 echo [warn] ÈÕÖ¾¶Á²»³öÀ´ / could not read the log.
 echo ------------------------------------------------------------
 goto lastlog_done
 
 :lastlog_none
-echo [warn] è¿˜æ²¡æœ‰æ„å»ºæ—¥å¿— / no log yet.
+echo [warn] »¹Ã»ÓĞ¹¹½¨ÈÕÖ¾ / no log yet.
 
 :lastlog_done
 if defined SOAR_BUILD_ACTION goto end
 set "ANY="
-set /p "ANY=æŒ‰å›è½¦è¿”å›èœå• / enter to continue: "
+set /p "ANY=°´»Ø³µ·µ»Ø²Ëµ¥ / enter to continue: "
 goto menu
 
 :after_action
 if defined SOAR_BUILD_ACTION goto end
 echo.
 set "ANY="
-set /p "ANY=æŒ‰å›è½¦è¿”å›èœå• / enter to continue: "
+set /p "ANY=°´»Ø³µ·µ»Ø²Ëµ¥ / enter to continue: "
 goto menu
 
 
 rem ============================================================
-rem  æ¸…ç©ºæ´¾ç”Ÿå˜é‡ / clear derived variables
-rem  é—®é¢˜â‘¢: åŸå…ˆåªæ¸… 7 ä¸ª, LIBDIR ä¸ PKGDIR ä»æœªæ¸…,
-rem  æ”¹é…ç½®åä»ä¼šç”¨ä¸Šä¸€æ¬¡çš„éƒ¨ç½²ç›®å½•ã€‚è¿™é‡Œå…¨æ¸…ã€‚
+rem  Çå¿ÕÅÉÉú±äÁ¿ / clear derived variables
+rem  ÎÊÌâ¢Û: Ô­ÏÈÖ»Çå 7 ¸ö, LIBDIR Óë PKGDIR ´ÓÎ´Çå,
+rem  ¸ÄÅäÖÃºóÈÔ»áÓÃÉÏÒ»´ÎµÄ²¿ÊğÄ¿Â¼¡£ÕâÀïÈ«Çå¡£
 rem  Originally only 7 names were cleared; LIBDIR and PKGDIR never were,
 rem  so a config change kept deploying to the previous folder.
 rem ============================================================
@@ -305,11 +307,11 @@ set "LOG="
 goto :eof
 
 rem ============================================================
-rem  è·¯å¾„æ¨å¯¼ / derive paths
+rem  Â·¾¶ÍÆµ¼ / derive paths
 rem ============================================================
 :derive_paths
 call :clear_env
-rem æ‹¬å·å—é‡Œçš„ %VAR% åœ¨è§£ææ—¶å°±å±•å¼€äº†, ä¸Šä¸€æ­¥åˆšè®¾çš„å€¼è¯»ä¸åˆ°, æ‰€ä»¥é€è¡Œå†™ã€‚
+rem À¨ºÅ¿éÀïµÄ %VAR% ÔÚ½âÎöÊ±¾ÍÕ¹¿ªÁË, ÉÏÒ»²½¸ÕÉèµÄÖµ¶Á²»µ½, ËùÒÔÖğĞĞĞ´¡£
 rem %VAR% inside a block expands at parse time and misses values set in that same
 rem block, so every assignment gets its own line.
 if not defined SOAR_JDK8 goto dp_mc
@@ -333,7 +335,7 @@ set "PKGBAT=%PKGDIR%\install.bat"
 goto :eof
 
 rem ============================================================
-rem  é…ç½®è¯»å†™ / config
+rem  ÅäÖÃ¶ÁĞ´ / config
 rem ============================================================
 :load_config
 set "SOAR_JDK8="
@@ -348,7 +350,7 @@ for /f "usebackq eol=# tokens=1,* delims==" %%a in ("%CFG%") do (
 if not defined SOAR_LIB_NAME set "SOAR_LIB_NAME=soarclient"
 if not defined SOAR_LIB_VERSION set "SOAR_LIB_VERSION=7.1.2"
 if not defined SOAR_VERSION set "SOAR_VERSION=1.8.9-SoarClient"
-rem ç¯å¢ƒå˜é‡é‡æ–°ç›–å›æ¥ / re-apply env overrides
+rem »·¾³±äÁ¿ÖØĞÂ¸Ç»ØÀ´ / re-apply env overrides
 if defined _ENV_JDK8 set "SOAR_JDK8=%_ENV_JDK8%"
 if defined _ENV_MC_DIR set "SOAR_MC_DIR=%_ENV_MC_DIR%"
 if defined _ENV_VERSION set "SOAR_VERSION=%_ENV_VERSION%"
@@ -358,60 +360,60 @@ if defined _ENV_PKG set "SOAR_PKG=%_ENV_PKG%"
 goto :eof
 
 :save_config
-> "%CFG%" echo # SoarClient-Custom æ„å»ºé…ç½® / build config
->> "%CFG%" echo # åªå¯¹è¿™å°æœºå™¨æœ‰æ•ˆ, ä¸è¦æäº¤åˆ° Gitã€‚
+> "%CFG%" echo # SoarClient-Custom ¹¹½¨ÅäÖÃ / build config
+>> "%CFG%" echo # Ö»¶ÔÕâÌ¨»úÆ÷ÓĞĞ§, ²»ÒªÌá½»µ½ Git¡£
 >> "%CFG%" echo # Machine-local only. Never commit this file. #
 >> "%CFG%" echo.
->> "%CFG%" echo # JDK 8 æ ¹ç›®å½•, å¿…é¡»å« bin\javac.exe / JDK 8 root, must contain bin\javac.exe
+>> "%CFG%" echo # JDK 8 ¸ùÄ¿Â¼, ±ØĞëº¬ bin\javac.exe / JDK 8 root, must contain bin\javac.exe
 >> "%CFG%" echo SOAR_JDK8=%SOAR_JDK8%
 >> "%CFG%" echo.
->> "%CFG%" echo # Minecraft ç›®å½•, å³å« versions ä¸ libraries çš„é‚£ä¸€å±‚
+>> "%CFG%" echo # Minecraft Ä¿Â¼, ¼´º¬ versions Óë libraries µÄÄÇÒ»²ã
 >> "%CFG%" echo # The folder that holds versions\ and libraries\
 >> "%CFG%" echo SOAR_MC_DIR=%SOAR_MC_DIR%
 >> "%CFG%" echo.
->> "%CFG%" echo # versions ä¸‹çš„ç‰ˆæœ¬å, åŒæ—¶ä¹Ÿæ˜¯ç‰ˆæœ¬ json çš„æ–‡ä»¶å
+>> "%CFG%" echo # versions ÏÂµÄ°æ±¾Ãû, Í¬Ê±Ò²ÊÇ°æ±¾ json µÄÎÄ¼şÃû
 >> "%CFG%" echo # Version name, also the json file name under versions\
 >> "%CFG%" echo SOAR_VERSION=%SOAR_VERSION%
 >> "%CFG%" echo.
->> "%CFG%" echo # å®¢æˆ·ç«¯ jar åœ¨ libraries é‡Œçš„åæ ‡, è§ç‰ˆæœ¬ json çš„ soar:* æ¡ç›®
+>> "%CFG%" echo # ¿Í»§¶Ë jar ÔÚ libraries ÀïµÄ×ø±ê, ¼û°æ±¾ json µÄ soar:* ÌõÄ¿
 >> "%CFG%" echo # Library coordinates, see the soar:* entries in the version json
 >> "%CFG%" echo SOAR_LIB_NAME=%SOAR_LIB_NAME%
 >> "%CFG%" echo SOAR_LIB_VERSION=%SOAR_LIB_VERSION%
 >> "%CFG%" echo.
->> "%CFG%" echo # åˆ†å‘åŒ…ç›®å½•, å¯é€‰, ç•™ç©ºè·³è¿‡åŒæ­¥
+>> "%CFG%" echo # ·Ö·¢°üÄ¿Â¼, ¿ÉÑ¡, Áô¿ÕÌø¹ıÍ¬²½
 >> "%CFG%" echo # Release package folder, optional, empty means skip
 >> "%CFG%" echo SOAR_PKG=%SOAR_PKG%
 goto :eof
 
 :prompt_config
-echo ç›´æ¥å›è½¦è¡¨ç¤ºä¿ç•™å½“å‰å€¼ / press enter to keep the current value.
+echo Ö±½Ó»Ø³µ±íÊ¾±£Áôµ±Ç°Öµ / press enter to keep the current value.
 echo.
 set "TMPV="
-set /p "TMPV=JDK 8 æ ¹ç›®å½• / JDK 8 root [%SOAR_JDK8%]: "
+set /p "TMPV=JDK 8 ¸ùÄ¿Â¼ / JDK 8 root [%SOAR_JDK8%]: "
 if defined TMPV set "SOAR_JDK8=%TMPV%"
 set "TMPV="
-set /p "TMPV=Minecraft ç›®å½• / Minecraft folder [%SOAR_MC_DIR%]: "
+set /p "TMPV=Minecraft Ä¿Â¼ / Minecraft folder [%SOAR_MC_DIR%]: "
 if defined TMPV set "SOAR_MC_DIR=%TMPV%"
 set "TMPV="
-set /p "TMPV=ç‰ˆæœ¬å / version name [%SOAR_VERSION%]: "
+set /p "TMPV=°æ±¾Ãû / version name [%SOAR_VERSION%]: "
 if defined TMPV set "SOAR_VERSION=%TMPV%"
 set "TMPV="
-set /p "TMPV=å®¢æˆ·ç«¯åº“å / library name [%SOAR_LIB_NAME%]: "
+set /p "TMPV=¿Í»§¶Ë¿âÃû / library name [%SOAR_LIB_NAME%]: "
 if defined TMPV set "SOAR_LIB_NAME=%TMPV%"
 set "TMPV="
-set /p "TMPV=å®¢æˆ·ç«¯åº“ç‰ˆæœ¬ / library version [%SOAR_LIB_VERSION%]: "
+set /p "TMPV=¿Í»§¶Ë¿â°æ±¾ / library version [%SOAR_LIB_VERSION%]: "
 if defined TMPV set "SOAR_LIB_VERSION=%TMPV%"
 set "TMPV="
-set /p "TMPV=åˆ†å‘åŒ…ç›®å½• / release package folder, can be empty [%SOAR_PKG%]: "
+set /p "TMPV=·Ö·¢°üÄ¿Â¼ / release package folder, can be empty [%SOAR_PKG%]: "
 if defined TMPV set "SOAR_PKG=%TMPV%"
 goto :eof
 
 rem ============================================================
-rem  é¦–æ¬¡è¿è¡Œ / first run
+rem  Ê×´ÎÔËĞĞ / first run
 rem ============================================================
 :first_run
 echo ============================================================
-echo   é¦–æ¬¡è¿è¡Œ, è¿˜æ²¡æœ‰ build-config.ini
+echo   Ê×´ÎÔËĞĞ, »¹Ã»ÓĞ build-config.ini
 echo   First run, no build-config.ini yet
 echo ============================================================
 echo.
@@ -425,13 +427,13 @@ call :prompt_config
 :first_run_silent
 call :save_config
 echo.
-echo å·²ç”Ÿæˆ / created: %CFG%
-echo ä¸‹æ¬¡å¯ç›´æ¥ç¼–è¾‘è¿™ä¸ªæ–‡ä»¶, æˆ–å†æ¬¡è¿è¡Œé€‰ 6 ä¿®æ”¹ã€‚
+echo ÒÑÉú³É / created: %CFG%
+echo ÏÂ´Î¿ÉÖ±½Ó±à¼­Õâ¸öÎÄ¼ş, »òÔÙ´ÎÔËĞĞÑ¡ 6 ĞŞ¸Ä¡£
 echo Edit that file directly, or run again and pick 6.
 echo.
 goto :eof
 
-rem åªåœ¨ç³»ç»Ÿå¸¸è§ä½ç½®æ‰¾ JDK 8, ä¸å†™æ­»ç›˜ç¬¦ã€‚
+rem Ö»ÔÚÏµÍ³³£¼ûÎ»ÖÃÕÒ JDK 8, ²»Ğ´ËÀÅÌ·û¡£
 rem Only the usual install locations, no hard-coded drive.
 :detect_jdk
 if defined SOAR_JDK8 if exist "%SOAR_JDK8%\bin\javac.exe" goto :eof
@@ -449,8 +451,8 @@ if exist "%APPDATA%\.minecraft\versions" set "SOAR_MC_DIR=%APPDATA%\.minecraft"
 goto :eof
 
 rem ============================================================
-rem  æ—¥å¿— / logging
-rem  %DATE% åœ¨ä¸­æ–‡ç³»ç»Ÿå¸¦ã€Œå‘¨äºŒã€å‰ç¼€, æ—¶é—´æˆ³ä¸€å¾‹ç”¨ PowerShellã€‚
+rem  ÈÕÖ¾ / logging
+rem  %DATE% ÔÚÖĞÎÄÏµÍ³´ø¡¸ÖÜ¶ş¡¹Ç°×º, Ê±¼ä´ÁÒ»ÂÉÓÃ PowerShell¡£
 rem  %DATE% carries a localized weekday prefix, so use PowerShell.
 rem ============================================================
 :new_log
@@ -461,22 +463,22 @@ set "LOG=%LOGDIR%\build-%TS%.log"
 set "GITSHA="
 for /f "delims=" %%g in ('git rev-parse --short HEAD 2^>nul') do if not defined GITSHA set "GITSHA=%%g"
 if not defined GITSHA set "GITSHA=unknown"
-> "%LOG%" echo ==== SoarClient-Custom æ„å»ºæ—¥å¿— / build log ====
->> "%LOG%" echo å¼€å§‹æ—¶é—´ / started : %TS%
->> "%LOG%" echo åŠ¨ä½œ     / action  : %~1
->> "%LOG%" echo Git æäº¤ / commit  : %GITSHA%
->> "%LOG%" echo å·¥ä½œç›®å½• / workdir : %ROOT%
->> "%LOG%" echo é…ç½®æ–‡ä»¶ / config  : %CFG%
+> "%LOG%" echo ==== SoarClient-Custom ¹¹½¨ÈÕÖ¾ / build log ====
+>> "%LOG%" echo ¿ªÊ¼Ê±¼ä / started : %TS%
+>> "%LOG%" echo ¶¯×÷     / action  : %~1
+>> "%LOG%" echo Git Ìá½» / commit  : %GITSHA%
+>> "%LOG%" echo ¹¤×÷Ä¿Â¼ / workdir : %ROOT%
+>> "%LOG%" echo ÅäÖÃÎÄ¼ş / config  : %CFG%
 >> "%LOG%" echo JDK 8               : %SOAR_JDK8%
 >> "%LOG%" echo Minecraft           : %SOAR_MC_DIR%
->> "%LOG%" echo ç‰ˆæœ¬å   / version : %SOAR_VERSION%
->> "%LOG%" echo éƒ¨ç½²ç›®æ ‡ / target  : %LIBJAR%
+>> "%LOG%" echo °æ±¾Ãû   / version : %SOAR_VERSION%
+>> "%LOG%" echo ²¿ÊğÄ¿±ê / target  : %LIBJAR%
 >> "%LOG%" echo.
 if exist "%JAVAEXE%" (
     for /f "usebackq delims=" %%v in (`"%JAVAEXE%" -version 2^>^&1`) do >> "%LOG%" echo(%%v
 )
 >> "%LOG%" echo.
-echo æ—¥å¿— / log: %LOG%
+echo ÈÕÖ¾ / log: %LOG%
 goto :eof
 
 :logwrite
@@ -485,12 +487,12 @@ goto :eof
 
 
 rem ============================================================
-rem  helper è°ƒç”¨ / helper call wrappers
-rem  helper æŠŠç»“æœå†™æˆ KEY=VALUE æ–‡ä»¶, bat åªè¯»æ–‡ä»¶, ä¸è§£æè‡ªç”±æ–‡æœ¬ã€‚
+rem  helper µ÷ÓÃ / helper call wrappers
+rem  helper °Ñ½á¹ûĞ´³É KEY=VALUE ÎÄ¼ş, bat Ö»¶ÁÎÄ¼ş, ²»½âÎö×ÔÓÉÎÄ±¾¡£
 rem  The helper writes KEY=VALUE; batch only reads that file.
 rem ============================================================
 :h_hash
-rem  %1 = æ–‡ä»¶, %2 = sha1|sha256
+rem  %1 = ÎÄ¼ş, %2 = sha1|sha256
 set "H_STATUS="
 set "H_HASH="
 del /q "%PSOUT%" 2>nul
@@ -501,7 +503,7 @@ del /q "%PSOUT%" 2>nul
 goto :eof
 
 :h_jar
-rem  %1 = jar è·¯å¾„
+rem  %1 = jar Â·¾¶
 set "H_STATUS="
 set "H_SIZE="
 set "H_SHA1="
@@ -517,7 +519,7 @@ del /q "%PSOUT%" 2>nul
 goto :eof
 
 :h_manifest_sync
-rem  %1 = ç‰ˆæœ¬ json, %2 = jar
+rem  %1 = °æ±¾ json, %2 = jar
 set "H_STATUS="
 del /q "%PSOUT%" 2>nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%HELPER%" -Action manifest-sync -Path "%~1" -JarPath "%~2" -LibName "%SOAR_LIB_NAME%" -LibVersion "%SOAR_LIB_VERSION%" -OutFile "%PSOUT%" >nul 2>nul
@@ -527,7 +529,7 @@ del /q "%PSOUT%" 2>nul
 goto :eof
 
 :h_installer_sync
-rem  %1 = install.bat è·¯å¾„
+rem  %1 = install.bat Â·¾¶
 set "H_STATUS="
 del /q "%PSOUT%" 2>nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%HELPER%" -Action installer-sync -Path "%~1" -Sha1 "%SHA1%" -OutFile "%PSOUT%" >nul 2>nul
@@ -537,11 +539,11 @@ del /q "%PSOUT%" 2>nul
 goto :eof
 
 rem ============================================================
-rem  ç¯å¢ƒæ£€æµ‹ / environment checks
+rem  »·¾³¼ì²â / environment checks
 rem ============================================================
 :check_env
 set "ENVOK=1"
-echo --- ç¯å¢ƒæ£€æµ‹ / environment ---
+echo --- »·¾³¼ì²â / environment ---
 
 if not defined SOAR_JDK8 goto env_no_jdk
 if not exist "%JAVACEXE%" goto env_bad_jdk
@@ -556,25 +558,25 @@ echo [OK] JDK 8: %SOAR_JDK8% (java %JVMAJOR%)
 goto env_gradle
 
 :env_no_jdk
-echo [X] æ²¡æœ‰é…ç½® JDK 8 è·¯å¾„ / no JDK 8 configured.
-echo     èœå• 6 å¡«å…¥ JDK 8 æ ¹ç›®å½• / set it in menu 6, e.g.
+echo [X] Ã»ÓĞÅäÖÃ JDK 8 Â·¾¶ / no JDK 8 configured.
+echo     ²Ëµ¥ 6 ÌîÈë JDK 8 ¸ùÄ¿Â¼ / set it in menu 6, e.g.
 echo     C:\Program Files\Eclipse Adoptium\jdk-8.0.512.9-hotspot
 set "ENVOK=0"
 goto env_gradle
 
 :env_bad_jdk
-echo [X] JDK 8 è·¯å¾„ä¸å¯¹ / bad JDK path, missing: %JAVACEXE%
+echo [X] JDK 8 Â·¾¶²»¶Ô / bad JDK path, missing: %JAVACEXE%
 set "ENVOK=0"
 goto env_gradle
 
 :env_bad_java
-echo [X] æ— æ³•æ‰§è¡Œ / cannot run: %JAVAEXE% -version
+echo [X] ÎŞ·¨Ö´ĞĞ / cannot run: %JAVAEXE% -version
 set "ENVOK=0"
 goto env_gradle
 
 :env_wrong_java
-echo [X] éœ€è¦ JDK 8, å½“å‰æ˜¯ %JVMAJOR% / needs JDK 8, found %JVMAJOR%.
-echo     Gradle 4.7 åœ¨æ›´é«˜ç‰ˆæœ¬ä¸Šèµ·ä¸æ¥ / Gradle 4.7 cannot start on newer JDKs.
+echo [X] ĞèÒª JDK 8, µ±Ç°ÊÇ %JVMAJOR% / needs JDK 8, found %JVMAJOR%.
+echo     Gradle 4.7 ÔÚ¸ü¸ß°æ±¾ÉÏÆğ²»À´ / Gradle 4.7 cannot start on newer JDKs.
 set "ENVOK=0"
 
 :env_gradle
@@ -583,7 +585,7 @@ echo [OK] Gradle wrapper: %ROOT%\gradlew.bat
 goto env_libs
 
 :env_no_gradle
-echo [X] ç¼ºå°‘ gradlew.bat, ç¡®è®¤å½“å‰ç›®å½•æ˜¯é¡¹ç›®æ ¹ç›®å½•ã€‚
+echo [X] È±ÉÙ gradlew.bat, È·ÈÏµ±Ç°Ä¿Â¼ÊÇÏîÄ¿¸ùÄ¿Â¼¡£
 echo [X] gradlew.bat missing, make sure this is the project root.
 set "ENVOK=0"
 
@@ -592,17 +594,17 @@ if not exist "%ROOT%\libs" goto env_no_libs
 set "LIBCNT=0"
 for %%f in ("%ROOT%\libs\*.jar") do set /a LIBCNT+=1
 if "%LIBCNT%"=="0" goto env_empty_libs
-echo [OK] libs\ ä¸‹ %LIBCNT% ä¸ª jar / %LIBCNT% jars in libs\
+echo [OK] libs\ ÏÂ %LIBCNT% ¸ö jar / %LIBCNT% jars in libs\
 goto env_mc
 
 :env_no_libs
-echo [X] ç¼ºå°‘ libs\ ç›®å½•, build.gradle ä¾èµ–è¿™é‡Œçš„ jarã€‚
+echo [X] È±ÉÙ libs\ Ä¿Â¼, build.gradle ÒÀÀµÕâÀïµÄ jar¡£
 echo [X] libs\ missing; build.gradle needs those jars.
 set "ENVOK=0"
 goto env_mc
 
 :env_empty_libs
-echo [X] libs\ é‡Œæ²¡æœ‰ jar, æ„å»ºä¼šå¤±è´¥ / no jar in libs\, build would fail.
+echo [X] libs\ ÀïÃ»ÓĞ jar, ¹¹½¨»áÊ§°Ü / no jar in libs\, build would fail.
 set "ENVOK=0"
 
 :env_mc
@@ -612,62 +614,62 @@ echo [OK] Minecraft: %SOAR_MC_DIR%
 goto env_version
 
 :env_no_mc
-echo [X] æ²¡æœ‰é…ç½® Minecraft ç›®å½• / no Minecraft folder configured.
-echo     èœå• 6 å¡«å…¥å« versions ä¸ libraries çš„é‚£ä¸€å±‚ã€‚
+echo [X] Ã»ÓĞÅäÖÃ Minecraft Ä¿Â¼ / no Minecraft folder configured.
+echo     ²Ëµ¥ 6 ÌîÈëº¬ versions Óë libraries µÄÄÇÒ»²ã¡£
 set "ENVOK=0"
 goto env_summary
 
 :env_bad_mc
-echo [X] Minecraft ç›®å½•ä¸å­˜åœ¨ / folder missing: %SOAR_MC_DIR%
+echo [X] Minecraft Ä¿Â¼²»´æÔÚ / folder missing: %SOAR_MC_DIR%
 set "ENVOK=0"
 goto env_summary
 
 :env_version
 if not exist "%GAMEDIR%" goto env_novdir
 if not exist "%VJSON%" goto env_nojson
-echo [OK] ç‰ˆæœ¬æ¸…å• / manifest: %VJSON%
+echo [OK] °æ±¾Çåµ¥ / manifest: %VJSON%
 set "WPROBE=%GAMEDIR%\.soar-write-test"
 > "%WPROBE%" echo probe 2>nul
 if not exist "%WPROBE%" goto env_readonly
 del /q "%WPROBE%" 2>nul
-echo [OK] ç‰ˆæœ¬ç›®å½•å¯å†™ / version folder writable
+echo [OK] °æ±¾Ä¿Â¼¿ÉĞ´ / version folder writable
 goto env_libdir
 
 :env_novdir
-echo [warn] ç‰ˆæœ¬ç›®å½•ä¸å­˜åœ¨, éƒ¨ç½²æ—¶ä¼šåˆ›å»º / version folder missing, will create.
+echo [warn] °æ±¾Ä¿Â¼²»´æÔÚ, ²¿ÊğÊ±»á´´½¨ / version folder missing, will create.
 goto env_libdir
 
 :env_nojson
-echo [warn] ç‰ˆæœ¬æ¸…å•ç¼ºå¤± / manifest missing: %VJSON%
-echo        éƒ¨ç½²æ—¶ä¼šå°è¯•ä»åˆ†å‘åŒ…è¡¥ä¸€ä»½ / deploy will copy one from the package.
+echo [warn] °æ±¾Çåµ¥È±Ê§ / manifest missing: %VJSON%
+echo        ²¿ÊğÊ±»á³¢ÊÔ´Ó·Ö·¢°ü²¹Ò»·İ / deploy will copy one from the package.
 goto env_libdir
 
 :env_libdir
-if defined LIBDIR if exist "%LIBDIR%" echo [OK] éƒ¨ç½²ç›®å½• / deploy folder: %LIBDIR%
-if defined LIBDIR if not exist "%LIBDIR%" echo [warn] éƒ¨ç½²ç›®å½•ä¸å­˜åœ¨, ä¼šè‡ªåŠ¨åˆ›å»º / will be created: %LIBDIR%
+if defined LIBDIR if exist "%LIBDIR%" echo [OK] ²¿ÊğÄ¿Â¼ / deploy folder: %LIBDIR%
+if defined LIBDIR if not exist "%LIBDIR%" echo [warn] ²¿ÊğÄ¿Â¼²»´æÔÚ, »á×Ô¶¯´´½¨ / will be created: %LIBDIR%
 goto env_summary
 
 :env_readonly
-echo [X] ç‰ˆæœ¬ç›®å½•ä¸å¯å†™ / version folder not writable: %GAMEDIR%
-echo     æ£€æŸ¥æ˜¯å¦åªè¯»æˆ–è¢«å¯åŠ¨å™¨å ç”¨ / check read-only flag or launcher lock.
+echo [X] °æ±¾Ä¿Â¼²»¿ÉĞ´ / version folder not writable: %GAMEDIR%
+echo     ¼ì²éÊÇ·ñÖ»¶Á»ò±»Æô¶¯Æ÷Õ¼ÓÃ / check read-only flag or launcher lock.
 set "ENVOK=0"
 
 :env_summary
 if "%ENVOK%"=="1" goto env_pass
 echo.
-echo --- ç¯å¢ƒæ£€æµ‹æœªé€šè¿‡ / environment check failed, nothing was changed ---
-if defined LOG call :logwrite "ç¯å¢ƒæ£€æµ‹: æœªé€šè¿‡"
+echo --- »·¾³¼ì²âÎ´Í¨¹ı / environment check failed, nothing was changed ---
+if defined LOG call :logwrite "»·¾³¼ì²â: Î´Í¨¹ı"
 exit /b 1
 
 :env_pass
-echo --- ç¯å¢ƒæ£€æµ‹é€šè¿‡ / environment check passed ---
-if defined LOG call :logwrite "ç¯å¢ƒæ£€æµ‹: é€šè¿‡"
+echo --- »·¾³¼ì²âÍ¨¹ı / environment check passed ---
+if defined LOG call :logwrite "»·¾³¼ì²â: Í¨¹ı"
 exit /b 0
 
 rem ============================================================
-rem  æ¸¸æˆæ˜¯å¦åœ¨è¿è¡Œ / is the game running
-rem  é—®é¢˜â‘¡: åŸå…ˆåªæŸ¥ javaw.exe, ä»»ä½• Java å›¾å½¢ç¨‹åºéƒ½ä¼šè¢«å½“æˆæ¸¸æˆã€‚
-rem  ç°åœ¨è¯»å‘½ä»¤è¡Œ, å¿…é¡»å¸¦ Minecraft å¯åŠ¨ç‰¹å¾æ‰ç®—ã€‚
+rem  ÓÎÏ·ÊÇ·ñÔÚÔËĞĞ / is the game running
+rem  ÎÊÌâ¢Ú: Ô­ÏÈÖ»²é javaw.exe, ÈÎºÎ Java Í¼ĞÎ³ÌĞò¶¼»á±»µ±³ÉÓÎÏ·¡£
+rem  ÏÖÔÚ¶ÁÃüÁîĞĞ, ±ØĞë´ø Minecraft Æô¶¯ÌØÕ÷²ÅËã¡£
 rem  Old version only looked for javaw.exe, so any Java GUI app blocked the
 rem  deploy. Now the command line must actually look like a Minecraft launch.
 rem ============================================================
@@ -682,63 +684,63 @@ if exist "%PSOUT%" for /f "usebackq tokens=1,* delims==" %%a in ("%PSOUT%") do s
 del /q "%PSOUT%" 2>nul
 if "%H_STATUS%"=="RUNNING" goto game_running
 if "%H_STATUS%"=="UNKNOWN" goto game_unknown
-if "%H_STATUS%"=="OTHER_JAVA" echo [OK] æ¸¸æˆæœªè¿è¡Œ / game not running (å…¶ä»– Java è¿›ç¨‹ %H_COUNT% ä¸ª, ä¸æœ¬é¡¹ç›®æ— å…³ / %H_COUNT% unrelated java).
-if "%H_STATUS%"=="NONE" echo [OK] æ¸¸æˆæœªè¿è¡Œ / game not running
-if not defined H_STATUS echo [OK] æ¸¸æˆæœªè¿è¡Œ / game not running
+if "%H_STATUS%"=="OTHER_JAVA" echo [OK] ÓÎÏ·Î´ÔËĞĞ / game not running (ÆäËû Java ½ø³Ì %H_COUNT% ¸ö, Óë±¾ÏîÄ¿ÎŞ¹Ø / %H_COUNT% unrelated java).
+if "%H_STATUS%"=="NONE" echo [OK] ÓÎÏ·Î´ÔËĞĞ / game not running
+if not defined H_STATUS echo [OK] ÓÎÏ·Î´ÔËĞĞ / game not running
 exit /b 0
 
 :game_running
-echo [X] æ¸¸æˆè¿˜åœ¨è¿è¡Œ, è¯·å®Œå…¨é€€å‡ºåå†è¯• / the game is still running, close it first.
+echo [X] ÓÎÏ·»¹ÔÚÔËĞĞ, ÇëÍêÈ«ÍË³öºóÔÙÊÔ / the game is still running, close it first.
 if defined H_PID0 echo     %H_PID0%
-echo     éƒ¨ç½²è¦å…ˆæ›¿æ¢ jar, æ¸¸æˆå ç€æ–‡ä»¶ä¼šå¤±è´¥ã€‚
+echo     ²¿ÊğÒªÏÈÌæ»» jar, ÓÎÏ·Õ¼×ÅÎÄ¼ş»áÊ§°Ü¡£
 echo     The jar gets replaced on deploy; an open game blocks that.
-if defined LOG call :logwrite "ä¸­æ­¢: æ¸¸æˆä»åœ¨è¿è¡Œ"
+if defined LOG call :logwrite "ÖĞÖ¹: ÓÎÏ·ÈÔÔÚÔËĞĞ"
 exit /b 1
 
 :game_unknown
-echo [warn] æ£€æµ‹ä¸åˆ° Java è¿›ç¨‹çš„å‘½ä»¤è¡Œ / could not read java command lines.
-echo        å¯èƒ½æ˜¯æƒé™ä¸è¶³ã€‚ç»§ç»­éƒ¨ç½², è‹¥å¤±è´¥è¯·æ‰‹åŠ¨ç¡®è®¤æ¸¸æˆå·²å…³é—­ã€‚
+echo [warn] ¼ì²â²»µ½ Java ½ø³ÌµÄÃüÁîĞĞ / could not read java command lines.
+echo        ¿ÉÄÜÊÇÈ¨ÏŞ²»×ã¡£¼ÌĞø²¿Êğ, ÈôÊ§°ÜÇëÊÖ¶¯È·ÈÏÓÎÏ·ÒÑ¹Ø±Õ¡£
 echo        Possibly a permissions issue. Continuing; close the game if deploy fails.
 exit /b 0
 
 
 rem ============================================================
-rem  ç¡®ä¿ç‰ˆæœ¬ç›®å½•ä¸æ¸…å•å­˜åœ¨ / ensure version folder and manifest
+rem  È·±£°æ±¾Ä¿Â¼ÓëÇåµ¥´æÔÚ / ensure version folder and manifest
 rem ============================================================
 :do_ensure_version
 if exist "%VJSON%" (
-    call :logwrite "ç‰ˆæœ¬æ¸…å•å·²å­˜åœ¨ / manifest present"
+    call :logwrite "°æ±¾Çåµ¥ÒÑ´æÔÚ / manifest present"
     exit /b 0
 )
-echo [warn] ç¼ºå°‘ç‰ˆæœ¬æ¸…å• / manifest missing: %VJSON%
-call :logwrite "ç¼ºå°‘ç‰ˆæœ¬æ¸…å•, å°è¯•è¡¥é½"
+echo [warn] È±ÉÙ°æ±¾Çåµ¥ / manifest missing: %VJSON%
+call :logwrite "È±ÉÙ°æ±¾Çåµ¥, ³¢ÊÔ²¹Æë"
 if not exist "%GAMEDIR%" (
     mkdir "%GAMEDIR%" >nul 2>nul
-    if exist "%GAMEDIR%" echo [..] å·²åˆ›å»ºç‰ˆæœ¬ç›®å½• / created version folder
+    if exist "%GAMEDIR%" echo [..] ÒÑ´´½¨°æ±¾Ä¿Â¼ / created version folder
 )
 if defined PKGJSON if exist "%PKGJSON%" (
     copy /y "%PKGJSON%" "%VJSON%" >nul
     if exist "%VJSON%" (
-        echo [OK] å·²ä»åˆ†å‘åŒ…å¤åˆ¶ç‰ˆæœ¬æ¸…å• / copied manifest from package
-        call :logwrite "å·²ä»åˆ†å‘åŒ…å¤åˆ¶ç‰ˆæœ¬æ¸…å•"
+        echo [OK] ÒÑ´Ó·Ö·¢°ü¸´ÖÆ°æ±¾Çåµ¥ / copied manifest from package
+        call :logwrite "ÒÑ´Ó·Ö·¢°ü¸´ÖÆ°æ±¾Çåµ¥"
         exit /b 0
     )
 )
-echo [X] æ— æ³•è‡ªåŠ¨ç”Ÿæˆç‰ˆæœ¬æ¸…å• / cannot create the manifest.
-echo     æ‰‹å·¥å‡†å¤‡ %VJSON%, æˆ–åœ¨èœå• 6 æŠŠåˆ†å‘åŒ…ç›®å½•æŒ‡å‘å« versions çš„é‚£ä¸€å±‚ã€‚
+echo [X] ÎŞ·¨×Ô¶¯Éú³É°æ±¾Çåµ¥ / cannot create the manifest.
+echo     ÊÖ¹¤×¼±¸ %VJSON%, »òÔÚ²Ëµ¥ 6 °Ñ·Ö·¢°üÄ¿Â¼Ö¸Ïòº¬ versions µÄÄÇÒ»²ã¡£
 echo     Prepare it by hand, or point the package folder at the right place.
-call :logwrite "å¤±è´¥: æ— æ³•ç”Ÿæˆç‰ˆæœ¬æ¸…å•"
+call :logwrite "Ê§°Ü: ÎŞ·¨Éú³É°æ±¾Çåµ¥"
 exit /b 1
 
 rem ============================================================
-rem  æ„å»º / build
+rem  ¹¹½¨ / build
 rem ============================================================
 :do_build
-echo === æ„å»º / build ===
-call :logwrite "---- æ„å»º ----"
-call :logwrite "å‘½ä»¤: gradlew.bat build --offline"
-rem Gradle çš„ processResources åªå¢é‡è¦†ç›–ã€ä¸åˆ æ—§æ–‡ä»¶ã€‚
-rem æºç é‡Œå·²åˆ çš„èµ„æºå¿…é¡»åœ¨è¿™é‡Œå…ˆæ¸…æ‰, å¦åˆ™ä¼šæ®‹ç•™è¿› jarã€‚
+echo === ¹¹½¨ / build ===
+call :logwrite "---- ¹¹½¨ ----"
+call :logwrite "ÃüÁî: gradlew.bat build --offline"
+rem Gradle µÄ processResources Ö»ÔöÁ¿¸²¸Ç¡¢²»É¾¾ÉÎÄ¼ş¡£
+rem Ô´ÂëÀïÒÑÉ¾µÄ×ÊÔ´±ØĞëÔÚÕâÀïÏÈÇåµô, ·ñÔò»á²ĞÁô½ø jar¡£
 rem processResources only overwrites, it never deletes; purge removed assets.
 del /q "%ROOT%\build\resources\main\assets\minecraft\shaders\program\blurArea.fsh" 2>nul
 del /q "%ROOT%\build\resources\main\assets\minecraft\shaders\program\blurArea.json" 2>nul
@@ -751,31 +753,31 @@ call :h_hash "%BUILT%" sha256
 set "SHA256=%H_HASH%"
 if not defined SHA256 set "SHA256=unknown"
 for %%f in ("%BUILT%") do set "BUILTSIZE=%%~zf"
-echo [OK] æ„å»ºäº§ç‰© / build output: %BUILT%
-call :logwrite "æ„å»ºäº§ç‰©: %BUILT%"
-call :logwrite "äº§ç‰©å¤§å°: %BUILTSIZE% å­—èŠ‚"
+echo [OK] ¹¹½¨²úÎï / build output: %BUILT%
+call :logwrite "¹¹½¨²úÎï: %BUILT%"
+call :logwrite "²úÎï´óĞ¡: %BUILTSIZE% ×Ö½Ú"
 call :logwrite "SHA-256 : %SHA256%"
 exit /b 0
 
 :build_failed
-echo [X] æ„å»ºå¤±è´¥ / build failed. æ—¥å¿—æœ«å°¾ / last lines:
-powershell -NoProfile -Command "if (Test-Path -LiteralPath '%BLDLOG%') { Get-Content -LiteralPath '%BLDLOG%' -Tail 30 }"
-call :logwrite "æ„å»ºå¤±è´¥, è§ %BLDLOG%"
+echo [X] ¹¹½¨Ê§°Ü / build failed. ÈÕÖ¾Ä©Î² / last lines:
+powershell -NoProfile -ExecutionPolicy Bypass -File "%HELPER%" -Action tail -Path "%BLDLOG%" -Tail 30
+call :logwrite "¹¹½¨Ê§°Ü, ¼û %BLDLOG%"
 exit /b 1
 
 :build_noprod
-echo [X] æ„å»ºæ²¡æœ‰äº§å‡º / no build output: %BUILT%
-call :logwrite "æ„å»ºæ— äº§ç‰©"
+echo [X] ¹¹½¨Ã»ÓĞ²ú³ö / no build output: %BUILT%
+call :logwrite "¹¹½¨ÎŞ²úÎï"
 exit /b 1
 
 rem ============================================================
-rem  ç¼åˆ / stitch
-rem  æŠŠæ„å»ºäº§ç‰©é‡Œçš„æ–°ç±»ä¸èµ„æºç›–åˆ°éƒ¨ç½² jar çš„è§£åŒ…ç»“æœä¸Šã€‚
+rem  ·ìºÏ / stitch
+rem  °Ñ¹¹½¨²úÎïÀïµÄĞÂÀàÓë×ÊÔ´¸Çµ½²¿Êğ jar µÄ½â°ü½á¹ûÉÏ¡£
 rem  Overlay the new classes and resources onto the unpacked deployed jar.
 rem ============================================================
 :do_stitch
-echo === ç¼åˆ / stitch ===
-call :logwrite "---- ç¼åˆ ----"
+echo === ·ìºÏ / stitch ===
+call :logwrite "---- ·ìºÏ ----"
 if not exist "%LIBJAR%" goto stitch_no_base
 if exist "%STITCH%" rd /s /q "%STITCH%"
 mkdir "%STITCH%\old"
@@ -789,7 +791,7 @@ pushd "%STITCH%\new"
 if errorlevel 1 goto stitch_unpack_new
 popd
 
-rem å·²ä¸‹çº¿çš„åŠŸèƒ½, æ—§åŒ…é‡Œè¿˜ç•™ç€ã€‚xcopy åªè¦†ç›–ä¸åˆ é™¤, å¿…é¡»æ˜¾å¼æ¸…ã€‚
+rem ÒÑÏÂÏßµÄ¹¦ÄÜ, ¾É°üÀï»¹Áô×Å¡£xcopy Ö»¸²¸Ç²»É¾³ı, ±ØĞëÏÔÊ½Çå¡£
 rem Removed features survive in the old jar; xcopy never deletes, so purge.
 set "O=%STITCH%\old\me\eldodebug\soar"
 del /q "%O%\management\mods\impl\FogBlurMod.class" 2>nul
@@ -798,11 +800,11 @@ del /q "%O%\management\mods\impl\ChinaHatMod.class" 2>nul
 del /q "%O%\management\mods\impl\HaloMod.class" 2>nul
 del /q "%O%\management\mods\impl\AuroraWingsMod.class" 2>nul
 del /q "%O%\management\mods\impl\HandOutlineMod.class" 2>nul
-rem å‘Šç¤ºç‰Œæ–‡å­—è£å‰ª: OptiFine å·²è‡ªå¸¦åŒæ ·é€»è¾‘, æºç å·²åˆ 
+rem ¸æÊ¾ÅÆÎÄ×Ö²Ã¼ô: OptiFine ÒÑ×Ô´øÍ¬ÑùÂß¼­, Ô´ÂëÒÑÉ¾
 del /q "%O%\injection\mixin\mixins\tileentity\MixinTileEntitySignRenderer.class" 2>nul
 del /q "%O%\gui\mainmenu\impl\MicrosoftLoginScene*.class" 2>nul
 del /q "%O%\management\account\microsoft\MicrosoftLoginWindow*.class" 2>nul
-rem å†…ç½®æµè§ˆå™¨: ç¼º CEF è¿è¡Œåº“, åŠŸèƒ½æ•´ä¸ªåˆ æ‰
+rem ÄÚÖÃä¯ÀÀÆ÷: È± CEF ÔËĞĞ¿â, ¹¦ÄÜÕû¸öÉ¾µô
 del /q "%O%\mcef\*.class" 2>nul
 rd /s /q "%O%\mcef" 2>nul
 del /q "%O%\gui\GuiWebBrowser*.class" 2>nul
@@ -815,27 +817,27 @@ del /q "%STITCH%\old\assets\minecraft\shaders\program\fogblur.fsh" 2>nul
 del /q "%STITCH%\old\assets\minecraft\shaders\program\fogblur.json" 2>nul
 del /q "%STITCH%\old\assets\minecraft\shaders\program\mica.fsh" 2>nul
 del /q "%STITCH%\old\assets\minecraft\shaders\program\mica.json" 2>nul
-rem æºç é‡Œå·²æ— å¼•ç”¨çš„èµ„æº
+rem Ô´ÂëÀïÒÑÎŞÒıÓÃµÄ×ÊÔ´
 del /q "%STITCH%\old\assets\minecraft\soar\logo.png" 2>nul
 del /q "%STITCH%\old\assets\minecraft\soar\mainmenu\microsoft-background.png" 2>nul
 for %%i in (Blitz BuildBattle ClassicLobby CopsAndCrims Housing MegaWalls Pit Prototype Skyblock SmashHeroes Warlords) do del /q "%STITCH%\old\assets\minecraft\soar\icons\hypixel\%%i.png" 2>nul
 
-rem å‘è¡Œéš”ç¦»: æ—§åŒ…é‡Œè¿™äº›ä¸å±äºæœ¬é¡¹ç›®ã€‚
-rem Mechvibes æ•´ä¸ªåŠŸèƒ½å·²åˆ é™¤ (éŸ³æ•ˆåŒ…æˆæƒä¸ºä¸ªäººä½¿ç”¨, ä¸å¯å†åˆ†å‘)ã€‚
+rem ·¢ĞĞ¸ôÀë: ¾É°üÀïÕâĞ©²»ÊôÓÚ±¾ÏîÄ¿¡£
+rem Mechvibes Õû¸ö¹¦ÄÜÒÑÉ¾³ı (ÒôĞ§°üÊÚÈ¨Îª¸öÈËÊ¹ÓÃ, ²»¿ÉÔÙ·Ö·¢)¡£
 del /q "%O%\management\mods\impl\MechvibesMod*.class" 2>nul
 rd /s /q "%O%\management\mods\impl\mechibes" 2>nul
 rd /s /q "%STITCH%\old\assets\minecraft\soar\mechvibes" 2>nul
 rd /s /q "%STITCH%\new\me\eldodebug\soar\management\mods\impl\mechibes" 2>nul
 del /q "%STITCH%\old\assets\minecraft\soar\hitfx\*.*" 2>nul
 rd /s /q "%STITCH%\old\assets\minecraft\soar\hitfx" 2>nul
-rem DangoMusic (me/sorihiko + assets/dangomusic + firebase.properties) æ˜¯æœ¬é¡¹ç›®ä¾èµ–çš„ç¬¬ä¸‰æ–¹æ¨¡å—, å¿…é¡»ä¿ç•™ã€‚
+rem DangoMusic (me/sorihiko + assets/dangomusic + firebase.properties) ÊÇ±¾ÏîÄ¿ÒÀÀµµÄµÚÈı·½Ä£¿é, ±ØĞë±£Áô¡£
 rem DangoMusic is a real third-party module this build depends on; keep it.
 del /q "%O%\gui\mainmenu\impl\TokenLoginScene*.class" 2>nul
 rd /s /q "%O%\management\account\token" 2>nul
 del /q "%O%\management\mods\impl\HitFXMod.class" 2>nul
 del /q "%O%\management\event\impl\EventSelfSound.class" 2>nul
 
-rem æºç ç›®å½•å·²åˆ ä½† build é‡Œä¼šç•™ç©ºç›®å½•, jar ä¼šæŠŠç©ºå£³è®°è¿›å»
+rem Ô´ÂëÄ¿Â¼ÒÑÉ¾µ« build Àï»áÁô¿ÕÄ¿Â¼, jar »á°Ñ¿Õ¿Ç¼Ç½øÈ¥
 rd /s /q "%STITCH%\new\me\eldodebug\soar\mcef" 2>nul
 rd /s /q "%STITCH%\new\me\eldodebug\soar\management\download\file" 2>nul
 rd /s /q "%STITCH%\old\me\eldodebug\soar\mcef" 2>nul
@@ -847,7 +849,7 @@ copy /y "%STITCH%\new\META-INF\MANIFEST.MF" "%STITCH%\old\META-INF\MANIFEST.MF" 
 copy /y "%STITCH%\new\mixins.soar.json" "%STITCH%\old\mixins.soar.json" >nul
 copy /y "%STITCH%\new\mixins.soar.refmap.json" "%STITCH%\old\mixins.soar.refmap.json" >nul
 
-rem æ ¹ç›®å½•é‚£ä»½ LICENSE.txt æ˜¯å†…åµŒ mixin å¸¦æ¥çš„ MIT æ–‡æœ¬, ä¼šç›–ä½æœ¬é¡¹ç›®çš„ LGPL å£°æ˜ã€‚
+rem ¸ùÄ¿Â¼ÄÇ·İ LICENSE.txt ÊÇÄÚÇ¶ mixin ´øÀ´µÄ MIT ÎÄ±¾, »á¸Ç×¡±¾ÏîÄ¿µÄ LGPL ÉùÃ÷¡£
 rem The root LICENSE.txt is an embedded MIT text that would shadow LGPL.
 del /q "%STITCH%\old\LICENSE" 2>nul
 del /q "%STITCH%\old\LICENSE.txt" 2>nul
@@ -867,47 +869,47 @@ popd
 call :h_jar "%STITCH%\stitched.jar"
 set "SHA1=%H_SHA1%"
 if not defined SHA1 set "SHA1=unknown"
-echo [OK] ç¼åˆå®Œæˆ / stitch done (sha1=%SHA1%)
-call :logwrite "ç¼åˆäº§ç‰© SHA-1: %SHA1%"
+echo [OK] ·ìºÏÍê³É / stitch done (sha1=%SHA1%)
+call :logwrite "·ìºÏ²úÎï SHA-1: %SHA1%"
 exit /b 0
 
 :stitch_no_base
-echo [X] éƒ¨ç½² jar ä¸å­˜åœ¨, æ— æ³•ç¼åˆ / deployed jar missing: %LIBJAR%
-echo     æœ¬è„šæœ¬åªæ›´æ–°å·²å®‰è£…çš„å®¢æˆ·ç«¯, ä¸åšé¦–æ¬¡å®‰è£…ã€‚
+echo [X] ²¿Êğ jar ²»´æÔÚ, ÎŞ·¨·ìºÏ / deployed jar missing: %LIBJAR%
+echo     ±¾½Å±¾Ö»¸üĞÂÒÑ°²×°µÄ¿Í»§¶Ë, ²»×öÊ×´Î°²×°¡£
 echo     This tool updates an installed client; it does not do first install.
-call :logwrite "å¤±è´¥: éƒ¨ç½² jar ä¸å­˜åœ¨"
+call :logwrite "Ê§°Ü: ²¿Êğ jar ²»´æÔÚ"
 exit /b 1
 
 :stitch_unpack_old
 popd
-echo [X] è§£åŒ…æ—§éƒ¨ç½² jar å¤±è´¥ / cannot unpack deployed jar
-call :logwrite "å¤±è´¥: è§£åŒ…æ—§éƒ¨ç½² jar"
+echo [X] ½â°ü¾É²¿Êğ jar Ê§°Ü / cannot unpack deployed jar
+call :logwrite "Ê§°Ü: ½â°ü¾É²¿Êğ jar"
 exit /b 1
 
 :stitch_unpack_new
 popd
-echo [X] è§£åŒ…æ„å»ºäº§ç‰©å¤±è´¥ / cannot unpack build output
-call :logwrite "å¤±è´¥: è§£åŒ…æ„å»ºäº§ç‰©"
+echo [X] ½â°ü¹¹½¨²úÎïÊ§°Ü / cannot unpack build output
+call :logwrite "Ê§°Ü: ½â°ü¹¹½¨²úÎï"
 exit /b 1
 
 :stitch_pack_failed
 popd
-echo [X] æ‰“åŒ…å¤±è´¥ / repack failed
-call :logwrite "å¤±è´¥: æ‰“åŒ…"
+echo [X] ´ò°üÊ§°Ü / repack failed
+call :logwrite "Ê§°Ü: ´ò°ü"
 exit /b 1
 
 
 rem ============================================================
-rem  éƒ¨ç½² / deploy
-rem  é—®é¢˜â‘£: åŸå…ˆå¤åˆ¶å¤±è´¥åªæç¤º"æ‰‹å·¥æ¢å¤", æ²¡æœ‰è‡ªåŠ¨å›æ»šã€‚
-rem  ç°åœ¨: å¤‡ä»½ - å¤åˆ¶ - å¤åˆ¶åæ ¡éªŒ - ä»»ä½•ä¸€æ­¥å¤±è´¥ç«‹å³æ¢å¤æ—§æ–‡ä»¶,
-rem  æ—§æ–‡ä»¶åŸæœ¬ä¸å­˜åœ¨åˆ™åˆ æ‰åŠæˆå“, å¹¶æŠŠç»“æœå†™è¿›æ—¥å¿—ã€‚
+rem  ²¿Êğ / deploy
+rem  ÎÊÌâ¢Ü: Ô­ÏÈ¸´ÖÆÊ§°ÜÖ»ÌáÊ¾"ÊÖ¹¤»Ö¸´", Ã»ÓĞ×Ô¶¯»Ø¹ö¡£
+rem  ÏÖÔÚ: ±¸·İ - ¸´ÖÆ - ¸´ÖÆºóĞ£Ñé - ÈÎºÎÒ»²½Ê§°ÜÁ¢¼´»Ö¸´¾ÉÎÄ¼ş,
+rem  ¾ÉÎÄ¼şÔ­±¾²»´æÔÚÔòÉ¾µô°ë³ÉÆ·, ²¢°Ñ½á¹ûĞ´½øÈÕÖ¾¡£
 rem  Old version told you to restore by hand. Now: backup, copy, validate,
 rem  and on any failure restore the old jar (or delete the half-copied one).
 rem ============================================================
 :do_deploy
-echo === éƒ¨ç½² / deploy ===
-call :logwrite "---- éƒ¨ç½² ----"
+echo === ²¿Êğ / deploy ===
+call :logwrite "---- ²¿Êğ ----"
 set "ROLLBACK=NO"
 set "HADOLD=NO"
 set "BAKFILE="
@@ -915,7 +917,7 @@ if not exist "%LIBDIR%" mkdir "%LIBDIR%" >nul 2>nul
 if not exist "%LIBDIR%" goto deploy_no_dir
 if not exist "%STITCH%\stitched.jar" goto deploy_no_stitched
 
-rem æ—¶é—´æˆ³ç”¨ powershell å–, ä¸­æ–‡ç³»ç»Ÿçš„ %DATE% å¸¦ã€Œå‘¨äºŒã€å‰ç¼€ã€‚
+rem Ê±¼ä´ÁÓÃ powershell È¡, ÖĞÎÄÏµÍ³µÄ %DATE% ´ø¡¸ÖÜ¶ş¡¹Ç°×º¡£
 set "BKTS="
 for /f "usebackq delims=" %%t in (`powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"`) do if not defined BKTS set "BKTS=%%t"
 if not defined BKTS set "BKTS=backup"
@@ -931,16 +933,16 @@ if errorlevel 1 goto deploy_backup_failed
 if not exist "%BAKFILE%" goto deploy_backup_failed
 call :h_hash "%BAKFILE%" sha256
 if not "%H_HASH%"=="%OLDSHA256%" goto deploy_backup_broken
-echo [OK] å·²å¤‡ä»½ / backed up: %BAKFILE%
-call :logwrite "å¤‡ä»½: %BAKFILE%"
+echo [OK] ÒÑ±¸·İ / backed up: %BAKFILE%
+call :logwrite "±¸·İ: %BAKFILE%"
 goto deploy_copy
 
 :deploy_no_old
-echo [..] æ²¡æœ‰æ—§ jar, è·³è¿‡å¤‡ä»½ / no previous jar, backup skipped
-call :logwrite "æ²¡æœ‰æ—§ jar, è·³è¿‡å¤‡ä»½"
+echo [..] Ã»ÓĞ¾É jar, Ìø¹ı±¸·İ / no previous jar, backup skipped
+call :logwrite "Ã»ÓĞ¾É jar, Ìø¹ı±¸·İ"
 
 :deploy_copy
-rem ç›®æ ‡æ–‡ä»¶å¯èƒ½è¢«è®¾æˆåªè¯»ã€‚å…ˆç…§å¸¸å¤åˆ¶, å¤±è´¥å†å»æ‰åªè¯»æ ‡è®°é‡è¯•ä¸€æ¬¡ã€‚
+rem Ä¿±êÎÄ¼ş¿ÉÄÜ±»Éè³ÉÖ»¶Á¡£ÏÈÕÕ³£¸´ÖÆ, Ê§°ÜÔÙÈ¥µôÖ»¶Á±ê¼ÇÖØÊÔÒ»´Î¡£
 rem The target may be read-only: copy, and on failure clear the flag and retry once.
 copy /y "%STITCH%\stitched.jar" "%LIBJAR%" >nul
 if not errorlevel 1 goto deploy_copy_ok
@@ -953,59 +955,59 @@ call :h_jar "%LIBJAR%"
 if not "%H_STATUS%"=="OK" goto deploy_verify_bad
 set "DEPLOYED_SIZE=%H_SIZE%"
 set "SHA1=%H_SHA1%"
-echo [OK] å·²éƒ¨ç½² / deployed: %LIBJAR%
-echo     å¤§å° / size   : %DEPLOYED_SIZE% å­—èŠ‚
+echo [OK] ÒÑ²¿Êğ / deployed: %LIBJAR%
+echo     ´óĞ¡ / size   : %DEPLOYED_SIZE% ×Ö½Ú
 echo     SHA-1         : %SHA1%
-call :logwrite "éƒ¨ç½²ç›®æ ‡: %LIBJAR%"
-call :logwrite "éƒ¨ç½²å¤§å°: %DEPLOYED_SIZE% å­—èŠ‚"
-call :logwrite "éƒ¨ç½² SHA-1: %SHA1%"
-call :logwrite "jar æ¡ç›®: %H_ENTRIES%"
+call :logwrite "²¿ÊğÄ¿±ê: %LIBJAR%"
+call :logwrite "²¿Êğ´óĞ¡: %DEPLOYED_SIZE% ×Ö½Ú"
+call :logwrite "²¿Êğ SHA-1: %SHA1%"
+call :logwrite "jar ÌõÄ¿: %H_ENTRIES%"
 exit /b 0
 
-rem ---- å¤±è´¥åˆ†æ”¯, å…¨éƒ¨èµ°å›æ»š / all failures roll back ----
+rem ---- Ê§°Ü·ÖÖ§, È«²¿×ß»Ø¹ö / all failures roll back ----
 :deploy_no_dir
-echo [X] æ— æ³•åˆ›å»ºéƒ¨ç½²ç›®å½• / cannot create deploy folder: %LIBDIR%
-call :logwrite "å¤±è´¥: æ— æ³•åˆ›å»ºéƒ¨ç½²ç›®å½•"
+echo [X] ÎŞ·¨´´½¨²¿ÊğÄ¿Â¼ / cannot create deploy folder: %LIBDIR%
+call :logwrite "Ê§°Ü: ÎŞ·¨´´½¨²¿ÊğÄ¿Â¼"
 exit /b 1
 
 :deploy_no_stitched
-echo [X] ç¼åˆäº§ç‰©ä¸å­˜åœ¨ / stitched jar missing: %STITCH%\stitched.jar
-call :logwrite "å¤±è´¥: ç¼åˆäº§ç‰©ä¸å­˜åœ¨"
+echo [X] ·ìºÏ²úÎï²»´æÔÚ / stitched jar missing: %STITCH%\stitched.jar
+call :logwrite "Ê§°Ü: ·ìºÏ²úÎï²»´æÔÚ"
 exit /b 1
 
 :deploy_backup_failed
-echo [X] å¤‡ä»½å¤±è´¥, æœªéƒ¨ç½² / backup failed, nothing deployed. ç›®æ ‡: %LIBJAR%
-call :logwrite "å¤±è´¥: å¤‡ä»½, æœªéƒ¨ç½²"
+echo [X] ±¸·İÊ§°Ü, Î´²¿Êğ / backup failed, nothing deployed. Ä¿±ê: %LIBJAR%
+call :logwrite "Ê§°Ü: ±¸·İ, Î´²¿Êğ"
 exit /b 1
 
 :deploy_backup_broken
-echo [X] å¤‡ä»½æ–‡ä»¶æ ¡éªŒä¸ç¬¦, æœªéƒ¨ç½² / backup does not match the original.
-echo     åŸæ–‡ä»¶æ²¡æœ‰è¢«æ”¹åŠ¨ / the original file is untouched.
-call :logwrite "å¤±è´¥: å¤‡ä»½æ ¡éªŒä¸ç¬¦, æœªéƒ¨ç½²"
+echo [X] ±¸·İÎÄ¼şĞ£Ñé²»·û, Î´²¿Êğ / backup does not match the original.
+echo     Ô­ÎÄ¼şÃ»ÓĞ±»¸Ä¶¯ / the original file is untouched.
+call :logwrite "Ê§°Ü: ±¸·İĞ£Ñé²»·û, Î´²¿Êğ"
 exit /b 1
 
 :deploy_copy_failed
-echo [X] å¤åˆ¶å¤±è´¥ / copy failed: %LIBJAR%
-call :logwrite "å¤±è´¥: å¤åˆ¶"
+echo [X] ¸´ÖÆÊ§°Ü / copy failed: %LIBJAR%
+call :logwrite "Ê§°Ü: ¸´ÖÆ"
 call :rollback
 exit /b 1
 
 :deploy_copy_missing
-echo [X] å¤åˆ¶åç›®æ ‡ä¸å­˜åœ¨ / target missing after copy: %LIBJAR%
-call :logwrite "å¤±è´¥: å¤åˆ¶åç›®æ ‡ä¸å­˜åœ¨"
+echo [X] ¸´ÖÆºóÄ¿±ê²»´æÔÚ / target missing after copy: %LIBJAR%
+call :logwrite "Ê§°Ü: ¸´ÖÆºóÄ¿±ê²»´æÔÚ"
 call :rollback
 exit /b 1
 
 :deploy_verify_bad
-echo [X] éƒ¨ç½²åè¯»ä¸å‡ºè¿™ä¸ª jar (çŠ¶æ€ %H_STATUS%) / cannot read the deployed jar.
-call :logwrite "å¤±è´¥: éƒ¨ç½²å jar ä¸å¯è¯», çŠ¶æ€ %H_STATUS%"
+echo [X] ²¿Êğºó¶Á²»³öÕâ¸ö jar (×´Ì¬ %H_STATUS%) / cannot read the deployed jar.
+call :logwrite "Ê§°Ü: ²¿Êğºó jar ²»¿É¶Á, ×´Ì¬ %H_STATUS%"
 call :rollback
 exit /b 1
 
 rem ============================================================
-rem  å›æ»š / rollback
-rem  æœ‰æ—§ jar: æŠŠå¤‡ä»½ç›–å›å»å¹¶æ ¸å¯¹ SHA-256ã€‚
-rem  åŸæœ¬æ²¡æœ‰ jar: åˆ æ‰è¿™æ¬¡å¤åˆ¶å‡ºæ¥çš„åŠæˆå“ã€‚
+rem  »Ø¹ö / rollback
+rem  ÓĞ¾É jar: °Ñ±¸·İ¸Ç»ØÈ¥²¢ºË¶Ô SHA-256¡£
+rem  Ô­±¾Ã»ÓĞ jar: É¾µôÕâ´Î¸´ÖÆ³öÀ´µÄ°ë³ÉÆ·¡£
 rem  With a backup: copy it back and check its SHA-256.
 rem  Without one: delete the half-written file this run created.
 rem ============================================================
@@ -1013,75 +1015,75 @@ rem ============================================================
 if "%HADOLD%"=="NO" goto rb_delete_new
 if not defined BAKFILE goto rb_no_backup
 if not exist "%BAKFILE%" goto rb_no_backup
-echo [..] æ­£åœ¨æ¢å¤æ—§ jar / restoring the previous jar ...
+echo [..] ÕıÔÚ»Ö¸´¾É jar / restoring the previous jar ...
 attrib -R "%LIBJAR%" >nul 2>nul
 copy /y "%BAKFILE%" "%LIBJAR%" >nul
 if errorlevel 1 goto rb_failed
 call :h_hash "%LIBJAR%" sha256
 if not "%H_HASH%"=="%OLDSHA256%" goto rb_mismatch
 set "ROLLBACK=OK"
-echo [OK] å·²æ¢å¤æ—§ jar, æ ¡éªŒä¸€è‡´ / restored, checksum matches.
-echo     å¤‡ä»½ä¿ç•™ / backup kept: %BAKFILE%
-call :logwrite "å›æ»š: æˆåŠŸ, å·²æ¢å¤æ—§ jar"
-call :logwrite "å›æ»šæ ¡éªŒ SHA-256: %H_HASH%"
+echo [OK] ÒÑ»Ö¸´¾É jar, Ğ£ÑéÒ»ÖÂ / restored, checksum matches.
+echo     ±¸·İ±£Áô / backup kept: %BAKFILE%
+call :logwrite "»Ø¹ö: ³É¹¦, ÒÑ»Ö¸´¾É jar"
+call :logwrite "»Ø¹öĞ£Ñé SHA-256: %H_HASH%"
 goto rb_done
 
 :rb_delete_new
-echo [..] åŸæœ¬æ²¡æœ‰ jar, åˆ é™¤è¿™æ¬¡å†™å…¥çš„æ–‡ä»¶ / no previous jar, deleting this run output.
+echo [..] Ô­±¾Ã»ÓĞ jar, É¾³ıÕâ´ÎĞ´ÈëµÄÎÄ¼ş / no previous jar, deleting this run output.
 del /q "%LIBJAR%" 2>nul
 if exist "%LIBJAR%" goto rb_del_failed
 set "ROLLBACK=OK"
-echo [OK] å·²åˆ é™¤åŠæˆå“ / half-written file removed.
-call :logwrite "å›æ»š: æˆåŠŸ, å·²åˆ é™¤æœ¬æ¬¡å†™å…¥çš„æ–‡ä»¶ (åŸå…ˆä¸å­˜åœ¨)"
+echo [OK] ÒÑÉ¾³ı°ë³ÉÆ· / half-written file removed.
+call :logwrite "»Ø¹ö: ³É¹¦, ÒÑÉ¾³ı±¾´ÎĞ´ÈëµÄÎÄ¼ş (Ô­ÏÈ²»´æÔÚ)"
 goto rb_done
 
 :rb_no_backup
-echo [X] æ‰¾ä¸åˆ°å¤‡ä»½, æ— æ³•è‡ªåŠ¨æ¢å¤ / no backup found, cannot auto-restore.
-echo     è¯·æ‰‹å·¥æŠŠ %LIBJAR%.bak-* æ”¹å› %LIBJAR%ã€‚
+echo [X] ÕÒ²»µ½±¸·İ, ÎŞ·¨×Ô¶¯»Ö¸´ / no backup found, cannot auto-restore.
+echo     ÇëÊÖ¹¤°Ñ %LIBJAR%.bak-* ¸Ä»Ø %LIBJAR%¡£
 set "ROLLBACK=FAILED"
-call :logwrite "å›æ»š: å¤±è´¥, æ‰¾ä¸åˆ°å¤‡ä»½"
+call :logwrite "»Ø¹ö: Ê§°Ü, ÕÒ²»µ½±¸·İ"
 goto rb_done
 
 :rb_failed
-echo [X] æ¢å¤å¤±è´¥ / restore copy failed. å¤‡ä»½åœ¨ / backup: %BAKFILE%
+echo [X] »Ö¸´Ê§°Ü / restore copy failed. ±¸·İÔÚ / backup: %BAKFILE%
 set "ROLLBACK=FAILED"
-call :logwrite "å›æ»š: å¤±è´¥, å¤åˆ¶å¤‡ä»½æ—¶å‡ºé”™"
+call :logwrite "»Ø¹ö: Ê§°Ü, ¸´ÖÆ±¸·İÊ±³ö´í"
 goto rb_done
 
 :rb_mismatch
-echo [X] æ¢å¤åæ ¡éªŒä»ä¸ç¬¦ / checksum still wrong after restore.
-echo     å¤‡ä»½åœ¨ / backup: %BAKFILE%
+echo [X] »Ö¸´ºóĞ£ÑéÈÔ²»·û / checksum still wrong after restore.
+echo     ±¸·İÔÚ / backup: %BAKFILE%
 set "ROLLBACK=FAILED"
-call :logwrite "å›æ»š: å¤±è´¥, æ¢å¤åæ ¡éªŒä¸ç¬¦"
+call :logwrite "»Ø¹ö: Ê§°Ü, »Ö¸´ºóĞ£Ñé²»·û"
 goto rb_done
 
 :rb_del_failed
-echo [X] åˆ é™¤å¤±è´¥, æ–‡ä»¶ä»è¢«å ç”¨ / delete failed, file still locked: %LIBJAR%
+echo [X] É¾³ıÊ§°Ü, ÎÄ¼şÈÔ±»Õ¼ÓÃ / delete failed, file still locked: %LIBJAR%
 set "ROLLBACK=FAILED"
-call :logwrite "å›æ»š: å¤±è´¥, åˆ é™¤æœ¬æ¬¡æ–‡ä»¶æ—¶å‡ºé”™"
+call :logwrite "»Ø¹ö: Ê§°Ü, É¾³ı±¾´ÎÎÄ¼şÊ±³ö´í"
 goto rb_done
 
 :rb_done
 goto :eof
 
 rem ============================================================
-rem  éƒ¨ç½²åæ ¡éªŒ / post-deploy verify
+rem  ²¿ÊğºóĞ£Ñé / post-deploy verify
 rem ============================================================
 :do_verify
-echo === æ ¡éªŒ / verify ===
-call :logwrite "---- æ ¡éªŒ ----"
+echo === Ğ£Ñé / verify ===
+call :logwrite "---- Ğ£Ñé ----"
 set "VERIFYOK=1"
 if not exist "%LIBJAR%" goto verify_no_jar
 call :h_jar "%LIBJAR%"
 if not "%H_STATUS%"=="OK" goto verify_unreadable
 if not "%H_SIZE%"=="%DEPLOYED_SIZE%" goto verify_size_mismatch
-echo [OK] å¤§å° / size   : %H_SIZE% å­—èŠ‚
-echo [OK] æ¡ç›® / entries: %H_ENTRIES%
+echo [OK] ´óĞ¡ / size   : %H_SIZE% ×Ö½Ú
+echo [OK] ÌõÄ¿ / entries: %H_ENTRIES%
 if not "%H_MIXINS%"=="1" goto verify_key_missing
 if not "%H_REFMAP%"=="1" goto verify_key_missing
 if not "%H_LICENSE%"=="1" goto verify_key_missing
-echo [OK] å…³é”®æ–‡ä»¶åœ¨ä½ / mixin config, refmap and licence present
-call :logwrite "æ ¡éªŒ: å¤§å° %H_SIZE% æ¡ç›® %H_ENTRIES%"
+echo [OK] ¹Ø¼üÎÄ¼şÔÚÎ» / mixin config, refmap and licence present
+call :logwrite "Ğ£Ñé: ´óĞ¡ %H_SIZE% ÌõÄ¿ %H_ENTRIES%"
 goto verify_json
 
 :verify_json
@@ -1089,54 +1091,54 @@ if not exist "%VJSON%" goto verify_done
 if not defined SHA1 goto verify_done
 findstr /c:"%SHA1%" "%VJSON%" >nul
 if errorlevel 1 goto verify_json_stale
-echo [OK] ç‰ˆæœ¬æ¸…å• sha1 ä¸ jar ä¸€è‡´ / manifest sha1 matches the jar
+echo [OK] °æ±¾Çåµ¥ sha1 Óë jar Ò»ÖÂ / manifest sha1 matches the jar
 goto verify_done
 
 :verify_json_stale
-echo [warn] ç‰ˆæœ¬æ¸…å•é‡Œçš„ sha1 ä¸ jar ä¸ä¸€è‡´, å¯åŠ¨å™¨ä¼šè®¤ä¸ºæ–‡ä»¶æŸåã€‚
+echo [warn] °æ±¾Çåµ¥ÀïµÄ sha1 Óë jar ²»Ò»ÖÂ, Æô¶¯Æ÷»áÈÏÎªÎÄ¼şËğ»µ¡£
 echo [warn] manifest sha1 differs; the launcher will think the file is broken.
-echo        ä¸‹ä¸€æ­¥ä¼šå°è¯•åŒæ­¥ / the next step will try to sync it.
-call :logwrite "æ ¡éªŒ: ç‰ˆæœ¬æ¸…å• sha1 æš‚æ—¶ä¸ä¸€è‡´ (ç­‰å¾…åŒæ­¥)"
+echo        ÏÂÒ»²½»á³¢ÊÔÍ¬²½ / the next step will try to sync it.
+call :logwrite "Ğ£Ñé: °æ±¾Çåµ¥ sha1 ÔİÊ±²»Ò»ÖÂ (µÈ´ıÍ¬²½)"
 goto verify_done
 
 :verify_no_jar
-echo [X] éƒ¨ç½²åæ‰¾ä¸åˆ° jar / jar missing after deploy: %LIBJAR%
+echo [X] ²¿ÊğºóÕÒ²»µ½ jar / jar missing after deploy: %LIBJAR%
 set "VERIFYOK=0"
 goto verify_done
 
 :verify_size_mismatch
-echo [X] å¤§å°ä¸ä¸€è‡´ / size mismatch: æœŸæœ› %DEPLOYED_SIZE%, å®é™… %H_SIZE%
+echo [X] ´óĞ¡²»Ò»ÖÂ / size mismatch: ÆÚÍû %DEPLOYED_SIZE%, Êµ¼Ê %H_SIZE%
 set "VERIFYOK=0"
 goto verify_done
 
 :verify_unreadable
-echo [X] jar æ— æ³•è¯»å– / jar unreadable (status %H_STATUS%)
+echo [X] jar ÎŞ·¨¶ÁÈ¡ / jar unreadable (status %H_STATUS%)
 set "VERIFYOK=0"
 goto verify_done
 
 :verify_key_missing
-echo [X] jar é‡Œç¼ºå°‘å…³é”®æ–‡ä»¶ / missing mixin config, refmap or licence
+echo [X] jar ÀïÈ±ÉÙ¹Ø¼üÎÄ¼ş / missing mixin config, refmap or licence
 echo     MIXINS=%H_MIXINS% REFMAP=%H_REFMAP% LICENSE=%H_LICENSE%
 set "VERIFYOK=0"
 
 :verify_done
 if "%VERIFYOK%"=="1" goto verify_pass
-echo --- æ ¡éªŒæœªé€šè¿‡ / verify failed ---
-call :logwrite "æ ¡éªŒ: æœªé€šè¿‡"
+echo --- Ğ£ÑéÎ´Í¨¹ı / verify failed ---
+call :logwrite "Ğ£Ñé: Î´Í¨¹ı"
 exit /b 1
 
 :verify_pass
-echo --- æ ¡éªŒé€šè¿‡ / verify passed ---
-call :logwrite "æ ¡éªŒ: é€šè¿‡"
+echo --- Ğ£ÑéÍ¨¹ı / verify passed ---
+call :logwrite "Ğ£Ñé: Í¨¹ı"
 exit /b 0
 
 
 rem ============================================================
-rem  åŒæ­¥ç‰ˆæœ¬æ¸…å• / sync version manifest
-rem  é—®é¢˜â‘¥: åŸå…ˆç”¨è¡Œæ•°ç»„æ­£åˆ™æ›¿æ¢ "size" / "sha1",
-rem  ä½ç½®é çŒœ, ä¸€æ—¦æ ¼å¼å˜åŒ–å°±æ”¹é”™è¡Œã€‚ç°åœ¨äº¤ç»™ helper:
-rem  ConvertFrom-Json ç²¾ç¡®å®šä½ soar:* æ¡ç›®, å†™å‰å¤‡ä»½,
-rem  å†™åé‡æ–°è§£æéªŒè¯, ä»»ä½•ä¸ç¬¦ç«‹åˆ»æ¢å¤å¤‡ä»½ã€‚
+rem  Í¬²½°æ±¾Çåµ¥ / sync version manifest
+rem  ÎÊÌâ¢Ş: Ô­ÏÈÓÃĞĞÊı×éÕıÔòÌæ»» "size" / "sha1",
+rem  Î»ÖÃ¿¿²Â, Ò»µ©¸ñÊ½±ä»¯¾Í¸Ä´íĞĞ¡£ÏÖÔÚ½»¸ø helper:
+rem  ConvertFrom-Json ¾«È·¶¨Î» soar:* ÌõÄ¿, Ğ´Ç°±¸·İ,
+rem  Ğ´ºóÖØĞÂ½âÎöÑéÖ¤, ÈÎºÎ²»·ûÁ¢¿Ì»Ö¸´±¸·İ¡£
 rem  Old version regex-replaced lines by position. The helper parses the JSON,
 rem  targets the soar:* entry, backs up, writes, re-parses, and restores on
 rem  any mismatch.
@@ -1144,7 +1146,7 @@ rem ============================================================
 :do_sync_manifest
 if not exist "%VJSON%" goto manifest_missing
 if not exist "%LIBJAR%" goto manifest_nojar
-echo === åŒæ­¥ç‰ˆæœ¬æ¸…å• / sync manifest ===
+echo === Í¬²½°æ±¾Çåµ¥ / sync manifest ===
 call :h_manifest_sync "%VJSON%" "%LIBJAR%"
 if "%H_STATUS%"=="OK" goto manifest_ok
 if "%H_STATUS%"=="UNCHANGED" goto manifest_same
@@ -1153,57 +1155,57 @@ if "%H_STATUS%"=="VALIDATEFAIL" goto manifest_validate_fail
 goto manifest_generic_fail
 
 :manifest_ok
-echo [OK] ç‰ˆæœ¬æ¸…å•å·²åŒæ­¥ / manifest synced
+echo [OK] °æ±¾Çåµ¥ÒÑÍ¬²½ / manifest synced
 echo     size=%H_SIZE%  sha1=%H_SHA1%
-echo     å¤‡ä»½ / backup: %H_BACKUP%
-call :logwrite "ç‰ˆæœ¬æ¸…å•å·²åŒæ­¥: size=%H_SIZE% sha1=%H_SHA1%"
-call :logwrite "ç‰ˆæœ¬æ¸…å•å¤‡ä»½: %H_BACKUP%"
+echo     ±¸·İ / backup: %H_BACKUP%
+call :logwrite "°æ±¾Çåµ¥ÒÑÍ¬²½: size=%H_SIZE% sha1=%H_SHA1%"
+call :logwrite "°æ±¾Çåµ¥±¸·İ: %H_BACKUP%"
 exit /b 0
 
 :manifest_same
-echo [OK] ç‰ˆæœ¬æ¸…å•å·²æ˜¯æ–°å€¼ / manifest already matches
-call :logwrite "ç‰ˆæœ¬æ¸…å•æ— éœ€ä¿®æ”¹"
+echo [OK] °æ±¾Çåµ¥ÒÑÊÇĞÂÖµ / manifest already matches
+call :logwrite "°æ±¾Çåµ¥ÎŞĞèĞŞ¸Ä"
 exit /b 0
 
 :manifest_missing
-echo [warn] ç‰ˆæœ¬æ¸…å•ä¸å­˜åœ¨, è·³è¿‡åŒæ­¥ / no manifest, sync skipped: %VJSON%
-call :logwrite "è­¦å‘Š: ç‰ˆæœ¬æ¸…å•ä¸å­˜åœ¨, è·³è¿‡åŒæ­¥"
+echo [warn] °æ±¾Çåµ¥²»´æÔÚ, Ìø¹ıÍ¬²½ / no manifest, sync skipped: %VJSON%
+call :logwrite "¾¯¸æ: °æ±¾Çåµ¥²»´æÔÚ, Ìø¹ıÍ¬²½"
 exit /b 0
 
 :manifest_nojar
-echo [warn] éƒ¨ç½² jar ä¸å­˜åœ¨, è·³è¿‡æ¸…å•åŒæ­¥ / no deployed jar, sync skipped
-call :logwrite "è­¦å‘Š: éƒ¨ç½² jar ä¸å­˜åœ¨, è·³è¿‡æ¸…å•åŒæ­¥"
+echo [warn] ²¿Êğ jar ²»´æÔÚ, Ìø¹ıÇåµ¥Í¬²½ / no deployed jar, sync skipped
+call :logwrite "¾¯¸æ: ²¿Êğ jar ²»´æÔÚ, Ìø¹ıÇåµ¥Í¬²½"
 exit /b 0
 
 :manifest_nomatch
-echo [X] ç‰ˆæœ¬æ¸…å•é‡Œæ²¡æœ‰è¯¥æ¡ç›® / entry not found: soar:%SOAR_LIB_NAME%:%SOAR_LIB_VERSION%
-echo     éœ€è¦æ‰‹å·¥æ·»åŠ , æˆ–è€…æ£€æŸ¥èœå• 6 é‡Œçš„åº“åä¸åº“ç‰ˆæœ¬ã€‚
+echo [X] °æ±¾Çåµ¥ÀïÃ»ÓĞ¸ÃÌõÄ¿ / entry not found: soar:%SOAR_LIB_NAME%:%SOAR_LIB_VERSION%
+echo     ĞèÒªÊÖ¹¤Ìí¼Ó, »òÕß¼ì²é²Ëµ¥ 6 ÀïµÄ¿âÃûÓë¿â°æ±¾¡£
 echo     Add it by hand, or check the library name and version in menu 6.
-call :logwrite "å¤±è´¥: ç‰ˆæœ¬æ¸…å•æ— å¯¹åº”æ¡ç›®, æœªä¿®æ”¹"
+call :logwrite "Ê§°Ü: °æ±¾Çåµ¥ÎŞ¶ÔÓ¦ÌõÄ¿, Î´ĞŞ¸Ä"
 set "VERIFYOK=0"
 exit /b 0
 
 :manifest_validate_fail
-echo [X] å†™å…¥åæ ¡éªŒå¤±è´¥, å·²æ¢å¤åŸæ¸…å• / validate failed, original restored.
-echo     åŸå›  / reason : %H_DETAIL%
-echo     æ¢å¤æˆåŠŸ / restored: %H_RESTORED%
-echo     å¤‡ä»½ / backup : %H_BACKUP%
-call :logwrite "å¤±è´¥: æ¸…å•å†™å…¥æ ¡éªŒå¤±è´¥ (%H_DETAIL%), å·²æ¢å¤=%H_RESTORED%"
+echo [X] Ğ´ÈëºóĞ£ÑéÊ§°Ü, ÒÑ»Ö¸´Ô­Çåµ¥ / validate failed, original restored.
+echo     Ô­Òò / reason : %H_DETAIL%
+echo     »Ö¸´³É¹¦ / restored: %H_RESTORED%
+echo     ±¸·İ / backup : %H_BACKUP%
+call :logwrite "Ê§°Ü: Çåµ¥Ğ´ÈëĞ£ÑéÊ§°Ü (%H_DETAIL%), ÒÑ»Ö¸´=%H_RESTORED%"
 exit /b 1
 
 :manifest_generic_fail
-echo [X] æ¸…å•åŒæ­¥å¤±è´¥ / manifest sync failed, çŠ¶æ€ / status: %H_STATUS%
-if defined H_DETAIL echo     è¯¦æƒ… / detail: %H_DETAIL%
-if defined H_BACKUP echo     å¤‡ä»½ / backup: %H_BACKUP%
-call :logwrite "å¤±è´¥: æ¸…å•åŒæ­¥ %H_STATUS% %H_DETAIL%"
+echo [X] Çåµ¥Í¬²½Ê§°Ü / manifest sync failed, ×´Ì¬ / status: %H_STATUS%
+if defined H_DETAIL echo     ÏêÇé / detail: %H_DETAIL%
+if defined H_BACKUP echo     ±¸·İ / backup: %H_BACKUP%
+call :logwrite "Ê§°Ü: Çåµ¥Í¬²½ %H_STATUS% %H_DETAIL%"
 exit /b 1
 
 rem ============================================================
-rem  åŒæ­¥åˆ†å‘åŒ… / sync release package
-rem  é—®é¢˜â‘ : åŸå…ˆå†™çš„æ˜¯ if not exist "%PKGJAR%" goto pkg_copy,
-rem  åˆ†å‘åŒ…é‡Œæ­£å¥½æ²¡æœ‰è¿™ä¸ª jar æ—¶åè€Œè·³è¿‡å¤åˆ¶ â€”â€” é€»è¾‘æ•´ä¸ªåäº†ã€‚
-rem  ç°åœ¨çš„é¡ºåº: æŸ¥æº - å»ºç›®å½• - æ— æ¡ä»¶å¤åˆ¶ - æŸ¥è¿”å›å€¼ - å¤éªŒå­˜åœ¨
-rem  - æ¯”å¯¹å¤§å°ä¸ SHA-256ã€‚ä»»ä½•ä¸€æ­¥ä¸è¿‡éƒ½æ˜ç¡®æŠ¥é”™ã€‚
+rem  Í¬²½·Ö·¢°ü / sync release package
+rem  ÎÊÌâ¢Ù: Ô­ÏÈĞ´µÄÊÇ if not exist "%PKGJAR%" goto pkg_copy,
+rem  ·Ö·¢°üÀïÕıºÃÃ»ÓĞÕâ¸ö jar Ê±·´¶øÌø¹ı¸´ÖÆ ¡ª¡ª Âß¼­Õû¸ö·´ÁË¡£
+rem  ÏÖÔÚµÄË³Ğò: ²éÔ´ - ½¨Ä¿Â¼ - ÎŞÌõ¼ş¸´ÖÆ - ²é·µ»ØÖµ - ¸´Ñé´æÔÚ
+rem  - ±È¶Ô´óĞ¡Óë SHA-256¡£ÈÎºÎÒ»²½²»¹ı¶¼Ã÷È·±¨´í¡£
 rem  The old guard skipped the copy exactly when the jar was missing. New order:
 rem  check source, create folder, always copy, check return, verify presence,
 rem  then compare size and SHA-256.
@@ -1211,231 +1213,231 @@ rem ============================================================
 :do_sync_package
 if not defined SOAR_PKG goto pkg_skip
 if not exist "%SOAR_PKG%" goto pkg_missing
-echo === åŒæ­¥åˆ†å‘åŒ… / sync release package ===
-call :logwrite "---- åŒæ­¥åˆ†å‘åŒ… ----"
+echo === Í¬²½·Ö·¢°ü / sync release package ===
+call :logwrite "---- Í¬²½·Ö·¢°ü ----"
 if not exist "%LIBJAR%" goto pkg_no_source
 
-rem æºæ–‡ä»¶çš„å¤§å°ä¸ SHA-256 ä½œä¸ºæ¯”å¯¹åŸºå‡† / baseline from the deployed jar
+rem Ô´ÎÄ¼şµÄ´óĞ¡Óë SHA-256 ×÷Îª±È¶Ô»ù×¼ / baseline from the deployed jar
 call :h_hash "%LIBJAR%" sha256
 set "SRCSHA256=%H_HASH%"
 for %%f in ("%LIBJAR%") do set "SRCSIZE=%%~zf"
 
-rem ç›®æ ‡ç›®å½•æŒ‰éœ€åˆ›å»º, ä¸ç®¡ jar åœ¨ä¸åœ¨ / create the folder regardless
+rem Ä¿±êÄ¿Â¼°´Ğè´´½¨, ²»¹Ü jar ÔÚ²»ÔÚ / create the folder regardless
 if not exist "%SOAR_PKG%\libraries" mkdir "%SOAR_PKG%\libraries" >nul 2>nul
 if not exist "%SOAR_PKG%\libraries\soar" mkdir "%SOAR_PKG%\libraries\soar" >nul 2>nul
 if not exist "%SOAR_PKG%\libraries\soar\%SOAR_LIB_NAME%" mkdir "%SOAR_PKG%\libraries\soar\%SOAR_LIB_NAME%" >nul 2>nul
 if not exist "%PKGDIR%" mkdir "%PKGDIR%" >nul 2>nul
 if not exist "%PKGDIR%" goto pkg_no_dir
 
-rem æ— æ¡ä»¶å¤åˆ¶ / copy unconditionally
+rem ÎŞÌõ¼ş¸´ÖÆ / copy unconditionally
 copy /y "%LIBJAR%" "%PKGJAR%" >nul
 if errorlevel 1 goto pkg_copy_fail
 if not exist "%PKGJAR%" goto pkg_copy_missing
 
-rem å¤åˆ¶åå†éªŒä¸€æ¬¡, ä¸çœ‹è¿”å›å€¼åªçœ‹äº‹å® / verify the result, not the return code
+rem ¸´ÖÆºóÔÙÑéÒ»´Î, ²»¿´·µ»ØÖµÖ»¿´ÊÂÊµ / verify the result, not the return code
 call :h_jar "%PKGJAR%"
 if not "%H_STATUS%"=="OK" goto pkg_bad_jar
 if not "%H_SIZE%"=="%SRCSIZE%" goto pkg_size_mismatch
 call :h_hash "%PKGJAR%" sha256
 if not "%H_HASH%"=="%SRCSHA256%" goto pkg_hash_mismatch
-echo [OK] åˆ†å‘åŒ… jar å·²æ›´æ–° / package jar updated
-echo     å¤§å° / size : %H_SIZE% å­—èŠ‚
+echo [OK] ·Ö·¢°ü jar ÒÑ¸üĞÂ / package jar updated
+echo     ´óĞ¡ / size : %H_SIZE% ×Ö½Ú
 echo     SHA-256     : %H_HASH%
-call :logwrite "åˆ†å‘åŒ… jar: å·²æ›´æ–°, å¤§å° %H_SIZE%, SHA-256 %H_HASH%"
+call :logwrite "·Ö·¢°ü jar: ÒÑ¸üĞÂ, ´óĞ¡ %H_SIZE%, SHA-256 %H_HASH%"
 
-rem æ¸…å•ä¸ install.bat ç”¨åˆ†å‘åŒ…è‡ªå·±çš„ jar ç®— / sync from the package jar itself
+rem Çåµ¥Óë install.bat ÓÃ·Ö·¢°ü×Ô¼ºµÄ jar Ëã / sync from the package jar itself
 call :h_hash "%PKGJAR%" sha1
 set "PKGSHA1=%H_HASH%"
 
 if not exist "%PKGJSON%" goto pkg_bat
 call :h_manifest_sync "%PKGJSON%" "%PKGJAR%"
-if "%H_STATUS%"=="OK" echo [OK] åˆ†å‘åŒ…ç‰ˆæœ¬æ¸…å•å·²åŒæ­¥ / package manifest synced
-if "%H_STATUS%"=="OK" call :logwrite "åˆ†å‘åŒ…æ¸…å•å·²åŒæ­¥: %H_SIZE% %H_SHA1%"
-if "%H_STATUS%"=="UNCHANGED" echo [OK] åˆ†å‘åŒ…ç‰ˆæœ¬æ¸…å•å·²æ˜¯æ–°å€¼ / package manifest already matches
-if "%H_STATUS%"=="NOMATCH" echo [warn] åˆ†å‘åŒ…æ¸…å•é‡Œæ²¡æœ‰è¯¥æ¡ç›® / package manifest lacks the entry
-if "%H_STATUS%"=="NOMATCH" call :logwrite "è­¦å‘Š: åˆ†å‘åŒ…æ¸…å•æ— å¯¹åº”æ¡ç›®"
-if "%H_STATUS%"=="VALIDATEFAIL" echo [warn] åˆ†å‘åŒ…æ¸…å•æ ¡éªŒå¤±è´¥å·²æ¢å¤ / package manifest restored after validate failure
-if "%H_STATUS%"=="VALIDATEFAIL" call :logwrite "è­¦å‘Š: åˆ†å‘åŒ…æ¸…å•æ ¡éªŒå¤±è´¥, å·²æ¢å¤"
+if "%H_STATUS%"=="OK" echo [OK] ·Ö·¢°ü°æ±¾Çåµ¥ÒÑÍ¬²½ / package manifest synced
+if "%H_STATUS%"=="OK" call :logwrite "·Ö·¢°üÇåµ¥ÒÑÍ¬²½: %H_SIZE% %H_SHA1%"
+if "%H_STATUS%"=="UNCHANGED" echo [OK] ·Ö·¢°ü°æ±¾Çåµ¥ÒÑÊÇĞÂÖµ / package manifest already matches
+if "%H_STATUS%"=="NOMATCH" echo [warn] ·Ö·¢°üÇåµ¥ÀïÃ»ÓĞ¸ÃÌõÄ¿ / package manifest lacks the entry
+if "%H_STATUS%"=="NOMATCH" call :logwrite "¾¯¸æ: ·Ö·¢°üÇåµ¥ÎŞ¶ÔÓ¦ÌõÄ¿"
+if "%H_STATUS%"=="VALIDATEFAIL" echo [warn] ·Ö·¢°üÇåµ¥Ğ£ÑéÊ§°ÜÒÑ»Ö¸´ / package manifest restored after validate failure
+if "%H_STATUS%"=="VALIDATEFAIL" call :logwrite "¾¯¸æ: ·Ö·¢°üÇåµ¥Ğ£ÑéÊ§°Ü, ÒÑ»Ö¸´"
 
 :pkg_bat
 if not exist "%PKGBAT%" goto pkg_done
 set "SHA1=%PKGSHA1%"
 call :h_installer_sync "%PKGBAT%"
-if "%H_STATUS%"=="OK" echo [OK] åˆ†å‘åŒ… install.bat æ ¡éªŒå€¼å·²åŒæ­¥ / installer checksum synced
-if "%H_STATUS%"=="OK" call :logwrite "åˆ†å‘åŒ… install.bat å·²åŒæ­¥: %PKGSHA1%"
-if "%H_STATUS%"=="UNCHANGED" echo [OK] åˆ†å‘åŒ… install.bat å·²æ˜¯æ–°å€¼ / installer already matches
-if "%H_STATUS%"=="NOCONST" echo [warn] install.bat é‡Œæ²¡æœ‰ 40 ä½æ ¡éªŒå¸¸é‡ / no 40-hex constant found
-if "%H_STATUS%"=="NOCONST" call :logwrite "è­¦å‘Š: install.bat æ— æ ¡éªŒå¸¸é‡, è·³è¿‡"
-if "%H_STATUS%"=="REVERTED" echo [warn] install.bat å†™å…¥æ ¡éªŒå¤±è´¥å·²æ¢å¤ / installer restored
-if "%H_STATUS%"=="REVERTED" call :logwrite "è­¦å‘Š: install.bat å†™å…¥æ ¡éªŒå¤±è´¥, å·²æ¢å¤"
+if "%H_STATUS%"=="OK" echo [OK] ·Ö·¢°ü install.bat Ğ£ÑéÖµÒÑÍ¬²½ / installer checksum synced
+if "%H_STATUS%"=="OK" call :logwrite "·Ö·¢°ü install.bat ÒÑÍ¬²½: %PKGSHA1%"
+if "%H_STATUS%"=="UNCHANGED" echo [OK] ·Ö·¢°ü install.bat ÒÑÊÇĞÂÖµ / installer already matches
+if "%H_STATUS%"=="NOCONST" echo [warn] install.bat ÀïÃ»ÓĞ 40 Î»Ğ£Ñé³£Á¿ / no 40-hex constant found
+if "%H_STATUS%"=="NOCONST" call :logwrite "¾¯¸æ: install.bat ÎŞĞ£Ñé³£Á¿, Ìø¹ı"
+if "%H_STATUS%"=="REVERTED" echo [warn] install.bat Ğ´ÈëĞ£ÑéÊ§°ÜÒÑ»Ö¸´ / installer restored
+if "%H_STATUS%"=="REVERTED" call :logwrite "¾¯¸æ: install.bat Ğ´ÈëĞ£ÑéÊ§°Ü, ÒÑ»Ö¸´"
 
 :pkg_done
-echo åˆ†å‘åŒ…å·²æ›´æ–° / release package updated
-call :logwrite "åˆ†å‘åŒ…å·²æ›´æ–°"
+echo ·Ö·¢°üÒÑ¸üĞÂ / release package updated
+call :logwrite "·Ö·¢°üÒÑ¸üĞÂ"
 exit /b 0
 
 :pkg_skip
-call :logwrite "æœªé…ç½®åˆ†å‘åŒ…, è·³è¿‡"
+call :logwrite "Î´ÅäÖÃ·Ö·¢°ü, Ìø¹ı"
 exit /b 0
 
 :pkg_missing
-echo [warn] åˆ†å‘åŒ…ç›®å½•ä¸å­˜åœ¨, è·³è¿‡ / package folder missing, skipped: %SOAR_PKG%
-call :logwrite "åˆ†å‘åŒ…ç›®å½•ä¸å­˜åœ¨, è·³è¿‡"
+echo [warn] ·Ö·¢°üÄ¿Â¼²»´æÔÚ, Ìø¹ı / package folder missing, skipped: %SOAR_PKG%
+call :logwrite "·Ö·¢°üÄ¿Â¼²»´æÔÚ, Ìø¹ı"
 exit /b 0
 
 :pkg_no_source
-echo [X] éƒ¨ç½² jar ä¸å­˜åœ¨, æ— æ³•åŒæ­¥åˆ†å‘åŒ… / no deployed jar, cannot sync package
-call :logwrite "å¤±è´¥: éƒ¨ç½² jar ä¸å­˜åœ¨, æœªåŒæ­¥åˆ†å‘åŒ…"
+echo [X] ²¿Êğ jar ²»´æÔÚ, ÎŞ·¨Í¬²½·Ö·¢°ü / no deployed jar, cannot sync package
+call :logwrite "Ê§°Ü: ²¿Êğ jar ²»´æÔÚ, Î´Í¬²½·Ö·¢°ü"
 exit /b 1
 
 :pkg_no_dir
-echo [X] æ— æ³•åˆ›å»ºåˆ†å‘åŒ…ç›®å½• / cannot create package folder: %PKGDIR%
-call :logwrite "å¤±è´¥: æ— æ³•åˆ›å»ºåˆ†å‘åŒ…ç›®å½•"
+echo [X] ÎŞ·¨´´½¨·Ö·¢°üÄ¿Â¼ / cannot create package folder: %PKGDIR%
+call :logwrite "Ê§°Ü: ÎŞ·¨´´½¨·Ö·¢°üÄ¿Â¼"
 exit /b 1
 
 :pkg_copy_fail
-echo [X] å¤åˆ¶åˆ°åˆ†å‘åŒ…å¤±è´¥ / copy into package failed: %PKGJAR%
-echo     å¯èƒ½è¢«èµ„æºç®¡ç†å™¨æˆ–æ‰“åŒ…ç¨‹åºå ç”¨ / maybe opened by Explorer or a packer
-call :logwrite "å¤±è´¥: å¤åˆ¶åˆ°åˆ†å‘åŒ…"
+echo [X] ¸´ÖÆµ½·Ö·¢°üÊ§°Ü / copy into package failed: %PKGJAR%
+echo     ¿ÉÄÜ±»×ÊÔ´¹ÜÀíÆ÷»ò´ò°ü³ÌĞòÕ¼ÓÃ / maybe opened by Explorer or a packer
+call :logwrite "Ê§°Ü: ¸´ÖÆµ½·Ö·¢°ü"
 exit /b 1
 
 :pkg_copy_missing
-echo [X] å¤åˆ¶ååˆ†å‘åŒ…é‡Œæ²¡æœ‰è¿™ä¸ª jar / jar absent in package after copy: %PKGJAR%
-call :logwrite "å¤±è´¥: å¤åˆ¶ååˆ†å‘åŒ…ç¼º jar"
+echo [X] ¸´ÖÆºó·Ö·¢°üÀïÃ»ÓĞÕâ¸ö jar / jar absent in package after copy: %PKGJAR%
+call :logwrite "Ê§°Ü: ¸´ÖÆºó·Ö·¢°üÈ± jar"
 exit /b 1
 
 :pkg_bad_jar
-echo [X] åˆ†å‘åŒ…é‡Œçš„ jar ä¸å¯è¯» / package jar unreadable, çŠ¶æ€ / status: %H_STATUS%
-call :logwrite "å¤±è´¥: åˆ†å‘åŒ… jar ä¸å¯è¯» %H_STATUS%"
+echo [X] ·Ö·¢°üÀïµÄ jar ²»¿É¶Á / package jar unreadable, ×´Ì¬ / status: %H_STATUS%
+call :logwrite "Ê§°Ü: ·Ö·¢°ü jar ²»¿É¶Á %H_STATUS%"
 exit /b 1
 
 :pkg_size_mismatch
-echo [X] åˆ†å‘åŒ… jar å¤§å°ä¸ç¬¦ / package jar size mismatch
-echo     æœŸæœ› / expected: %SRCSIZE%  å®é™… / actual: %H_SIZE%
-call :logwrite "å¤±è´¥: åˆ†å‘åŒ… jar å¤§å°ä¸ç¬¦ %SRCSIZE% vs %H_SIZE%"
+echo [X] ·Ö·¢°ü jar ´óĞ¡²»·û / package jar size mismatch
+echo     ÆÚÍû / expected: %SRCSIZE%  Êµ¼Ê / actual: %H_SIZE%
+call :logwrite "Ê§°Ü: ·Ö·¢°ü jar ´óĞ¡²»·û %SRCSIZE% vs %H_SIZE%"
 exit /b 1
 
 :pkg_hash_mismatch
-echo [X] åˆ†å‘åŒ… jar æ ¡éªŒä¸ç¬¦ / package jar checksum mismatch
-echo     æœŸæœ› / expected: %SRCSHA256%
-echo     å®é™… / actual  : %H_HASH%
-call :logwrite "å¤±è´¥: åˆ†å‘åŒ… jar æ ¡éªŒä¸ç¬¦"
+echo [X] ·Ö·¢°ü jar Ğ£Ñé²»·û / package jar checksum mismatch
+echo     ÆÚÍû / expected: %SRCSHA256%
+echo     Êµ¼Ê / actual  : %H_HASH%
+call :logwrite "Ê§°Ü: ·Ö·¢°ü jar Ğ£Ñé²»·û"
 exit /b 1
 
 
 rem ============================================================
-rem  æ”¶å°¾ / summary
+rem  ÊÕÎ² / summary
 rem ============================================================
 :summary
 echo.
 echo ============================================================
-echo   å®Œæˆ / done
+echo   Íê³É / done
 echo ============================================================
-echo   éƒ¨ç½² jar / deployed  : %LIBJAR%
-echo   å¤§å° / size          : %DEPLOYED_SIZE% å­—èŠ‚
+echo   ²¿Êğ jar / deployed  : %LIBJAR%
+echo   ´óĞ¡ / size          : %DEPLOYED_SIZE% ×Ö½Ú
 echo   SHA-1                : %SHA1%
-echo   SHA-256 (æ„å»ºäº§ç‰©)   : %SHA256%
-echo   åˆ†å‘åŒ… / package     : %SOAR_PKG%
-echo   æ—¥å¿— / log           : %LOG%
+echo   SHA-256 (¹¹½¨²úÎï)   : %SHA256%
+echo   ·Ö·¢°ü / package     : %SOAR_PKG%
+echo   ÈÕÖ¾ / log           : %LOG%
 echo ------------------------------------------------------------
-call :logwrite "==== å®Œæˆ ===="
-call :logwrite "éƒ¨ç½² jar: %LIBJAR%"
-call :logwrite "å¤§å°: %DEPLOYED_SIZE% å­—èŠ‚"
+call :logwrite "==== Íê³É ===="
+call :logwrite "²¿Êğ jar: %LIBJAR%"
+call :logwrite "´óĞ¡: %DEPLOYED_SIZE% ×Ö½Ú"
 call :logwrite "SHA-1: %SHA1%"
 goto :eof
 
 rem ============================================================
-rem  å¤±è´¥åˆ†æ”¯ / failure branches
-rem  æ¯ä¸ªåˆ†æ”¯éƒ½æŠŠè‡ªå·±çš„çŠ¶æ€å†™è¿›æ—¥å¿—, æ–¹ä¾¿èœå• 7 å›çœ‹ã€‚
+rem  Ê§°Ü·ÖÖ§ / failure branches
+rem  Ã¿¸ö·ÖÖ§¶¼°Ñ×Ô¼ºµÄ×´Ì¬Ğ´½øÈÕÖ¾, ·½±ã²Ëµ¥ 7 »Ø¿´¡£
 rem  Every branch records its state so menu 7 shows what happened.
 rem ============================================================
 :fail_env
 echo.
-echo [X] å·²ä¸­æ­¢: ç¯å¢ƒæ£€æµ‹æœªé€šè¿‡ / aborted: environment check failed
-echo     ä»€ä¹ˆéƒ½æ²¡æ”¹åŠ¨ / nothing was changed.
-call :logwrite "==== ä¸­æ­¢: ç¯å¢ƒæ£€æµ‹æœªé€šè¿‡ ===="
+echo [X] ÒÑÖĞÖ¹: »·¾³¼ì²âÎ´Í¨¹ı / aborted: environment check failed
+echo     Ê²Ã´¶¼Ã»¸Ä¶¯ / nothing was changed.
+call :logwrite "==== ÖĞÖ¹: »·¾³¼ì²âÎ´Í¨¹ı ===="
 goto fail_end
 
 :fail_game
 echo.
-echo [X] å·²ä¸­æ­¢: æ¸¸æˆè¿˜åœ¨è¿è¡Œ / aborted: the game is still running
-echo     é€€å‡ºæ¸¸æˆåé‡è¯• / close the game and try again.
-call :logwrite "==== ä¸­æ­¢: æ¸¸æˆä»åœ¨è¿è¡Œ ===="
+echo [X] ÒÑÖĞÖ¹: ÓÎÏ·»¹ÔÚÔËĞĞ / aborted: the game is still running
+echo     ÍË³öÓÎÏ·ºóÖØÊÔ / close the game and try again.
+call :logwrite "==== ÖĞÖ¹: ÓÎÏ·ÈÔÔÚÔËĞĞ ===="
 goto fail_end
 
 :fail_build
 echo.
-echo [X] å·²ä¸­æ­¢: æ„å»ºå¤±è´¥ / aborted: build failed
-echo     æ„å»ºæ—¥å¿— / build log: %BLDLOG%
-echo     ä»€ä¹ˆéƒ½æ²¡éƒ¨ç½² / nothing was deployed.
-call :logwrite "==== ä¸­æ­¢: æ„å»ºå¤±è´¥ ===="
+echo [X] ÒÑÖĞÖ¹: ¹¹½¨Ê§°Ü / aborted: build failed
+echo     ¹¹½¨ÈÕÖ¾ / build log: %BLDLOG%
+echo     Ê²Ã´¶¼Ã»²¿Êğ / nothing was deployed.
+call :logwrite "==== ÖĞÖ¹: ¹¹½¨Ê§°Ü ===="
 goto fail_end
 
 :fail_stitch
 echo.
-echo [X] å·²ä¸­æ­¢: ç¼åˆå¤±è´¥ / aborted: stitch failed
-echo     éƒ¨ç½² jar æ²¡æœ‰è¢«æ”¹åŠ¨ / the deployed jar was not changed.
-call :logwrite "==== ä¸­æ­¢: ç¼åˆå¤±è´¥ ===="
+echo [X] ÒÑÖĞÖ¹: ·ìºÏÊ§°Ü / aborted: stitch failed
+echo     ²¿Êğ jar Ã»ÓĞ±»¸Ä¶¯ / the deployed jar was not changed.
+call :logwrite "==== ÖĞÖ¹: ·ìºÏÊ§°Ü ===="
 goto fail_end
 
 :fail_deploy
 echo.
-echo [X] å·²ä¸­æ­¢: éƒ¨ç½²å¤±è´¥ / aborted: deploy failed
-if "%ROLLBACK%"=="OK" echo [OK] æ—§ jar å·²è‡ªåŠ¨æ¢å¤ / the previous jar was restored automatically.
-if "%ROLLBACK%"=="FAILED" echo [X] è‡ªåŠ¨æ¢å¤ä¹Ÿå¤±è´¥äº†, è¯·æ‰‹å·¥å¤„ç†å¤‡ä»½æ–‡ä»¶ã€‚
+echo [X] ÒÑÖĞÖ¹: ²¿ÊğÊ§°Ü / aborted: deploy failed
+if "%ROLLBACK%"=="OK" echo [OK] ¾É jar ÒÑ×Ô¶¯»Ö¸´ / the previous jar was restored automatically.
+if "%ROLLBACK%"=="FAILED" echo [X] ×Ô¶¯»Ö¸´Ò²Ê§°ÜÁË, ÇëÊÖ¹¤´¦Àí±¸·İÎÄ¼ş¡£
 if "%ROLLBACK%"=="FAILED" echo [X] Automatic restore also failed; recover the backup by hand.
-if not defined ROLLBACK echo     æ²¡æœ‰éœ€è¦æ¢å¤çš„æ–‡ä»¶ / nothing needed restoring.
-call :logwrite "==== ä¸­æ­¢: éƒ¨ç½²å¤±è´¥, å›æ»š=%ROLLBACK% ===="
+if not defined ROLLBACK echo     Ã»ÓĞĞèÒª»Ö¸´µÄÎÄ¼ş / nothing needed restoring.
+call :logwrite "==== ÖĞÖ¹: ²¿ÊğÊ§°Ü, »Ø¹ö=%ROLLBACK% ===="
 goto fail_end
 
 :fail_verify
 echo.
-echo [X] å·²ä¸­æ­¢: éƒ¨ç½²åæ ¡éªŒæœªé€šè¿‡ / aborted: post-deploy verify failed
-echo     éƒ¨ç½²æ–‡ä»¶å¯èƒ½ä¸å®Œæ•´, ç¡®è®¤æ¸¸æˆèƒ½å¯åŠ¨ / the deployed file may be incomplete.
-call :logwrite "==== ä¸­æ­¢: æ ¡éªŒæœªé€šè¿‡ ===="
+echo [X] ÒÑÖĞÖ¹: ²¿ÊğºóĞ£ÑéÎ´Í¨¹ı / aborted: post-deploy verify failed
+echo     ²¿ÊğÎÄ¼ş¿ÉÄÜ²»ÍêÕû, È·ÈÏÓÎÏ·ÄÜÆô¶¯ / the deployed file may be incomplete.
+call :logwrite "==== ÖĞÖ¹: Ğ£ÑéÎ´Í¨¹ı ===="
 goto fail_end
 
 :fail_end
 echo.
-echo æ—¥å¿— / log: %LOG%
+echo ÈÕÖ¾ / log: %LOG%
 if defined SOAR_BUILD_ACTION goto end
 set "ANY="
-set /p "ANY=æŒ‰å›è½¦è¿”å›èœå• / enter to continue: "
+set /p "ANY=°´»Ø³µ·µ»Ø²Ëµ¥ / enter to continue: "
 goto menu
 
 rem ============================================================
-rem  ç¼ºå°‘ helper / helper missing
+rem  È±ÉÙ helper / helper missing
 rem ============================================================
 :no_helper
-echo [X] ç¼ºå°‘ tools\soar-helper.ps1 / helper script missing:
+echo [X] È±ÉÙ tools\soar-helper.ps1 / helper script missing:
 echo     %HELPER%
-echo     å“ˆå¸Œã€JSON è¯»å†™ã€è¿›ç¨‹è¯†åˆ«éƒ½ç”±å®ƒå®Œæˆ, æ²¡æœ‰å®ƒæ— æ³•ç»§ç»­ã€‚
+echo     ¹şÏ£¡¢JSON ¶ÁĞ´¡¢½ø³ÌÊ¶±ğ¶¼ÓÉËüÍê³É, Ã»ÓĞËüÎŞ·¨¼ÌĞø¡£
 echo     It handles hashing, JSON editing and process checks; without it
 echo     the build tool cannot run.
-echo     ä» Git é‡æ–°å–å›è¿™ä¸ªæ–‡ä»¶ / restore it from Git:
+echo     ´Ó Git ÖØĞÂÈ¡»ØÕâ¸öÎÄ¼ş / restore it from Git:
 echo     git checkout -- tools/soar-helper.ps1
 set "FAILRC=1"
 goto end
 
 rem ============================================================
-rem  é…ç½®æ–‡ä»¶ç¼ºå¤± / config missing
+rem  ÅäÖÃÎÄ¼şÈ±Ê§ / config missing
 rem ============================================================
 :no_cfg
-echo [X] æ— æ³•åˆ›å»º build-config.ini / cannot create the config file.
-echo     å½“å‰ç›®å½•æ˜¯å¦å¯å†™? / is the current folder writable?
+echo [X] ÎŞ·¨´´½¨ build-config.ini / cannot create the config file.
+echo     µ±Ç°Ä¿Â¼ÊÇ·ñ¿ÉĞ´? / is the current folder writable?
 echo     %CFG%
 set "FAILRC=1"
 goto end
 
 rem ============================================================
-rem  é€€å‡º / exit
+rem  ÍË³ö / exit
 rem ============================================================
 :end
-rem æ— äººå€¼å®ˆæ—¶ä¸ç•™çª—å£; æ‰‹åŠ¨è¿è¡Œæ—¶ç­‰ä¸€ä¸‹è®©äººçœ‹åˆ°ç»“æœã€‚
+rem ÎŞÈËÖµÊØÊ±²»Áô´°¿Ú; ÊÖ¶¯ÔËĞĞÊ±µÈÒ»ÏÂÈÃÈË¿´µ½½á¹û¡£
 rem Unattended runs must not wait; manual runs should show the result.
 if defined SOAR_BUILD_ACTION goto real_end
 echo.
-if "%SEL%"=="0" echo å†è§ / bye.
+if "%SEL%"=="0" echo ÔÙ¼û / bye.
 if not "%SEL%"=="0" timeout /t 4 /nobreak >nul 2>nul
 
 :real_end
