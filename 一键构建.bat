@@ -121,6 +121,7 @@ call :do_deploy
 if errorlevel 1 goto fail_deploy
 call :do_verify
 if errorlevel 1 goto fail_verify
+call :optifine_hint
 call :do_sync_manifest
 call :do_sync_package
 call :summary
@@ -164,6 +165,7 @@ call :do_deploy
 if errorlevel 1 goto fail_deploy
 call :do_verify
 if errorlevel 1 goto fail_verify
+call :optifine_hint
 call :do_sync_manifest
 call :do_sync_package
 call :summary
@@ -1324,6 +1326,25 @@ echo     实际 / actual  : %H_HASH%
 call :logwrite "失败: 分发包 jar 校验不符"
 exit /b 1
 
+
+rem ============================================================
+rem  OptiFine 提示 / OptiFine hint
+rem  公开分发包按 OptiFine 自身许可不含它, 所以这里只提示, 绝不改清单。
+rem  The public package excludes OptiFine by its licence, so this
+rem  only warns; it never edits the manifest.
+rem ============================================================
+:optifine_hint
+if not exist "%VJSON%" goto :eof
+findstr /i /c:"optifine" "%VJSON%" >nul 2>nul
+if not errorlevel 1 goto of_hint_yes
+echo [warn] 版本清单里没有 OptiFine / no OptiFine entry in the manifest.
+echo        公开分发包按许可不含高清修复, 这是正常的。
+echo        本机想开光影或补帧, 把 optifine-1.8.9.jar 与清单条目自行加回。
+call :logwrite "提示: 版本清单缺少 OptiFine 条目 (公开包按许可不含, 属正常)"
+goto :eof
+:of_hint_yes
+echo [OK] 版本清单含 OptiFine 条目 / OptiFine present in the manifest (local only).
+goto :eof
 
 rem ============================================================
 rem  收尾 / summary

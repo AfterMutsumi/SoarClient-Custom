@@ -389,6 +389,43 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 `GetSystemMenu` 返回 0（无系统菜单可点）。因此「整串进入输入缓冲后的处理」已实测，
 「按键/菜单真把剪贴板送进控制台」这一步由操作系统负责、本地无法复现，按纪律不写成已通过。
 
+### D-9 OptiFine 条目丢失与恢复（本机部署，本次）
+
+**现象**：PCL 真实启动（`versions/1.8.9-SoarClient/logs/latest.log`，2026-12-08 23:53）报
+`Error loading class: net/optifine/LightMap (java.lang.ClassNotFoundException: The specified class 'net.optifine.LightMap' was not found)`，
+游戏内没有高清修复。
+
+**根因**：部署清单 `versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 的 `libraries` 里没有 `soar:optifine:1.8.9` 条目，
+启动器因此不把 `optifine-1.8.9.jar` 加进 classpath。jar 本身完好（2366273 B / sha1 `697ccf61…`）。
+来源是制作 Lite 精简包时跑的 `_tools/lite_strip_optifine.js`（非版本库文件）：它同时删了 `_rel` 与部署侧的条目，
+而 `_rel` 就是 `build-config.ini` 的 `SOAR_PKG`，构建脚本的 `:do_ensure_version` 只在清单缺失时才从分发包复制，
+所以在 2026-12-08 00:14 之前部署侧就已丢失（`.bak-20261208-071354` 已是 47 条）。
+
+**以前的实机日志为什么看不出问题**：`_tools/uicapture_launch.bat` 是手写死 classpath 的测试台，第 4 行硬编码了
+`optifine-1.8.9.jar`（第 34 位）以及 `jfxswt`/`jcef`/`java-websocket`/`slf4j-api` 四个清单里没有的 jar，掩盖了清单缺陷。
+对照实证：`launch_noof.log`（抠掉 OF 的版本）`OptiFine=4 / CNF=1`；`launch_lic.log`（含 OF）`OptiFine=113 / CNF=0`。
+
+**修复**：向部署清单 `libraries` 插回 `soar:optifine:1.8.9`（位置在 `soar:soarclient:7.1.2` 之后，与全量包相对顺序一致），
+47 → 48 条，56645 → 57268 B，只增这一条，其余 47 条与全部 15 个顶层字段逐字不变。
+公开分发包 `_rel/SoarClient-7.1.2-Lite` **继续不含** OptiFine（jar 与清单条目都没有），符合 `README.md:28-29` 的许可说明。
+
+**验证**：用改好的清单重建 classpath（`_tools/_ofverify_launch.bat`），实机跑完自动序列，输出 84491 B：
+
+| 判据 | 改前（PCL 启动 23:53） | 改后（本次验证 00:24） |
+|---|---|---|
+| `[OptiFine] OptiFine_1.8.9_HD_U_M6_pre2` | 无 | 有（`Build: 20211101-204933`） |
+| `[OptiFine] OpenGL: AMD Radeon RX 6750 XT, version 4.6.0` | 无 | 有 |
+| `ClassNotFoundException: … 'net.optifine.LightMap'` | 1 次 | 0 次 |
+| `OptiFine` 出现次数 | 4（均为报错行） | 143 |
+| `sequence complete` | 无（非测试台启动） | 有 |
+
+注：`Classloader restrictions [PACKAGE_CLASSLOADER_EXCLUSION] … optifine.MixinLightMap` 这一行在有 OF 时同样出现（`launch_lic.log` 也有），
+不作为失败判据；只以 OF 版本行与 `ClassNotFoundException` 为准。
+
+**防回归**：`一键构建.bat` 新增 `:optifine_hint`，在完整构建与仅部署两条流程的校验之后各调一次，
+清单缺 OF 时打印提示并写日志，**绝不自动添加**（公开包按许可不含）。已实测三态：真部署清单→`[OK] 含 OptiFine`；
+`_rel` 清单→`[warn] 没有 OptiFine`；清单不存在→静默跳过。
+
 ---
 
 ## 五、无法验证的项（如实列出）
@@ -402,6 +439,7 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 | 字体子集化是否违约 | 本项目未做子集化（字形数 29093 全量），该问题不构成本项目义务；小米 FAQ 亦无答复，未取证 |
 | 真实 GPU 性能 | 全部验证在软件渲染的无头捕捉环境完成，不代表真机帧率 |
 | `install.bat` 真实剪贴板 `Ctrl+V` 触发 | 本会话 `SetForegroundWindow` 恒 `False`，抢不到前台；`SendInput`、`WM_PASTE`、`WM_KEYDOWN` 三条路均返回成功但无效。**粘贴内容进入输入缓冲后的处理已实测通过**（五种形态，见 D-8-b） |
+| OptiFine 恢复后经 PCL 图形界面启动 | 本次用测试台 classpath（`_tools/_ofverify_launch.bat`，按改后清单逐条重建）验证，清单与 classpath 已核对一致，但未走 PCL 的启动链路（见 D-9） |
 
 ---
 
@@ -417,6 +455,7 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 | C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
 | C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（1738 B）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建；代码逐字节与当前一致，差异仅 3 个许可/说明文件，已在第七节 Q3 披露 |
+| C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 
 ---
 

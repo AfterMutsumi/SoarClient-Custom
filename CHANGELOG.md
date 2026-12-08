@@ -10,6 +10,32 @@
 
 ---
 
+## 2026-12-09
+
+### 修复（本机部署的 OptiFine 丢失）
+
+- **部署清单补回 `soar:optifine:1.8.9`**：`versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 的 `libraries`
+  从 47 条恢复为 48 条（56645 → 57268 B），只增这一条，其余条目与全部顶层字段逐字不变。
+  缺这条时启动器不把 `optifine-1.8.9.jar` 放进 classpath，游戏内没有高清修复，日志报
+  `ClassNotFoundException: The specified class 'net.optifine.LightMap' was not found`。
+  根因是 2026-12-08 制作 Lite 精简包时 `_tools/lite_strip_optifine.js` 同时删掉了部署侧与分发包的条目，
+  而测试台 `_tools/uicapture_launch.bat` 硬编码了 classpath（含 OptiFine），所以历次实机验证都没暴露这个问题。
+  **公开分发包 `_rel/SoarClient-7.1.2-Lite` 仍然不含 OptiFine**，与 `README.md:28-29` 的许可说明一致。
+- 实机验证（`_tools/_ofverify_launch.bat`，按改后清单重建 classpath）：`[OptiFine] OptiFine_1.8.9_HD_U_M6_pre2`
+  与 `Build: 20211101-204933` 均出现，`OptiFine` 计数 143，`ClassNotFoundException` 归零，`sequence complete` 为真。
+
+### 重构（构建脚本防回归）
+
+- **`一键构建.bat` 新增 `:optifine_hint`**：完整构建与仅部署两条流程在校验之后各检查一次版本清单里有没有
+  OptiFine 条目，缺了只打 `[warn]` 并写日志，**绝不自动添加**（公开包按许可不含 OptiFine）。
+  文件 54047 → 54986 B / 1446 → 1467 行，仍为 GBK 无 BOM / 全 CRLF。
+  三态实测：真部署清单 `[OK]`、Lite 清单 `[warn]`、清单不存在静默跳过；
+  菜单 3 真实全流程 `EXIT=0`（日志 `logs/build-20261209-003617.log`）。
+- 部署 jar 因重新打包时间戳变化，sha1 由 `eb312b1a…` 变为 `de3d58dc…`（同为 30307292 B / 3322 条目）；
+  **逐条目 CRC 比对 3322 vs 3322，差异 0**，代码内容完全一致。分发包 jar 与 `install.bat` 常量已同步。
+
+---
+
 ## 2026-12-08
 
 ### 重构（构建工具）
