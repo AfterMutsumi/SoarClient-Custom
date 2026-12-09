@@ -28,6 +28,10 @@ set "MINECRAFT_DIR=D:\你的路径\.minecraft"
 包内**不含 OptiFine**（其许可禁止公开再分发）。需要光影或更高帧率，请自行下载
 [OptiFine 1.8.9](https://optifine.net/downloads) 装进同一启动器，客户端会自动启用对应的兼容注入。
 
+安装器会先检测目标 `.minecraft` 有没有 OptiFine：查到就打印路径并照常安装；没查到会给上面这个官网地址，
+装好后可以回到安装窗口输入 `1` 重新检测，不想装直接回车也能把客户端本体装完。
+本项目的服务器和 GitHub Release 不提供 OptiFine 文件。
+
 ## 功能
 
 ### 音乐播放器

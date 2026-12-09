@@ -256,6 +256,8 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 | 15 | 配置持久化（134 模组条目 / 锚点 51 条 / `Width=WidthRaw×Scale`） | 实跑通过 | D-4 |
 | 16 | 删除检查（`mechvibes`/`hitfx` 均为 0） | 实跑通过 | D-5 |
 | 17 | 已发布资产 jar 与当前 jar 逐条目比对 | 实跑通过 | D-1 末段 |
+| 18 | `install.bat` OptiFine 检测八场景（已装三来源 / 未装跳过 / 空 `.minecraft` / 传包自身 / 清单含条目 / 连按重检到上限） | 实跑通过 | D-10 |
+| 19 | OptiFine 检测后真实构建菜单 3 复跑 + `installer-sync` 常量同步 | 实跑通过 | D-10 末段 |
 
 
 ### D-1 构建
@@ -429,6 +431,57 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 清单缺 OF 时打印提示并写日志，**绝不自动添加**（公开包按许可不含）。已实测三态：真部署清单→`[OK] 含 OptiFine`；
 `_rel` 清单→`[warn] 没有 OptiFine`；清单不存在→静默跳过。
 
+### D-10 安装器 OptiFine 检测与引导（沙箱 e2e 八场景 + 真实构建复跑，本次）
+
+**动机**：D-9 说明公开包按许可不含 OptiFine，但使用者并不知道自己缺这一层。此前 `install.bat` 全程不提 OptiFine，
+装完进游戏才发现没高清修复。本次在安装器里补检测与引导，**不改变「不含、不代下、不代装」这条红线**。
+
+**检测口径（顺序，命中第一条即停）**：
+
+| # | 位置 | 说明 |
+|---|---|---|
+| 1 | `<目标>/libraries/optifine/OptiFine/*.jar` | 官方 Installer 的默认落点 |
+| 2 | `<目标>/libraries/soar/optifine/*.jar` | 本项目分发包/本机部署使用的坐标 |
+| 3 | `<目标>/versions/*OptiFine*` | 独立 OptiFine 版本目录（如 `1.8.9-Forge_11.15.1.1902-OptiFine_M5`） |
+| 4 | `<目标>/versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 含 `optifine` | 清单里已挂上的库条目 |
+
+1.8.9 环境判定用 `for /d %%d in ("<目标>\versions\*1.8.9*")`，另分「有 versions 但无 1.8.9」与「没有 versions、不像 .minecraft」两种提示，
+两种都继续往下查（安装器本身允许装进空的 `.minecraft`）。
+
+**未安装时的输出**：官网地址 `https://optifine.net/downloads` + 三步做法（下 1.8.9 HD U、双击 jar 点 Install 并选同一个 `.minecraft`、
+回来输入 `1` 重检），并明确写出「本安装包不含 OptiFine，本项目的服务器与 GitHub Release 也不提供其文件」。
+输入 `1` 当场重查（上限 3 次，超出后打印「已重新检测 3 次仍未找到」），直接回车则跳过并继续装客户端本体。
+
+**文件**：`_rel/SoarClient-7.1.2-Lite/install.bat` 10670 → **14445 B / 325 → 417 行**，GBK 无 BOM / CRLF 416 / bare LF 0 / U+FFFD 0，
+`call :OFCHECK` 2 处（主流程与「装到安装包自己」重问后各一处）。
+
+**沙箱 e2e 结果（`_tools/_oftest/e2e`，安装包为真分发包副本，jar 与内嵌常量一致）**：
+
+| 场景 | 目标状态 | 结果 | 退出码 |
+|---|---|---|---|
+| A | 有 1.8.9、无 OF，回车跳过 | 打引导与地址 → `[1/4]`…`[4/4]` → 安装完成；落盘 8 个 `libraries/soar` 库且无 optifine | 0 |
+| B | `libraries/soar/optifine/1.8.9/optifine-1.8.9.jar` 存在 | `[OK] 已检测到 OptiFine : libraries\soar\optifine\optifine-1.8.9.jar` → 直接安装完成 | 0 |
+| C | `versions/1.8.9-ForgeOptiFine_M5` | 检出 `versions\1.8.9-ForgeOptiFine_M5` → 安装完成 | 0 |
+| D | 停在提示处现场写入 OF jar，再输入 `1` | 重检命中 → `[OK] 已检测到 OptiFine` → 继续安装完成 | 0 |
+| E | 空 `.minecraft`（无 versions） | `[i] 这个目录里还没有 1.8.9 版本` → 引导 → 跳过 → 装完并生出 `versions/1.8.9-SoarClient` | 0 |
+| F | 传入安装包自身路径，重问后给合法路径 | `:SAMEDIR` 拒绝 → 重问 → 装完（见下方修复） | 0 |
+| H | 清单含 `soar:optifine:1.8.9` | `[OK] 已检测到 OptiFine : versions\1.8.9-SoarClient 版本清单` | 0 |
+| I | 连续按 5 次 `1` | 重检 3 次 → `已重新检测 3 次仍未找到` → 跳过 → 安装完成 | 0 |
+
+**顺带修掉一个旧版就有的缺陷**：`:SAMEDIR` 处原写 `if /i "%MC:\"=="%SRC%\"`，反斜杠落在变量闭合的里侧，
+cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装包自己 → 重问路径」这条路永远走不下去。
+改成 `if /i "%MC%\"=="%SRC%\"`，最小复现四例（目标带/不带尾反斜杠）全部 `EXIT=0`，F 场景自此通过。
+全库扫 `/%[A-Za-z_0-9]+:\"/` 仅此一处。
+
+**真实构建复跑**：`一键构建.bat` 菜单 3（仅部署）`EXIT=0`，日志 `logs/build-20261209-220803.log`。
+`installer-sync` 只按字节替换 40 位常量，内嵌常量同步为 `e3fddca6…`，文件仍 14445 B、CRLF 416、`:OFCHECK` 段逐字未动；
+分发包 README 也一并更新（见下）。
+
+**分发包文档**：`README.txt` 4330 → 4803 B、`README.en.txt` 5206 → 5779 B，各补一节 OptiFine 说明（同样写明不代下不代装）。
+
+**没有做的事**：不提供 OptiFine 文件（分发包 `libraries/soar` 下无 optifine，清单 47 条不含该条目），
+安装器也不联网、不调用任何下载逻辑。
+
 ---
 
 ## 五、无法验证的项（如实列出）
@@ -459,6 +512,7 @@ GBK 往返编码相等，「粘贴」两字在 CP936 下确为 `D5 B3 CC F9`（�
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
 | C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（1738 B）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建；代码逐字节与当前一致，差异仅 3 个许可/说明文件，已在第七节 Q3 披露 |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
+| C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
 
 ---
 

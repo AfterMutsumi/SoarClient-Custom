@@ -34,6 +34,28 @@
 - 部署 jar 因重新打包时间戳变化，sha1 由 `eb312b1a…` 变为 `de3d58dc…`（同为 30307292 B / 3322 条目）；
   **逐条目 CRC 比对 3322 vs 3322，差异 0**，代码内容完全一致。分发包 jar 与 `install.bat` 常量已同步。
 
+### 新增（安装器 OptiFine 检测与引导）
+
+- **`install.bat` 增加 OptiFine 检测**：装之前先判断目标是不是 1.8.9 环境，再按四条口径查 OptiFine ——
+  `libraries/optifine/OptiFine/*.jar`、`libraries/soar/optifine/*.jar`、`versions/*OptiFine*`、
+  以及 `<目标>/versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 里有没有 `optifine`。
+  查到了就打印 `[OK] 已检测到 OptiFine : <路径>` 并直接走原安装流程。
+- **没查到时的引导**：打印官网地址 `https://optifine.net/downloads` 与三步做法（下载 1.8.9 HD U、
+  双击 jar 点 Install 并选同一个 `.minecraft`、回来输入 `1` 重检），并明确写出
+  **本安装包不含 OptiFine，本项目的服务器与 GitHub Release 也不提供其文件**。
+- **重检与跳过**：输入 `1` 当场重查，最多 3 次；直接回车跳到安装本体，`SoarClient` 照常装完。
+  文件 10670 → 14445 B / 325 → 417 行，仍为 GBK 无 BOM / 全 CRLF。
+- 沙箱 e2e 八场景全部 `EXIT=0`：已装（三种来源）、未装跳过、空 `.minecraft`、
+  传安装包自身路径后改路径、清单含条目、连续重检到上限；另有一次交互式实测——
+  停在提示处现场放入 OptiFine 后按 `1`，重检成功并继续装完。
+- 顺带修掉旧版就有的缺陷：`:SAMEDIR` 里 `if /i "%MC:\"=="%SRC%\"` 的反斜杠写在了变量闭合的里侧，
+  cmd 报 `此时不应有 goto。` 且退出码 255，导致「传到安装包自身路径」后重问的那条路永远走不下去。
+  改成 `if /i "%MC%\"=="%SRC%\"`。
+- `install.bat` 不在版本库（`_rel/` 被 `.gitignore` 忽略），本次只随分发包更新；
+  真实构建菜单 3 复跑 `EXIT=0`，`installer-sync` 把内嵌常量同步为 `e3fddca6…`，
+  正文与 `:OFCHECK` 段未被改动（14445 B 不变）。
+- 包内 `README.txt` 与 `README.en.txt` 各补一节 OptiFine 说明。
+
 ---
 
 ## 2026-12-08

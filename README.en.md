@@ -32,6 +32,11 @@ your launcher downloads them from the version manifest.
 rates, download [OptiFine 1.8.9](https://optifine.net/downloads) into the same launcher; the client
 enables the matching compat injections automatically.
 
+The installer checks your `.minecraft` for OptiFine first: if it finds it, it prints the path and
+installs normally. If not, it shows the official site above — install OptiFine, come back and type `1`
+to re-check, or just press Enter to install SoarClient without it. Neither this project's server nor
+its GitHub Release hosts OptiFine files.
+
 ## Features
 
 ### Music player
