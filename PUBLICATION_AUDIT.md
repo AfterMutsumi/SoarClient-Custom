@@ -263,7 +263,7 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 | 22 | Release 资产替换为新包（删旧 + 传新 + 改正文） | 实跑通过 | D-13：远端 67052131 B / `sha256:aba71510…`、正文校验段已同步；新包沙箱 install.bat EXIT=0、OptiFine 文件 0 个 |
 | 23 | `install.bat` 自动接入本地 OptiFine 三场景（已打补丁 jar / 安装器原文件 / 没装）+ 幂等重跑 | 实跑通过 | D-14：48 / 47 / 47 条，重跑不重复插条目，三者 EXIT=0 |
 | 24 | OptiFine 与 SoarClient 真实共存（隔离 gameDir 启动） | 实跑通过 | D-14：窗口标题 `Soar Client Custom for Minecraft 1.8.9`，日志 142 行 `[OptiFine]`、`OptiFine_1.8.9_HD_U_M5` |
-| 25 | Release 资产第二次替换（含自动接入的安装器） | 实跑通过 | D-15：远端 67076792 B / `sha256:ddcd3a22…`；解包重装实测清单 48 条、OptiFine 条目 2367088 / `6024d995…` |
+| 25 | Release 资产第二次替换（含自动接入的安装器，剔除构建遗留 `.bak` 后重打） | 实跑通过 | D-15：远端 67060750 B / `sha256:6dead2f1…` / 183 条目，`.bak` 与 `optifine` 命中均 0；解包重装实测清单 48 条、OptiFine 条目 2366273 / `697ccf61…` |
 
 
 ### D-1 构建
@@ -715,23 +715,25 @@ D-13 末段记录的「旧包校验值失效」代价再次发生 —— 本次�
 |---|---|---|
 | 1 | 真实构建菜单 3（仅部署） | `EXIT=0`，日志 `logs/build-20261212-202103.log`；缝合 jar 30307524 B / sha1 `0a309864…` / 3322 条目；部署、分发包、清单、`install.bat` 常量四处同步 |
 | 2 | 分发包补文档 | `README.txt` 4803 → 5206 B、`README.en.txt` 5779 → 6182 B，各补一段「重跑 install.bat 自动接入」 |
-| 3 | 打包 | `tar -a -c -f _rel/SoarClient-7.1.2-Lite-new.zip` → **67076792 B / sha256 `ddcd3a22…` / 186 条目**，顶层目录名不变 |
+| 3 | 打包（第一版） | `tar -a -c -f` → 67076792 B / sha256 `ddcd3a22…` / 186 条目。**事后发现包里混进了 3 个 `.bak` 文件**（本次构建在同目录生成的 `install.bat.bak-*` 与 `1.8.9-SoarClient.json.bak-*`），属构建留下的备份，不该对外发布 |
 | 4 | 解包实测 | 解到空目录 → 用包内 `install.bat` 装进预置了 `versions/1.8.9-Other/keep.txt` 与官方安装器产物 M5 的假 `.minecraft` → `EXIT` 正常，清单 47 → 48 条，`optifine` 条目 2367088 / `6024d995…`，jar 落盘，`keep.txt` 保留 |
 | 5 | 备份旧资产 | 本地旧 zip（`aba71510…`）改名留存到 `_tools/_held/` |
 | 6 | 删旧资产 + 传新 | 首次上传时文件名带了 `-new` 后缀（`gh release upload` 用本地文件名），发现后删掉重传为正确名，最终只剩一个资产 |
-| 7 | 回读核对 | 远端唯一资产 `SoarClient-7.1.2-Lite.zip` 67076792 B / `sha256:ddcd3a22e2839463a1dae34925b0db7f8e7e4504dc029d2aa3588e7927e4e37d`，与本地一致 |
-| 8 | 改正文 | `gh release edit v7.1.2 --notes-file` → `EDIT=0`；回读正文含新哈希 `67076792` 1 处 |
+| 7 | 剔除备份文件 | 三个 `.bak` 移出分发包（存 `_tools/_held/rel-bak-20261212b/`）→ 重新打包 → **67060750 B / sha256 `6dead2f1…` / 183 条目**；`tar -tf` 里 `.bak` 命中 **0**、`optifine` 命中 **0** |
+| 8 | 最终包再解包实测 | 用本机 2366273 B 的真实预打补丁 jar 装进假 `.minecraft` → 清单 47 → 48 条、`optifine` 条目 2366273 / `697ccf61…`、jar 落盘、`keep.txt` 保留 |
+| 9 | 替换为最终包 | 删 `ddcd3a22…` → 传 `6dead2f1…`；回读远端唯一资产 67060750 B / `sha256:6dead2f111fe996270a4359724a1cf556965d8ee426b5b5a0e0e9c6be9645a86`，与本地一致 |
+| 10 | 改正文 | `gh release edit v7.1.2 --notes-file` → `EDIT=0`；回读正文含最终哈希 `6dead2f1` 1 处 |
 
 **替换后 Release 页现状**
 
 | 项 | 值 |
 |---|---|
-| 资产 | `SoarClient-7.1.2-Lite.zip` 67076792 B / SHA-256 `ddcd3a22…` |
+| 资产 | `SoarClient-7.1.2-Lite.zip` 67060750 B / SHA-256 `6dead2f111fe996270a4359724a1cf556965d8ee426b5b5a0e0e9c6be9645a86`（183 条目） |
 | 包内 `soarclient-7.1.2.jar` | 30307524 B / SHA-1 `0a309864c8e46715bfeafafff899c3d06a288870` |
 | 包内 `install.bat` | 16278 B / 475 行，含 OptiFine 检测与自动接入 |
 | 包内 `ofadopt.ps1` | 3827 B |
 
-**红线复核**：新包内 `libraries/optifine` 与 `libraries/soar/optifine` 均不存在（`tar -tf` 里 optifine 命中 0），
+**红线复核**：新包内 `libraries/optifine` 与 `libraries/soar/optifine` 均不存在（`tar -tf` 里 optifine 命中 0、`.bak` 命中 0），
 分发包清单 optifine 引用 0 处。安装器只搬运玩家自己机器上已装好的文件，不联网、不下载。
 
 ---
@@ -762,7 +764,7 @@ D-13 末段记录的「旧包校验值失效」代价再次发生 —— 本次�
 | C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
 | C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
-| C8 | 已发布资产 v7.1.2 曾含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | **已消除** | 2026-12-12 按 D-13、D-15 替换两次，现资产为 `ddcd3a22…`：包内 `install.bat` 16278 B / 475 行（含检测 + 自动接入），jar 为 `0a309864…`。代价是此前两版包的校验值（`9cd7f757…`、`aba71510…`）正式失效 |
+| C8 | 已发布资产 v7.1.2 曾含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | **已消除** | 2026-12-12 按 D-13、D-15 替换，现资产为 `6dead2f1…`：包内 `install.bat` 16278 B / 475 行（含检测 + 自动接入），jar 为 `0a309864…`。代价是此前三版包的校验值（`9cd7f757…`、`aba71510…`、`ddcd3a22…`）正式失效 |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 | C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
 | C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取。**仓库转 PUBLIC 后实测（匿名、清空凭据）**：`git fetch --depth=1 origin 060cf7b12c1807d8edf22e21617245b8a1df99e0` EXIT=0，随后 `git cat-file -s 6906d117...` = 18211499，即未登录也能拿到 Oracle jar。彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
@@ -782,7 +784,7 @@ D-13 末段记录的「旧包校验值失效」代价再次发生 —— 本次�
 > 仓库内、启动器侧、精简分发包的 JavaFX 已全部换成 Zulu GPL-2.0+CE 版本。
 > **仍未解决的只剩一处由 GitHub 侧保留的东西**：旧对象可按完整 40 位 SHA 直连获取（C11）。
 > 该项不影响源码公开的许可结论。
-Release 资产为 `SoarClient-7.1.2-Lite.zip`（67076792 B / SHA-256 `ddcd3a22e2839463a1dae34925b0db7f8e7e4504dc029d2aa3588e7927e4e37d`），
+Release 资产为 `SoarClient-7.1.2-Lite.zip`（67060750 B / SHA-256 `6dead2f111fe996270a4359724a1cf556965d8ee426b5b5a0e0e9c6be9645a86`），
 该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐；
 玩家自己装好后重跑安装器，会自动接进客户端（D-14）。
 
