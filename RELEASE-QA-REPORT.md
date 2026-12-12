@@ -371,10 +371,27 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 | tag `v7.1.2` | 本地错指 `91f93fc` | `75468d0`（与远端一致） |
 | `libs/jfxrt.jar` | Oracle 版 | Zulu 版（`d7050c5e…`），且启动器侧与分发包内的副本也已替换 |
 | 分发包 `install.bat` | 1738 B | 14445 B（含 OptiFine 检测与引导） |
-| 已发布 v7.1.2 资产 | — | **未改动**，内仍含 Oracle 版 `jfxrt-8.jar` 与旧 `install.bat` |
+| 已发布 v7.1.2 资产 | — | 本节写作时**未改动**（内仍含 Oracle 版 `jfxrt-8.jar` 与旧 `install.bat`）；**当日稍晚已替换**，见第十节 |
 
 未解决项只有两处，且都在 GitHub 侧：C11（旧对象可按完整 SHA 直连）与 C12（资产内 Oracle jar）。
 详见 `PUBLICATION_AUDIT.md` 的 D-11、D-12 与第六节风险表。
+
+## 十、2026-12-12 晚：Release 资产已替换（覆盖第九节最后一行）
+
+维护者决定不再让下载页挂着 Oracle 版 JavaFX，选择替换资产。实测结果：
+
+| 项 | 替换前 | 替换后 |
+|---|---|---|
+| `SoarClient-7.1.2-Lite.zip` | 64149131 B / `9cd7f757…` | **67052131 B / `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386`** |
+| 包内 jar | 30306972 B / `600edb26…`（Oracle jfxrt） | 30307292 B / `e3fddca6…`（Zulu jfxrt） |
+| 包内 `install.bat` | 5685 B / 208 行（无 OptiFine 检测） | 14445 B / 417 行（含检测与引导） |
+| Release 正文校验段 | 旧哈希 | 已同步为新哈希（正文 5455 B） |
+
+- 远端复核：`gh release view v7.1.2 --json assets` 返回 67052131 B 与 `sha256:aba71510…`，与本地文件一致。
+- 新包沙箱 e2e：包内 `install.bat` EXIT=0，OptiFine 引导完整、装出 48 个文件、其他版本保留、`optifine` 文件 0 个。
+- 代价（不改写历史，只记当前事实）：旧包的 `9cd7f757…` 校验值正式失效；旧包字节留在
+  `_rel/SoarClient-7.1.2-Lite.zip.orig-v712-20261207`。C8 与 C12 因此消除，C11 仍在。
+- 完整步骤与逐项证据见 `PUBLICATION_AUDIT.md` 的 **D-13**。
 
 ---
 

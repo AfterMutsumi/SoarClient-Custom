@@ -41,7 +41,8 @@
 > 启动器侧（`libraries/soar/jfxrt/8/jfxrt-8.jar`）与精简分发包里一度仍是 Oracle 版，
 > 2026-12-12 已同步换成同一份 Zulu 构建（9150720 B / sha1
 > `d7050c5e0720c9878566d2c2e28fe32f5d41291c`），版本清单中该条的 size 与 sha1 一并同步。
-> 2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版，详见 `PUBLICATION_AUDIT.md` 第四节相关条目。
+> 2026-12-07 发布的 v7.1.2 Release 资产内一度也是 Oracle 版；该资产已于 2026-12-12 换成含 Zulu 版 JavaFX 的新包，
+> 详见 `PUBLICATION_AUDIT.md` 第四节 D-13。
 >
 > **代码仍在使用 JavaFX**：`management/music/MusicManager.java` 通过
 > `javafx.scene.media.MediaPlayer` 播放本地音乐文件。`jfxswt.jar` 实测零引用，已从 `libs/` 删除。

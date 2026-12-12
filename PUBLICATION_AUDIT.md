@@ -4,7 +4,7 @@
 审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
 审计基线：`93130fd` + 许可清理 + JOrbis 补齐；构建工具在 `942c2cf` 与 `30b41c9` 两次重写
 构建产物（2026-12-08 最后一次构建 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` / **27155448 B** / 缝合后 3322 条目 / 部署 sha1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82`）
-已发布 Release 资产内的 jar：sha1 `600edb267ca7aa9adc5e4e9f657501919f099606` / 30306972 B（该资产发布于 `30b41c9` 之前，按纪律不重建，差异见 4.4）
+已发布 Release 资产（**2026-12-12 已替换为新包**）：`SoarClient-7.1.2-Lite.zip` 67052131 B / SHA-256 `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386`，内含 jar sha1 `e3fddca687fd286568f35f2a6c56c8e9a25e0b64` / 30307292 B（替换过程与复验见 D-13；替换前状态见 D-12）
 
 > 本报告分两个独立结论：**源码公开**（第一节）与 **JAR 分发**（第二节）。
 > 两者的义务不同 —— 源码公开触发的是「代码与资产的再分发」，JAR 分发额外触发「编译产物与嵌入资产的再分发」。
@@ -22,7 +22,7 @@
 | 2 | 衍生声明 | 合规 | `README.md` 明写「不是 Soar Client 官方发布，也没有获得上游团队的授权或背书」 |
 | 3 | 项目名一致 | 合规 | 仓库名、`README`、主菜单署名、`NOTICE.md` 全部为 SoarClient-Custom |
 | 4 | 第三方 jar（`libs/7` 个） | 合规 | 逐项见 `NOTICE.md` 第 2 节与 `licenses/THIRD-PARTY-NOTICES.md` 第二节 |
-| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0。启动器侧与精简分发包内的同名 jar（含 `net/soarclient/offline` 副本）已于 2026-12-12 一并换成同一份 Zulu 构建，两份版本清单的 size/sha1 同步；**2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版**（两处均见 D-11） |
+| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0。启动器侧与精简分发包内的同名 jar（含 `net/soarclient/offline` 副本）已于 2026-12-12 一并换成同一份 Zulu 构建，两份版本清单的 size/sha1 同步；v7.1.2 Release 资产内一度也是 Oracle 版，**2026-12-12 晚已随资产替换消除**（D-11 记替换前状态，D-13 记替换结果） |
 | 6 | vendored 三包 | 合规 | `viaversion/28`、`mp3agic/36`、`mobends/41` 共 105 个文件，版权头覆盖 105/105，缺失 0（脚本实测） |
 | 7 | 字体 | **待核实（有约束）** | MiSans 三档**逐字节未改动**（见 1.2 节实测），主菜单左下角已署名；小米协议禁止改编，因此「未改动」这一点是可通过的前提，但**未改动情形下的再分发许可解释仍待核实**，不得标记为完全合规。MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
 | 8 | 键盘音效（原 Mechvibes） | **已消除** | 整个功能已删除（模组类、设置项、语言键、78 个 wav），见第三节 B-4 |
@@ -259,7 +259,8 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 | 18 | `install.bat` OptiFine 检测八场景（已装三来源 / 未装跳过 / 空 `.minecraft` / 传包自身 / 清单含条目 / 连按重检到上限） | 实跑通过 | D-10 |
 | 19 | OptiFine 检测后真实构建菜单 3 复跑 + `installer-sync` 常量同步 | 实跑通过 | D-10 末段 |
 | 20 | 换成 Zulu 版 `jfxrt-8.jar` 后启动游戏（启动器侧副本） | 实跑通过 | D-11 替换后实机：`sequence complete`、`OptiFine` 143 次、`ClassNotFoundException` 0 次、EXIT=0 |
-| 21 | 已发布 Release 资产解包后与当前分发包逐文件比对 | 实跑通过 | D-12：52 vs 52 文件、仅 6 个不同、`mechvibes`/`optifine` 均 0 处 |
+| 21 | 已发布 Release 资产解包后与当前分发包逐文件比对（替换前） | 实跑通过 | D-12：52 vs 52 文件、仅 6 个不同、`mechvibes`/`optifine` 均 0 处 |
+| 22 | Release 资产替换为新包（删旧 + 传新 + 改正文） | 实跑通过 | D-13：远端 67052131 B / `sha256:aba71510…`、正文校验段已同步；新包沙箱 install.bat EXIT=0、OptiFine 文件 0 个 |
 
 
 ### D-1 构建
@@ -534,7 +535,8 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 
 ### D-12 已发布 Release 资产与当前分发包的差异（2026-12-12 实测）
 
-用途：为用户决定「是否重建 v7.1.2 资产」提供逐项实测数据。资产本身**未改动**（按「已发布资产不可变」纪律）。
+用途：为用户决定「是否重建 v7.1.2 资产」提供逐项实测数据。**本段记录的是决定前的状态**（当时资产未改动）；
+维护者于 2026-12-12 晚选定「替换资产」，执行结果见 **D-13**，本节保留为历史取证。
 
 **解包后逐文件比对**（把已发布 zip 解到 `_tools/_held/relzip-check/`，与 `_rel/SoarClient-7.1.2-Lite/` 比）
 
@@ -569,9 +571,61 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 |---|---|---|---|
 | A 保持现状 | 不动资产，靠 C12 披露 | 不违反「已发布资产不可变」；下载者拿到的是 12-07 的完整包 | Oracle jar 继续可被下载 |
 | B 追加新资产 | 在原 Release 上再传一个修正版 zip（新文件名），旧的保留 | 两种都可得；旧 sha256 不变 | Release 页出现两个包，需文案说明 |
-| C 替换资产 | 删旧资产、传新的、同步更新正文与 sha256 | 页面干净 | 旧包的下载链接与 sha256 记录失效，违背「资产不可变」纪律 |
+| C 替换资产 | 删旧资产、传新的、同步更新正文与 sha256 | 页面干净 | 旧包的下载链接与 sha256 记录失效，违背「资产不可变」纪律。**维护者已选此项，执行结果见 D-13** |
 
-若选 B 或 C，候选包可现成重建：`_rel/SoarClient-7.1.2-Lite` 当前 52 文件 / 71532848 B；用 `tar -a -c -f <out>.zip -C _rel SoarClient-7.1.2-Lite` 实测产出 **67052131 B / sha256 `fa976795a5b905b1b5a60edc85053ebd54a6e37ac13e1d76e31fda520575c466`**（顶层目录名与旧包一致，可直接替换上传）。
+若选 B 或 C，候选包可现成重建：`_rel/SoarClient-7.1.2-Lite` 当前 52 文件 / 71532848 B；用 `tar -a -c -f <out>.zip -C _rel SoarClient-7.1.2-Lite` 打包（顶层目录名与旧包一致，可直接替换上传）。
+
+> 哈希口径说明：本节写作时记录的候选值 `fa976795…`（67052131 B）与最终上传的 `aba71510…`（同为 67052131 B）**字节数相同但 sha256 不同**，
+> 原因未取证（两次打包之间可能有等长的内容改动，也可能早期记录值本身有误）。
+> **以 D-13 记录的、远端 `gh release view` 复核过的 `aba71510…` 为准**；`fa976795…` 这个包未被上传。
+
+### D-13 v7.1.2 Release 资产替换（2026-12-12，维护者选择方案 C）
+
+背景：D-12 列出的三个方案中，维护者选定 **C 替换资产** —— 删旧资产、传新包、同步正文哈希。
+理由是新包同时修掉了两件对外可见的事（Oracle 版 JavaFX、缺 OptiFine 检测的安装器），
+留着旧包等于把 C12 那条风险长期挂在下载页上。
+
+**执行步骤（全部实测，无推断）**
+
+| 步 | 动作 | 实测结果 |
+|---|---|---|
+| 1 | 旧资产取口令 | 唯一资产 `SoarClient-7.1.2-Lite.zip` 64149131 B / `sha256:9cd7f757…` / id `RA_kwDOWHgM6M4ycoZf` |
+| 2 | 本地旧 zip 备份 | `_rel/SoarClient-7.1.2-Lite.zip` 原 64149131 B、sha256 `9cd7f757…`，与远端一致；改名留存为 `SoarClient-7.1.2-Lite.zip.orig-v712-20261207` |
+| 3 | 打包新 zip | `tar -a -c -f _rel/SoarClient-7.1.2-Lite-new.zip -C _rel SoarClient-7.1.2-Lite` → **67052131 B / sha256 `aba71510…` / 182 条目**，顶层目录名与旧包一致 |
+| 4 | 沙箱实测新包 | 解包后跑包内 `install.bat`（GBK wrapper，目标预置 `versions/1.8.9-Other/keep.txt`），输入回车跳过 OptiFine → **EXIT=0** |
+| 5 | 删旧资产 | `gh release delete-asset v7.1.2 SoarClient-7.1.2-Lite.zip` → EXIT=0 |
+| 6 | 传新资产 | `gh release upload v7.1.2 SoarClient-7.1.2-Lite.zip` → EXIT=0 |
+| 7 | 复核远端 | `gh release view --json assets` → 67052131 B / `sha256:aba71510…` / id `RA_kwDOWHgM6M4zxOAv`，与本地一致 |
+| 8 | 改 Release 正文 | `gh release edit v7.1.2 --notes-file _relbody.txt` → EXIT=0；回读正文 5455 B，校验段已是新哈希 |
+
+**新包沙箱实测细节**
+
+- 输出完整（GBK 解码）：`[OK] 已确认 1.8.9 环境 / Minecraft 1.8.9 present : 1.8.9-Other` →
+  `[!] 没检测到 OptiFine` → `https://optifine.net/downloads` → 三步做法 →
+  `输入 1 重新检测, 直接回车跳过并继续安装` → `[1/4]`~`[4/4]` → `校验客户端 jar` → `安装完成 / DONE`。
+- 落盘核对：jar 30307292 B / `e3fddca6…`、`jfxrt-8.jar` 9150720 B / `d7050c5e…`、
+  预先放好的 `keep.txt` 保留（未覆盖其他版本）、装出 48 个文件、**OptiFine 文件 0 个**。
+- 红线保持：新包 `libraries/optifine` 与 `libraries/soar/optifine` 均不存在，清单 optifine 引用 0 处。
+
+**替换后 Release 页现状**
+
+| 项 | 值 |
+|---|---|
+| tag | `v7.1.2` |
+| 资产 | `SoarClient-7.1.2-Lite.zip` 67052131 B / SHA-256 `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386` |
+| 包内 jar | 30307292 B / SHA-1 `e3fddca687fd286568f35f2a6c56c8e9a25e0b64` |
+| 正文校验段 | 已同步为上面两个值 |
+
+**这次替换推翻了此前的两条纪律判断，需明确记录**
+
+- C12（资产含 Oracle 版 JavaFX）**已消除**：新包内 `jfxrt-8.jar` 是 Zulu 版。
+- C8（资产含旧 `install.bat` 与旧 jar）**已消除**：新包内安装器 14445 B / 417 行含 OptiFine 检测。
+- 代价（如实写明）：**旧包的下载链接内容与 `9cd7f757…` 这条 sha256 正式失效**。
+  2026-12-07 至 2026-12-12 之间下载过旧包的人，手里的文件不再与页面校验值对应；
+  旧包字节仍留存在本地 `_rel/SoarClient-7.1.2-Lite.zip.orig-v712-20261207`。
+  这是维护者知情选择的代价，不是遗漏。
+
+---
 
 ---
 ## 五、无法验证的项（如实列出）
@@ -600,11 +654,11 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 | C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
 | C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
-| C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建。解包实测：52 个文件中 6 个与当前分发包不同，逐项见 D-12；jar 代码与当前一致，差异仅 3 个许可/说明文件 |
+| C8 | 已发布资产 v7.1.2 曾含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | **已消除** | 2026-12-12 晚按 D-13 替换资产：新包内 `install.bat` 14445 B / 417 行含 OptiFine 检测，jar 为 `e3fddca6…`。代价是旧包的 `9cd7f757…` 校验值正式失效（见 D-13 末段） |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 | C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
 | C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取。**仓库转 PUBLIC 后实测（匿名、清空凭据）**：`git fetch --depth=1 origin 060cf7b12c1807d8edf22e21617245b8a1df99e0` EXIT=0，随后 `git cat-file -s 6906d117...` = 18211499，即未登录也能拿到 Oracle jar。彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
-| C12 | v7.1.2 Release 资产内含 Oracle 版 jfxrt-8.jar | 中 | 已发布资产（64149131 B / sha256 `9cd7f757…`）内 `libraries/soar/jfxrt/8/jfxrt-8.jar` 实测 18211499 B / sha1 `f0d06e2d…`，`ORACLE PROPRIETARY` 标记 17 处，是 Oracle 构建。按「已发布资产不可变」纪律未覆盖；处置方案见第七节 Q3 与 D-12 |
+| C12 | v7.1.2 Release 资产曾含 Oracle 版 jfxrt-8.jar | **已消除** | 旧资产内该 jar 为 18211499 B / `f0d06e2d…`（17 处 `ORACLE PROPRIETARY`）。2026-12-12 晚替换后的新资产（67052131 B / `aba71510…`）内为 9150720 B / `d7050c5e…` Zulu 版；替换后未再解包复算全量 sha1，仅核对安装落盘结果，见 D-13 |
 
 ---
 
@@ -618,17 +672,15 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 
 > **2026-12-12 状态更新：历史已重写，Oracle jar 与 mechvibes 音频已从全部 35 个提交移除**（见 D-11）。
 > 仓库内、启动器侧、精简分发包的 JavaFX 已全部换成 Zulu GPL-2.0+CE 版本。
-> **仍未解决的只有两处由 GitHub 侧保留的东西**：① 旧对象可按完整 40 位 SHA 直连获取（C11）；
-> ② v7.1.2 Release 资产内仍打包着 Oracle 版 jfxrt-8.jar（C12）。
-> 这两项不影响源码公开的许可结论，但会影响「分发物里是否含不可再分发内容」的结论，需维护者选择处置方式。
-Release 资产为 `SoarClient-7.1.2-Lite.zip`（64149131 B / SHA-256 `9cd7f757d5fb55864126b17f939d5ef4cbbd375b453c41b0446ff4f0e5da7c85`），
+> **仍未解决的只剩一处由 GitHub 侧保留的东西**：旧对象可按完整 40 位 SHA 直连获取（C11）。
+> 该项不影响源码公开的许可结论。
+Release 资产为 `SoarClient-7.1.2-Lite.zip`（67052131 B / SHA-256 `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386`），
 该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
 
-> **该资产已过时，但按纪律不重建。** 解包实测：资产内 jar 为 `600edb26…`（30306972 B）、
-> `install.bat` 为旧版 5685 B / 208 行、`jfxrt-8.jar` 为 Oracle 版 18211499 B；
-> 当前分发包对同样 52 个文件，**只有 6 个文件不同**，逐项对照见 **D-12**。
-> 若将来重新发版，以当前 `main` 重新构建并另打新 tag，**不覆盖 v7.1.2 资产**。
-> 三种处置方案（保持现状 / 追加新资产 / 替换资产）与现成候选包哈希，均见 D-12。
+> **资产已于 2026-12-12 晚替换**（见 D-13）：新包内 `jfxrt-8.jar` 为 Zulu 版、
+> `install.bat` 为 14445 B / 417 行含 OptiFine 检测、包内 jar 为 `e3fddca6…`（30307292 B）。
+> C8 与 C12 因此消除；代价是旧包的 `9cd7f757…` 校验值正式失效（旧包字节留在
+> `_rel/SoarClient-7.1.2-Lite.zip.orig-v712-20261207`）。
 
 **Q4 还能继续改什么？** 代码层面没有已知的、有证据支持的待修项。剩下的都需要外部条件：
 换带 JavaFX 的 JDK 才能恢复本地音乐；补 CEF 原生库才能恢复内置浏览器。

@@ -51,10 +51,24 @@
   `PUBLICATION_AUDIT.md`、`RELEASE-QA-REPORT.md` 共 74 处引用已按映射换成新 SHA。
   上游基线 `cd02a9e`、Soar 8.0 仓库头 `a757238` 等非本仓库提交不在替换范围。
 - `NOTICE.md`、`licenses/THIRD-PARTY-NOTICES.md`、`PUBLICATION_AUDIT.md` 补记分发包侧 JavaFX 的替换事实，
-  以及 v7.1.2 Release 资产内仍是 Oracle 版的现状。
+  以及 v7.1.2 Release 资产内仍是 Oracle 版的现状（当日稍晚资产已替换，见下节）。
 - **仓库已转为公开**（`gh repo edit --visibility public`，实测 `visibility=PUBLIC`、`isPrivate=false`）。
   公开后复核：已重写的旧提交仍可按完整 40 位 SHA 直连获取（未登录也能 fetch），
-  资产内 Oracle 版 `jfxrt-8.jar` 仍可下载；两者已分别记入 `PUBLICATION_AUDIT.md` 的 C11 与 C12。
+  资产内 Oracle 版 `jfxrt-8.jar` 当时仍可下载；前者记为 C11，后者已于当日随资产替换消除（C12、D-13）。
+
+### 发布（v7.1.2 Release 资产替换）
+
+- **把 v7.1.2 的 Release 资产换成新包**（维护者在三种方案中选了「替换」）：
+  删掉旧的 `SoarClient-7.1.2-Lite.zip`（64149131 B / `9cd7f757…`），
+  上传新包 **67052131 B / SHA-256 `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386`**（182 条目），
+  再用 `gh release edit --notes-file` 把正文里的校验段同步成新哈希。
+  远端复核：`gh release view --json assets` 返回 67052131 B 与同一个 sha256。
+- **新包解决两件对外可见的事**：安装器含 OptiFine 检测与引导（14445 B / 417 行），
+  包内 `jfxrt-8.jar` 是 Zulu 版（9150720 B / `d7050c5e…`），jar 为 `e3fddca6…`（30307292 B）。
+- **新包端到端实测**（沙箱，目标预置 `versions/1.8.9-Other/keep.txt`）：包内 `install.bat` EXIT=0，
+  OptiFine 引导完整打印、`[1/4]`~`[4/4]` 全走完、装出 48 个文件、其他版本 `keep.txt` 保留、`optifine` 文件 0 个。
+- **代价如实记录**：旧包的 `9cd7f757…` 校验值正式失效，12-07 至 12-12 之间下载过的人手里文件不再对应页面数字；
+  旧包字节保留在 `_rel/SoarClient-7.1.2-Lite.zip.orig-v712-20261207`。详见 `PUBLICATION_AUDIT.md` 的 D-13。
 
 ---
 
