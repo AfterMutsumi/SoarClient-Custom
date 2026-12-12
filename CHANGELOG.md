@@ -10,6 +10,45 @@
 
 ---
 
+### 发布（v7.1.2 Release 资产第二次替换）
+
+- 因安装器新增 OptiFine 自动接入，重新打包并替换 v7.1.2 资产：`SoarClient-7.1.2-Lite.zip`
+  **67076792 B / SHA-256 `ddcd3a22e2839463a1dae34925b0db7f8e7e4504dc029d2aa3588e7927e4e37d`** / 186 条目，
+  Release 正文校验段同步为该值与包内 jar 的 30307524 B / `0a309864…`。
+- 解包后重跑安装实测：清单 47 → 48 条、OptiFine 条目 2367088 B / `6024d995…`、jar 落盘、预置的其他版本目录未被覆盖。
+- 红线保持：新包不含 OptiFine jar，清单 optifine 引用 0 处。代价是上一版包的 `aba71510…` 校验值失效。
+
+## 2026-12-12（晚）
+
+### 新增（安装器自动接入本地 OptiFine）
+
+- **install.bat 现在能把已经装好的 OptiFine 自动接进客户端**。以前只是检测并提示官网，玩家自己装完 OptiFine 仍然进不了
+  SoarClient 的 classpath（版本清单里没有对应条目，启动器不会加载）。现在安装器在复制完 `libraries` 之后，会调用包内的
+  `ofadopt.ps1` 判断目标 `.minecraft` 里的 OptiFine 是哪一种形态：
+  - **已打补丁的 jar**（官方安装器产出，1633 条目 / 约 2367088 B）→ 复制成
+    `libraries/soar/optifine/1.8.9/optifine-1.8.9.jar`，并在 `versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 里
+    插入 `soar:optifine:1.8.9` 条目（size/sha1 按实际文件算），保证只插一次。
+  - **安装器原文件**（约 2585014 B，内含 `patch/*.class.xdelta`）→ 识别出来并提示先双击点 Install 打补丁，
+    **不会**把安装器的原始文件当成可用 jar 塞进清单。
+  - **没装** → 静默跳过（官网引导已由 OptiFine 检测环节负责，不重复刷屏）。
+- 脚本体积 `install.bat` 14445 → 16278 B / 417 → 475 行，新增包内文件 `ofadopt.ps1`（3827 B，纯 ASCII）。
+- 三个场景在沙箱实跑：放入已打补丁 jar → 清单 47 条变 48 条且 jar 落盘；放入安装器原文件 → 清单保持 47 条并给出提示；
+  没放 → 正常安装。三者 EXIT=0，重跑不产生重复条目。
+- 真实构建（仅部署）同步后：部署与分发包 jar 均 30307524 B / sha1 `0a309864c8e46715bfeafafff899c3d06a288870`，
+  分发包清单与 `install.bat` 内的校验常量同步为该值。
+
+### 验证（OptiFine 真实共存）
+
+- 用官方安装器产物（`optifine.Installer.doInstall` 对 1.8.9 原版 jar 打补丁）放进清单后，客户端在隔离 gameDir 真实启动，
+  窗口标题 `Soar Client Custom for Minecraft 1.8.9`，运行日志 142 行 `[OptiFine]`，含
+  `[OptiFine] OptiFine_1.8.9_HD_U_M5` 与 `[Shaders] OpenGL Version: 4.6.0`。
+- 官方安装器产物与直接调用 `optifine.Patcher.process` 的产物解包后逐文件 SHA-1 比对一致（差异 0），
+  因此本包可以只引导玩家跑官方安装器，不需要分发任何预打补丁的文件。
+- 未能验证的项：运行中客户端「选项 → 视频设置 → OptiFine 页签」的界面截图。该环境下窗口抢不到前台，
+  `SetForegroundWindow`、`mouse_event`、`PostMessage` 三条路都无法推进界面。页签存在性由字节码
+  （`ayb.class` 内含 `net/optifine/gui/GuiScreenOF` 等 8 个类）与加载日志共同证明。
+  （提交：本次改动尚未提交）
+
 ## 2026-12-12
 
 ### 安全（git 历史重写）

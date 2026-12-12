@@ -261,6 +261,9 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 | 20 | 换成 Zulu 版 `jfxrt-8.jar` 后启动游戏（启动器侧副本） | 实跑通过 | D-11 替换后实机：`sequence complete`、`OptiFine` 143 次、`ClassNotFoundException` 0 次、EXIT=0 |
 | 21 | 已发布 Release 资产解包后与当前分发包逐文件比对（替换前） | 实跑通过 | D-12：52 vs 52 文件、仅 6 个不同、`mechvibes`/`optifine` 均 0 处 |
 | 22 | Release 资产替换为新包（删旧 + 传新 + 改正文） | 实跑通过 | D-13：远端 67052131 B / `sha256:aba71510…`、正文校验段已同步；新包沙箱 install.bat EXIT=0、OptiFine 文件 0 个 |
+| 23 | `install.bat` 自动接入本地 OptiFine 三场景（已打补丁 jar / 安装器原文件 / 没装）+ 幂等重跑 | 实跑通过 | D-14：48 / 47 / 47 条，重跑不重复插条目，三者 EXIT=0 |
+| 24 | OptiFine 与 SoarClient 真实共存（隔离 gameDir 启动） | 实跑通过 | D-14：窗口标题 `Soar Client Custom for Minecraft 1.8.9`，日志 142 行 `[OptiFine]`、`OptiFine_1.8.9_HD_U_M5` |
+| 25 | Release 资产第二次替换（含自动接入的安装器） | 实跑通过 | D-15：远端 67076792 B / `sha256:ddcd3a22…`；解包重装实测清单 48 条、OptiFine 条目 2367088 / `6024d995…` |
 
 
 ### D-1 构建
@@ -581,6 +584,9 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 
 ### D-13 v7.1.2 Release 资产替换（2026-12-12，维护者选择方案 C）
 
+> **注（后补）**：本节记录的是当天第一次替换（`aba71510…`）。当晚为合入安装器自动接入 OptiFine 又替换了一次，
+> 现行资产以 **D-15** 为准（`ddcd3a22…`）。本节保留作为过程记录，其中的远端哈希已不是当前值。
+
 背景：D-12 列出的三个方案中，维护者选定 **C 替换资产** —— 删旧资产、传新包、同步正文哈希。
 理由是新包同时修掉了两件对外可见的事（Oracle 版 JavaFX、缺 OptiFine 检测的安装器），
 留着旧包等于把 C12 那条风险长期挂在下载页上。
@@ -628,6 +634,108 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 ---
 
 ---
+### D-14 安装器自动接入本地 OptiFine（沙箱三场景 + 真实构建同步，2026-12-12 晚）
+
+**动机**：D-10 只做到「检测 + 引导玩家去官网」，玩家照着做完仍然没效果。原因不在许可，在加载链路：
+OptiFine 装好以后落在 `libraries/optifine/OptiFine/1.8.9_HD_U_M5/`，而 SoarClient 的版本清单里没有对应条目，
+启动器不会把它加进 classpath，等于没装。玩家自己改不了清单，所以这一步必须由安装器做。
+
+**关键实测前提（决定方案可行）**
+
+- 官方安装器可以通过 `optifine.Installer.doInstall(File)` 无头调用；对 1.8.9 原版 jar 打补丁后产出
+  `libraries/optifine/OptiFine/1.8.9_HD_U_M5/OptiFine-1.8.9_HD_U_M5.jar` = **2367088 B / sha1 `6024d995123f44262377c713642fdce7b50247c1` / 1633 条目**。
+- 该产物与直接调用 `optifine.Patcher.process` 的产物解包后逐文件 SHA-1 比对：`contentDiff=0 / onlyInst=0 / onlyMine=0`
+  （整 jar 哈希不同只因 zip 时间戳）。**官方安装器产出即可用产物**，因此本项目不需要分发任何预打补丁文件。
+
+**实现（`_rel/SoarClient-7.1.2-Lite/`）**
+
+| 项 | 值 |
+|---|---|
+| `install.bat` | 14445 → **16278 B / 417 → 475 行**，GBK 无 BOM / bare LF 0 / U+FFFD 0 |
+| 新增 `ofadopt.ps1` | 3827 B，纯 ASCII（零非 ASCII 字符），无需 BOM |
+| `call :OFADOPT` | 2 处：主流程 xcopy `libraries` 之后（第 119 行）、`:COPY_AGAIN` 分支同样位置（第 279 行） |
+| 判定结果分派 | `ADOPTED\|` / `ALREADY\|` / `NONE` / `FAIL\|` / `INSTALLER` / `NOJSON` |
+
+为什么放在 xcopy `libraries` 之后：清单里的路径指向 `%MC%\libraries\...`，jar 与目录必须先就位，否则插进清单也是坏条目。
+
+**三种形态的处理**
+
+| 目标里有什么 | 行为 | 清单变化 |
+|---|---|---|
+| 已打补丁的 jar（1633 条目 / 约 2367088 B） | 复制为 `libraries/soar/optifine/1.8.9/optifine-1.8.9.jar`，按实际文件算 size/sha1 插入 `soar:optifine:1.8.9` | 47 → 48 条，位置在 `soar:soarclient:7.1.2` 之后 |
+| 安装器原文件（约 2585014 B，内含 `patch/*.class.xdelta`） | 识别为安装器，提示先双击点 Install 打补丁，**不复制不改清单** | 保持 47 条 |
+| 什么都没有 | 静默跳过（官网引导由 `:OFCHECK` 负责，不重复刷屏） | 保持 47 条 |
+
+`NONE` 静默是刻意的：`:OFCHECK` 已经打印过「没检测到 OptiFine」与官网地址，再来一遍只是噪音。
+
+**沙箱 e2e（`_tools/_oftest4`，GBK wrapper `chcp 936` + `call install.bat "<target>" < nul`）**
+
+| 场景 | 结果 | 退出码 |
+|---|---|---|
+| a_patched | `[OK] 已检测到 OptiFine ...` → `[OK] 已把本地 OptiFine 接进客户端`；清单 48 条、`optifine` 条目 2367088 / `6024d995…`、jar 落盘、`keep.txt` 保留、客户端 jar 在位 | 0 |
+| b_installer | 打印 `[!] 你放的是 OptiFine 安装器原文件, 还没打补丁。`，清单保持 47 条、无 optifine jar | 0 |
+| c_none | 走 `:OFCHECK` 官网引导（`optifine.net/downloads` + 三步），回车跳过后正常装完 | 0 |
+| a_patched 重跑 | 仍 48 条，`optifine` 条目数 = 1（不重复插入） | 0 |
+
+**真实构建同步**：菜单 3（仅部署）`EXIT=0`，日志 `logs/build-20261212-202103.log`。
+缝合后 jar **30307524 B / sha1 `0a309864c8e46715bfeafafff899c3d06a288870` / 3322 条目**；
+部署侧与分发包 jar、分发包清单 `soarclient` 条目、`install.bat` 内 40 位常量四处一致。
+同步后用分发包重跑上面三场景，结果同上（a 48 条 / b 47 条 / c 47 条）。
+
+**OptiFine 与 SoarClient 真实共存验证**
+
+- 隔离 gameDir 实机启动，窗口标题 `Soar Client Custom for Minecraft 1.8.9`；运行日志 397 行里 **142 行 `[OptiFine]`**，
+  含 `[OptiFine] OptiFine_1.8.9_HD_U_M6_pre2`、`[Shaders] OpenGL Version: 4.6.0 Compatibility Profile Context …`、
+  `Renderer: AMD Radeon RX 6750 XT`、`[Shaders] No shaderpack loaded`。
+- 截图取证：`Get-Process java` 取 `MainWindowHandle` → `PrintWindow(hwnd, hdc, 2)`（`CopyFromScreen` 会被其它窗口遮挡，只拍到浏览器）。
+
+**未能验证的项（如实列出）**
+
+运行中客户端里「选项 → 视频设置 → OptiFine 页签」的界面截图**没有拍到**。该环境下窗口抢不到前台：
+`SetForegroundWindow` 恒 False、`SetCursorPos + mouse_event` 无效、`PostMessage WM_LBUTTONDOWN/UP` 不推进界面。
+页签存在性由字节码与日志共同证明：`ayb.class`（原版 `GuiScreen` 被打补丁）内含
+`net/optifine/gui/GuiScreenOF`、`GuiDetailSettingsOF`、`GuiQualitySettingsOF`、`GuiAnimationSettingsOF`、
+`GuiPerformanceSettingsOF`、`GuiOtherSettingsOF`、`GuiOptionSliderOF`、`GuiOptionButtonOF`、`TooltipManager`；
+`avh.class`（`GameSettings`）含 `public boolean ofFastRender` / `public int ofAaLevel`。
+
+**红线保持**：分发包内 `libraries/optifine` 与 `libraries/soar/optifine` 均不存在，分发包清单 optifine 引用 0 处。
+安装器不联网、不下载、不调用任何分发逻辑；它只搬运玩家**已经在自己机器上**装好的文件。
+
+---
+
+### D-15 v7.1.2 Release 资产第二次替换（2026-12-12 晚，含安装器 OptiFine 自动接入）
+
+背景：D-14 给 `install.bat` 加了「自动接入本地 OptiFine」，D-13 替换过的资产（`aba71510…`）因此又不代表当前分发包。
+维护者要求对外下载页与仓库一致，故再替换一次。**纪律说明**：这是同一天内的第二次资产替换，
+D-13 末段记录的「旧包校验值失效」代价再次发生 —— 本次替换后 `aba71510…` 同样失效。
+
+**执行（全部实测）**
+
+| 步 | 动作 | 结果 |
+|---|---|---|
+| 1 | 真实构建菜单 3（仅部署） | `EXIT=0`，日志 `logs/build-20261212-202103.log`；缝合 jar 30307524 B / sha1 `0a309864…` / 3322 条目；部署、分发包、清单、`install.bat` 常量四处同步 |
+| 2 | 分发包补文档 | `README.txt` 4803 → 5206 B、`README.en.txt` 5779 → 6182 B，各补一段「重跑 install.bat 自动接入」 |
+| 3 | 打包 | `tar -a -c -f _rel/SoarClient-7.1.2-Lite-new.zip` → **67076792 B / sha256 `ddcd3a22…` / 186 条目**，顶层目录名不变 |
+| 4 | 解包实测 | 解到空目录 → 用包内 `install.bat` 装进预置了 `versions/1.8.9-Other/keep.txt` 与官方安装器产物 M5 的假 `.minecraft` → `EXIT` 正常，清单 47 → 48 条，`optifine` 条目 2367088 / `6024d995…`，jar 落盘，`keep.txt` 保留 |
+| 5 | 备份旧资产 | 本地旧 zip（`aba71510…`）改名留存到 `_tools/_held/` |
+| 6 | 删旧资产 + 传新 | 首次上传时文件名带了 `-new` 后缀（`gh release upload` 用本地文件名），发现后删掉重传为正确名，最终只剩一个资产 |
+| 7 | 回读核对 | 远端唯一资产 `SoarClient-7.1.2-Lite.zip` 67076792 B / `sha256:ddcd3a22e2839463a1dae34925b0db7f8e7e4504dc029d2aa3588e7927e4e37d`，与本地一致 |
+| 8 | 改正文 | `gh release edit v7.1.2 --notes-file` → `EDIT=0`；回读正文含新哈希 `67076792` 1 处 |
+
+**替换后 Release 页现状**
+
+| 项 | 值 |
+|---|---|
+| 资产 | `SoarClient-7.1.2-Lite.zip` 67076792 B / SHA-256 `ddcd3a22…` |
+| 包内 `soarclient-7.1.2.jar` | 30307524 B / SHA-1 `0a309864c8e46715bfeafafff899c3d06a288870` |
+| 包内 `install.bat` | 16278 B / 475 行，含 OptiFine 检测与自动接入 |
+| 包内 `ofadopt.ps1` | 3827 B |
+
+**红线复核**：新包内 `libraries/optifine` 与 `libraries/soar/optifine` 均不存在（`tar -tf` 里 optifine 命中 0），
+分发包清单 optifine 引用 0 处。安装器只搬运玩家自己机器上已装好的文件，不联网、不下载。
+
+---
+
 ## 五、无法验证的项（如实列出）
 
 | 项 | 原因 |
@@ -654,11 +762,11 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 | C5 | 本地音乐不可用 | 中 | 缺 JavaFX 原生库，换 JDK 才能恢复 |
 | C6 | `DangoMusicApi` 反射桥 | 设计如此 | 缺外部模块时静默降级，不崩溃 |
 | C7 | 5 个模组创意来自 Soar 8.0 | 已披露 | 代码为自写，创意不受版权保护；`README` 与 `FEATURE-COMPARISON` 均标注 |
-| C8 | 已发布资产 v7.1.2 曾含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | **已消除** | 2026-12-12 晚按 D-13 替换资产：新包内 `install.bat` 14445 B / 417 行含 OptiFine 检测，jar 为 `e3fddca6…`。代价是旧包的 `9cd7f757…` 校验值正式失效（见 D-13 末段） |
+| C8 | 已发布资产 v7.1.2 曾含旧版 `install.bat`（5685 B，无 OptiFine 检测）与旧 jar（`600edb26…`） | **已消除** | 2026-12-12 按 D-13、D-15 替换两次，现资产为 `ddcd3a22…`：包内 `install.bat` 16278 B / 475 行（含检测 + 自动接入），jar 为 `0a309864…`。代价是此前两版包的校验值（`9cd7f757…`、`aba71510…`）正式失效 |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 | C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
 | C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取。**仓库转 PUBLIC 后实测（匿名、清空凭据）**：`git fetch --depth=1 origin 060cf7b12c1807d8edf22e21617245b8a1df99e0` EXIT=0，随后 `git cat-file -s 6906d117...` = 18211499，即未登录也能拿到 Oracle jar。彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
-| C12 | v7.1.2 Release 资产曾含 Oracle 版 jfxrt-8.jar | **已消除** | 旧资产内该 jar 为 18211499 B / `f0d06e2d…`（17 处 `ORACLE PROPRIETARY`）。2026-12-12 晚替换后的新资产（67052131 B / `aba71510…`）内为 9150720 B / `d7050c5e…` Zulu 版；替换后未再解包复算全量 sha1，仅核对安装落盘结果，见 D-13 |
+| C12 | v7.1.2 Release 资产曾含 Oracle 版 jfxrt-8.jar | **已消除** | 旧资产内该 jar 为 18211499 B / `f0d06e2d…`（17 处 `ORACLE PROPRIETARY`）。D-13 与 D-15 两次替换后的资产内均为 9150720 B / `d7050c5e…` Zulu 版；D-15 后未再解包复算全量 sha1，仅核对安装落盘结果 |
 
 ---
 
@@ -674,8 +782,9 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 > 仓库内、启动器侧、精简分发包的 JavaFX 已全部换成 Zulu GPL-2.0+CE 版本。
 > **仍未解决的只剩一处由 GitHub 侧保留的东西**：旧对象可按完整 40 位 SHA 直连获取（C11）。
 > 该项不影响源码公开的许可结论。
-Release 资产为 `SoarClient-7.1.2-Lite.zip`（67052131 B / SHA-256 `aba71510832eca07d0ac45efa8b3df3fa555e37bb82adc4e69ee303768a9d386`），
-该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
+Release 资产为 `SoarClient-7.1.2-Lite.zip`（67076792 B / SHA-256 `ddcd3a22e2839463a1dae34925b0db7f8e7e4504dc029d2aa3588e7927e4e37d`），
+该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐；
+玩家自己装好后重跑安装器，会自动接进客户端（D-14）。
 
 > **资产已于 2026-12-12 晚替换**（见 D-13）：新包内 `jfxrt-8.jar` 为 Zulu 版、
 > `install.bat` 为 14445 B / 417 行含 OptiFine 检测、包内 jar 为 `e3fddca6…`（30307292 B）。

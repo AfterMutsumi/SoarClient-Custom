@@ -32,6 +32,10 @@ set "MINECRAFT_DIR=D:\你的路径\.minecraft"
 装好后可以回到安装窗口输入 `1` 重新检测，不想装直接回车也能把客户端本体装完。
 本项目的服务器和 GitHub Release 不提供 OptiFine 文件。
 
+装完 OptiFine 之后再跑一次 `install.bat`：如果本机已有打好补丁的 OptiFine，脚本会把它自动接进
+`1.8.9-SoarClient`（写 `optifine-1.8.9.jar` 并补上版本清单条目），不需要手动改文件。
+如果只放了安装器原文件（还没点过 Install），脚本会认出来并提醒你先去打补丁。
+
 ## 功能
 
 ### 音乐播放器

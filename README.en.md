@@ -37,6 +37,11 @@ installs normally. If not, it shows the official site above — install OptiFine
 to re-check, or just press Enter to install SoarClient without it. Neither this project's server nor
 its GitHub Release hosts OptiFine files.
 
+After OptiFine is installed, run `install.bat` once more: if a patched OptiFine jar is present, the
+script links it into `1.8.9-SoarClient` for you (writes `optifine-1.8.9.jar` and adds the version-manifest
+entry) — no manual editing. If all it finds is the raw installer jar (never pressed Install), it says so
+and tells you to patch it first.
+
 ## Features
 
 ### Music player
