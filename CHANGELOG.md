@@ -36,6 +36,15 @@
 - **移出 14 个 `.bak` 文件**（8 份 install.bat 旧版 + 6 份版本清单旧版），`_rel/SoarClient-7.1.2-Lite`
   从 66 个文件 / 80921850 B 降到 **52 个文件 / 71532848 B**。
 
+### 验证（本日实测）
+
+- **换成 Zulu 版后实机启动一次**：用 `_tools/uicapture_launch.bat`（classpath 含换过的启动器侧 `jfxrt-8.jar`）跑无头全流程，
+  EXIT=0，日志 584 行，`sequence complete` 出现、`OptiFine` 143 次、`ClassNotFoundException` 0 次。
+  注意日志里 `JavaFX`/`jfx` 关键字 0 次，说明本次未走到 JavaFX 代码路径，**只证明该 jar 不会让客户端启动失败**。
+- **已发布 Release 资产解包比对**：与当前分发包同为 52 个文件，仅 6 个不同（Oracle 版 `jfxrt-8.jar`、旧版 `install.bat` 5685 B、
+  旧 `soarclient.jar`、旧版本清单、两份 README）。资产内 `mechvibes` 与 `optifine` 路径均为 0 处。
+  逐项对照与三种处置方案见 `PUBLICATION_AUDIT.md` 的 D-12。
+
 ### 文档
 
 - 提交号批量更新：历史重写后全部提交 SHA 均变化，`CHANGELOG.md`、`FEATURE-COMPARISON.md`、
@@ -43,6 +52,9 @@
   上游基线 `cd02a9e`、Soar 8.0 仓库头 `a757238` 等非本仓库提交不在替换范围。
 - `NOTICE.md`、`licenses/THIRD-PARTY-NOTICES.md`、`PUBLICATION_AUDIT.md` 补记分发包侧 JavaFX 的替换事实，
   以及 v7.1.2 Release 资产内仍是 Oracle 版的现状。
+- **仓库已转为公开**（`gh repo edit --visibility public`，实测 `visibility=PUBLIC`、`isPrivate=false`）。
+  公开后复核：已重写的旧提交仍可按完整 40 位 SHA 直连获取（未登录也能 fetch），
+  资产内 Oracle 版 `jfxrt-8.jar` 仍可下载；两者已分别记入 `PUBLICATION_AUDIT.md` 的 C11 与 C12。
 
 ---
 

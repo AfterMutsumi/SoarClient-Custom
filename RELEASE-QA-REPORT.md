@@ -2,7 +2,7 @@
 
 检查时间：2026-12-08
 检查对象：`D:/DSH lele/dango` → GitHub `AfterMutsumi/SoarClient-Custom`，分支 `main`
-**仓库当前为 PRIVATE（维护者设定，本次未改动）**
+**仓库当时为 PRIVATE（本报告成文时的状态；2026-12-12 已改为 PUBLIC，见文末补注）**
 检查提交：`cf06909`（本次两项文档提交之后）
 检查范围：只动文档与 GitHub 页面元数据。**未改 `src/`、未改 `一键构建.bat` / `install.bat`、未重新构建 jar、未动 `_rel/` 与 `_stitch/`。**
 
@@ -15,6 +15,7 @@
 > Mechvibes 音频与 Oracle 版 JavaFX jar，详见 `PUBLICATION_AUDIT.md` 的 D-11）。
 > 下文所有提交号已按重写映射更新为现行 SHA，提交内容与顺序未变，结论仍然成立。
 > 报告内「仓库为 PRIVATE」「tag 指向 91f93fc」等状态描述是**检查当时**的事实，非当前状态。
+> 2026-12-12 补注：仓库已改为 **PUBLIC**；tag `v7.1.2` 已修正为 `75468d0`；全部提交 SHA 因历史重写而变化（本文件内 27 处提交号已同步）。
 
 ## 一、修改文件列表
 
@@ -49,7 +50,7 @@
 |---|---|---|
 | description | （空） | `SoarClient-Custom - a Minecraft 1.8.9 client (unofficial LGPL-3.0 fork of Soar-Client/Legacy-SoarClient)` |
 | topics | （空） | `minecraft`、`minecraft-1-8-9`、`minecraft-client`、`forge`、`lgpl-3-0`、`client-fork`、`java` |
-| visibility | PRIVATE | PRIVATE（未改） |
+| visibility | PRIVATE | PRIVATE（当时未改；2026-12-12 已改为 PUBLIC） |
 
 **已核实**。证据：`gh repo view AfterMutsumi/SoarClient-Custom --json description,repositoryTopics,visibility` 返回
 `{"description":"SoarClient-Custom - a Minecraft 1.8.9 client (unofficial LGPL-3.0 fork of Soar-Client/Legacy-SoarClient)","isPrivate":true,"repositoryTopics":[7 项],"visibility":"PRIVATE"}`。
@@ -291,7 +292,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 
 ### 7.1 结论
 
-**仓库当前为 PRIVATE，本次未改动可见性。** Release v7.1.2 与其资产保持原样，仅替换了文案。
+**检查当时仓库为 PRIVATE，本次未改动可见性**（2026-12-12 已改为 PUBLIC 并重写历史）。Release v7.1.2 与其资产保持原样，仅替换了文案。
 本轮改动全部落在文档与 GitHub 页面元数据，未触及任何代码、构建脚本或二进制。
 
 **如果后续要转回 PUBLIC，建议先处理这两项**：R5（主菜单版本号显示 "vCustom"）与 R7（本地 tag 错位）。
@@ -301,7 +302,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 
 | # | 检查项 | 结果 | 级别 | 证据 |
 |---|---|---|---|---|
-| 1 | 仓库可见性未变（PRIVATE） | 通过 | 已核实 | `gh repo view --json visibility` → `PRIVATE` |
+| 1 | 仓库可见性未变（当时 PRIVATE） | 通过（当时） | 已核实 | `gh repo view --json visibility` → `PRIVATE`（2026-12-12 已改为 PUBLIC） |
 | 2 | Release 未被删除、资产完整 | 通过 | 已核实 | `gh release view v7.1.2 --json assets,isDraft,isPrerelease`：1 个资产、64149131 B、digest 相符、`isDraft:false` |
 | 3 | tag 未被改动 | 通过 | 已核实 | `gh api git/refs/tags/v7.1.2` → `6fe97233…` |
 | 4 | About 以 SoarClient-Custom 为唯一品牌 | 通过 | 已核实 | description + 7 个 topics |
@@ -344,7 +345,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 |---|---|---|---|
 | `一键构建.bat` | 35831 B / 1009 行（`942c2cf`） | **1445 行 / 57203 B** | `572f76b51c33031808a79a6f0e3a849c46d450b31d3608447bb05632a156587b` |
 | `tools/soar-helper.ps1` | 不存在 | **316 行 / 13752 B**（新增，已在版本库） | `1ef1bd41fc5a00ae2b8032b922c1d02848e4ef775c3df5ca75d8597a74aa81f4` |
-| `install.bat`（分发包内） | 1738 B | **325 行 / 11180 B** | `574f93f5774f83c4d75c16e2e9393aea4dd402d9e5762ff639982e6ae2eddb9b` |
+| `install.bat`（分发包内） | 1738 B | **325 行 / 11180 B**（当时；后转 GBK 并增 OptiFine 检测，现 417 行 / 14445 B，整体 SHA-256 随构建同步常量而变化） | `574f93f5774f83c4d75c16e2e9393aea4dd402d9e5762ff639982e6ae2eddb9b` |
 
 由此产生的新事实：
 
@@ -358,6 +359,24 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
    代码与已发布包同一份，且与 D-2 至 D-5 的实机验证对应。
 3. 上文第 1 节的修改文件列表未含这两个脚本与此后新增的文档改动；完整清单见
    `CHANGELOG.md` 的 2026-12-08 节与 `PUBLICATION_AUDIT.md` 的 B-7 节。
+
+## 九、2026-12-12 状态（不改写上文历史结论）
+
+上文成文于 2026-12-08，之后仓库发生了三类变化，只在此处补充当前事实，前八节保持原样：
+
+| 项 | 检查时 | 现在 |
+|---|---|---|
+| 仓库可见性 | PRIVATE | **PUBLIC**（2026-12-12） |
+| 提交 SHA | 旧 35 个 | 全部重写（35 个提交数量不变，tree 与旧 HEAD 相同） |
+| tag `v7.1.2` | 本地错指 `91f93fc` | `75468d0`（与远端一致） |
+| `libs/jfxrt.jar` | Oracle 版 | Zulu 版（`d7050c5e…`），且启动器侧与分发包内的副本也已替换 |
+| 分发包 `install.bat` | 1738 B | 14445 B（含 OptiFine 检测与引导） |
+| 已发布 v7.1.2 资产 | — | **未改动**，内仍含 Oracle 版 `jfxrt-8.jar` 与旧 `install.bat` |
+
+未解决项只有两处，且都在 GitHub 侧：C11（旧对象可按完整 SHA 直连）与 C12（资产内 Oracle jar）。
+详见 `PUBLICATION_AUDIT.md` 的 D-11、D-12 与第六节风险表。
+
+---
 
 ## 附：本次用到的关键命令
 

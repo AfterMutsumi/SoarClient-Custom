@@ -524,6 +524,8 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 三处原 Oracle jar 各留一份 `.bak-oracle-20261212` 备份（在 `_rel` 里那份已移到 `_tools/_held/rel-bak-20261212/`，不进分发目录）。
 替换后实测：`_rel` 全目录 52 个文件逐个算 SHA-1，**Oracle blob 命中 0**。
 
+**换后实机验证（2026-12-12）**：用 `_tools/uicapture_launch.bat`（classpath 里含 `G:\PCL II\minecraft\.minecraft\libraries\soar\jfxrt\8\jfxrt-8.jar`，即换过的启动器侧副本）跑一次无头全流程，**EXIT=0**，日志 `_tools/_ofzulu_launch.log` 584 行：`sequence complete` 出现、`OptiFine` 143 次、`ClassNotFoundException` 0 次。**该结论的边界**：日志里 `JavaFX`/`jfx`/`QuantumRenderer` 关键字出现 **0 次**，说明本次流程没有走到 JavaFX 代码路径（客户端只在本地音乐与内置浏览器里用到它，两者本就因缺原生库不可用）。所以这条只证明「换成 Zulu 版后客户端不会因为这个 jar 而启动失败」，**不等于**验证了 JavaFX 功能本身；功能可用性仍受 C5（缺原生库）限制。
+
 **顺带恢复 OptiFine 条目**：部署清单 47 → 48 条（56644 → 57267 B），插回 `soar:optifine:1.8.9`（index 40，`e3fddca6…` 那条之后）。分发包清单按许可纪律**保持 47 条不含 OptiFine**。
 
 **分发包清理**：移出 14 个 `.bak` 文件（8 份 install.bat 旧版 + 6 份清单旧版），`_rel` 从 66 个文件 / 80.9 MB 降到 **52 个文件 / 71532848 B**。
