@@ -48,6 +48,12 @@ GPL-2.0 全文加 Classpath Exception 条款，已原样存入 `licenses/GPL-2.0
 替换前用的是 Oracle JDK 8 自带的 `jfxrt.jar`（18211499 B，17 处类文件头含
 `ORACLE PROPRIETARY/CONFIDENTIAL`），**不可再分发**，已移除。
 
+启动器侧的 `libraries/soar/jfxrt/8/jfxrt-8.jar`、精简分发包内的同名文件，以及
+`libraries/net/soarclient/offline/jfxrt/1/jfxrt-1.jar`，一度仍是这份 Oracle 构建；
+2026-12-12 已全部换成上文的 Zulu 构建（9150720 B / sha1
+`d7050c5e0720c9878566d2c2e28fe32f5d41291c`），两份版本清单里该条的 size 与 sha1 同步更新。
+2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版，见 `PUBLICATION_AUDIT.md`。
+
 代码中仍在使用 JavaFX：
 `src/main/java/me/eldodebug/soar/management/music/MusicManager.java` 用 `javafx.scene.media.MediaPlayer`
 播放本地音乐，运行时依赖 `jfxrt.jar`。

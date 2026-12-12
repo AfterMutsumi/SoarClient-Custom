@@ -3,7 +3,7 @@
 检查时间：2026-12-08
 检查对象：`D:/DSH lele/dango` → GitHub `AfterMutsumi/SoarClient-Custom`，分支 `main`
 **仓库当前为 PRIVATE（维护者设定，本次未改动）**
-检查提交：`5f6b15e`（本次两项文档提交之后）
+检查提交：`cf06909`（本次两项文档提交之后）
 检查范围：只动文档与 GitHub 页面元数据。**未改 `src/`、未改 `一键构建.bat` / `install.bat`、未重新构建 jar、未动 `_rel/` 与 `_stitch/`。**
 
 > 证据分级说明：本报告中「已核实」= 本次实测（命令输出或哈希复算）；「静态检查」= 只读源码/文本推断，未实跑；
@@ -11,15 +11,20 @@
 
 ---
 
+> **2026-12-12 补注**：本报告写成于 git 历史重写之前（重写目的：从历史移除不可再分发的
+> Mechvibes 音频与 Oracle 版 JavaFX jar，详见 `PUBLICATION_AUDIT.md` 的 D-11）。
+> 下文所有提交号已按重写映射更新为现行 SHA，提交内容与顺序未变，结论仍然成立。
+> 报告内「仓库为 PRIVATE」「tag 指向 91f93fc」等状态描述是**检查当时**的事实，非当前状态。
+
 ## 一、修改文件列表
 
 ### 本次新增/修改（已提交并推送）
 
 | 文件 | 变更 | 提交 |
 |---|---|---|
-| `CHANGELOG.md` | 2 行品牌名修正 | `d3a2dcd` |
-| `FEATURE-COMPARISON.md` | 1 行第三方模块名改回 DangoMusic | `d3a2dcd` |
-| `PUBLICATION_AUDIT.md` | MiSans 章节重写（+48/-12）、可见性更正 | `5f6b15e` |
+| `CHANGELOG.md` | 2 行品牌名修正 | `fb0d996` |
+| `FEATURE-COMPARISON.md` | 1 行第三方模块名改回 DangoMusic | `fb0d996` |
+| `PUBLICATION_AUDIT.md` | MiSans 章节重写（+48/-12）、可见性更正 | `cf06909` |
 | `RELEASE-QA-REPORT.md` | 本报告（新增） | 见本次提交 |
 
 ### GitHub 页面元数据（非文件）
@@ -181,16 +186,16 @@ digest `sha256:9cd7f757…c85`、asset id `RA_kwDOWHgM6M4ycoZf`、downloadCount 
 | `refs/tags/v7.1.2`（远端） | `6fe97233cbddc2e4857ea4027e8fe8577c4309b5` | `94c34f71016a4e56989fce3f948a9e9220d997af` |
 | Release 包内含 jar 的构建来源 | `6b0a4297579ef4a419180119cbc02ef9f0f04295`（构建日志 `logs/build-20261208-001244.log` 第 4 行） | — |
 | `main`（本次检查前） | `e46b8f00fd157c52d17847f37d5ca55761007039` | `28e0258be256106d62f789008e7c81c16827c6f0` |
-| `main`（本次检查后） | `5f6b15e`（新） | — |
+| `main`（本次检查后） | `cf06909`（新） | — |
 
 **已核实**：`git rev-parse`、`git rev-parse HEAD^{tree}`、`gh api git/refs/tags/v7.1.2`。
 
-**tag 与 main 不一致是正常状态**：v7.1.2 打在做给玩家看的 README 那一版（`6fe9723`），此后 main 又前进了
-3 个纯文档提交（`f12eba8`、`e46b8f0`、本次 `d3a2dcd`+`5f6b15e`）。
+**tag 与 main 不一致是正常状态**：v7.1.2 打在做给玩家看的 README 那一版（`75468d0`），此后 main 又前进了
+3 个纯文档提交（`37df9da`、`3c7cac7`、本次 `fb0d996`+`cf06909`）。
 
-### 4.2 `6fe9723` → 本次检查前 `e46b8f0` 的差异
+### 4.2 `75468d0` → 本次检查前 `3c7cac7` 的差异
 
-`git diff --stat 6fe9723 HEAD` = **3 个文件，10 增 5 删，全部是文档**：
+`git diff --stat 75468d0 HEAD` = **3 个文件，10 增 5 删，全部是文档**：
 
 | 文件 | 变化 | 内容 |
 |---|---|---|
@@ -205,14 +210,14 @@ digest `sha256:9cd7f757…c85`、asset id `RA_kwDOWHgM6M4ycoZf`、downloadCount 
 
 | 提交 | `git archive --prefix=src/` 大小 | SHA-256 |
 |---|---|---|
-| `6fe9723`（tag） | 55490560 B | `8438de2ab117c9acc5c695b2e2afee1d86c65bd04732bc09a09406630126ddbe` |
-| `e46b8f0`（检查前 main） | — | `c50cae8dad759794141700165cc91ebcd50e174ef9de02400b1dad590477e158` |
+| `75468d0`（tag） | 55490560 B | `8438de2ab117c9acc5c695b2e2afee1d86c65bd04732bc09a09406630126ddbe` |
+| `3c7cac7`（检查前 main） | — | `c50cae8dad759794141700165cc91ebcd50e174ef9de02400b1dad590477e158` |
 
 两份不同只因为 `NOTICE.md`/`README*.md` 三处文档差异。**已核实**（`git archive | sha256sum`）。
 
 ### 4.4 JAR 内嵌许可文本与仓库不一致 —— 必须如实记录
 
-| 文件 | JAR 内（`META-INF/`） | 仓库 `6fe9723`（tag） | 仓库 HEAD |
+| 文件 | JAR 内（`META-INF/`） | 仓库 `75468d0`（tag） | 仓库 HEAD |
 |---|---|---|---|
 | `licenses/THIRD-PARTY-NOTICES.md` | `d0e2ce7e2f290aee39cbab6f0d244580d4162b4097721e90d7246f81b48908c1` / 10942 B | `177fa25c…` / 10951 B | `177fa25c…` / 10951 B |
 | `NOTICE.md` | `1b4ec476b82c8324b811a5b090703bc2c3e2b4d79bbffb87bba25e6ebaaed3c1` / 10455 B | `1b4ec476…` / 10455 B（一致） | `8e8afd74…` / 10810 B |
@@ -222,7 +227,7 @@ digest `sha256:9cd7f757…c85`、asset id `RA_kwDOWHgM6M4ycoZf`、downloadCount 
 
 具体差异：
 
-1. **`THIRD-PARTY-NOTICES.md` 少一个 "JOrbis"**。JAR 内那版等于仓库 `6b0a429` 版（10942 B），
+1. **`THIRD-PARTY-NOTICES.md` 少一个 "JOrbis"**。JAR 内那版等于仓库 `5151c11` 版（10942 B），
    与 tag 版（10951 B）唯一差别是第 162 行「DangoMusic 内嵌：Inter 字体子集、ZXing core、JLayer、**JOrbis**、Kotlin 标准库」
    这一句里的 `JOrbis` 二字。**JOrbis 的许可全文 `licenses/JOrbis-LGPL-2.1.txt`（26533 B，
    `fcbdfebc9085db98ca527274d6f2b83c1ba88837336f519653bb0d9d4238533a`）在 JAR 内是齐全的，
@@ -231,7 +236,7 @@ digest `sha256:9cd7f757…c85`、asset id `RA_kwDOWHgM6M4ycoZf`、downloadCount 
    `apiKey` / `databaseUrl` 与上游公开仓库完全相同」的说明。这段是给审计读者看的，不影响分发义务。
 
 **成因（静态推断，已用时间戳佐证）**：构建发生在 2026-12-08 00:13:03（`build/libs/SoarClient-Release.jar` mtime），
-而 `THIRD-PARTY-NOTICES.md` 的磁盘 mtime 是 00:13:02、`6fe9723` 提交时间是 00:16:29 —— 即
+而 `THIRD-PARTY-NOTICES.md` 的磁盘 mtime 是 00:13:02、`75468d0` 提交时间是 00:16:29 —— 即
 **构建时工作区里 `licenses/` 目录已经是新版（含 JOrbis 全文），但两个汇总文本还是旧版**。
 `build.gradle:117-128` 的 `from('licenses'){ into 'META-INF/licenses' }` 与 `from('NOTICE.md'){ into 'META-INF' }`
 走的是同一份磁盘文件，所以 JAR 内出现「许可全文齐全但汇总表落后」的混合状态。
@@ -257,8 +262,8 @@ digest `sha256:9cd7f757…c85`、asset id `RA_kwDOWHgM6M4ycoZf`、downloadCount 
 | 同上 | 30306972 B | SHA-256 `63cbb8a51817e8ce29b3989b407f29e07bdd62638d024129cc3a4303e9c7019c` | 已核实 |
 | 同上条目数 | 3322 | — | 已核实（`tar -tf` 计数） |
 | 构建中间产物 `build/libs/SoarClient-Release.jar` | 27155128 B | SHA-256 `232a0dc6f71727bc6187ef6fcb5e30530b03ad69c8ccbcf8f8aefe6a60205fd0` | 已核实（构建日志第 19 行同值） |
-| 源码归档 `git archive 6fe9723` | 55490560 B | SHA-256 `8438de2ab117c9acc5c695b2e2afee1d86c65bd04732bc09a09406630126ddbe` | 已核实 |
-| 源码归档 `git archive e46b8f0` | — | SHA-256 `c50cae8dad759794141700165cc91ebcd50e174ef9de02400b1dad590477e158` | 已核实 |
+| 源码归档 `git archive 75468d0` | 55490560 B | SHA-256 `8438de2ab117c9acc5c695b2e2afee1d86c65bd04732bc09a09406630126ddbe` | 已核实 |
+| 源码归档 `git archive 3c7cac7` | — | SHA-256 `c50cae8dad759794141700165cc91ebcd50e174ef9de02400b1dad590477e158` | 已核实 |
 | 仓库 `LICENSE` | 7817 B | SHA-256 `7d3a95e5e06978064ed3f8e2b7c8f845e7fd8a405294727cc708f94cb83b8059` | 已核实 |
 
 zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述**。本机没有 `unzip` 与 `python`，
@@ -276,7 +281,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 | R4 | **JAR 内嵌 `THIRD-PARTY-NOTICES.md` 含 `JOrbis` 摘要行缺失、`NOTICE.md` 缺 firebase 段** | 低 | **已知不一致，接受** | 许可全文齐全；差异仅汇总表一行与一段溯源说明（见 4.4） |
 | R5 | **主菜单署名显示 "SoarClient-Custom vCustom"** | 低 | **已知问题，未修** | `Soar.java:63` `version = "Custom"`，`GuiSoarMainMenu.java:172-175` 拼成 `"SoarClient-Custom v" + version`。本次禁止改 `src/`，**只记录待后续修复** |
 | R6 | **`Icon.ttf` 许可来源未确认** | 低 | 未取证 | 内部串为 `Copyright (c) 2022, EldoD`，属上游自制资源，随上游 LGPL 一并继承 |
-| R7 | **本地 tag `v7.1.2` 指向 `91f93fc`（上游 Initial commit），与远端不一致** | 低 | **已知，未修** | 若有人用 `git describe` 或本地 tag 打包会取错提交。远端 tag 正确（`6fe9723`）。本次禁止重打 tag，**只记录** |
+| R7 | **本地 tag `v7.1.2` 指向 `91f93fc`（上游 Initial commit），与远端不一致** | 低 | **已知，未修** | 若有人用 `git describe` 或本地 tag 打包会取错提交。远端 tag 正确（`75468d0`）。本次禁止重打 tag，**只记录** |
 
 **没有新增任何虚构的合规结论。** 所有「待核实 / 未取证」均按原样保留。
 
@@ -304,7 +309,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 | 6 | 第三方模块名未被误改 | 通过 | 已核实 | DangoMusic / DangoMusicApi / DangoSongCard / DangoIsland / `integration/dango/` 全部保留 |
 | 7 | Soar 8.0 五项写为「灵感 + 重新实现」 | 通过 | 已核实 | Release 文案第三节；`FEATURE-COMPARISON.md` 第七节「代码/功能创意/许可后果」三分表 |
 | 8 | 未虚构图省功能 | 通过 | 已核实 | 五项均注明「不是移植，也没有使用 8.0 的任何源码」，并给出渲染栈/事件系统/模组基类三处不可搬运的技术理由 |
-| 9 | `一键构建.bat` / `install.bat` 未被改动 | 通过 | 已核实 | `git status` 无该两文件；`git diff 6fe9723 HEAD --stat` 不含 |
+| 9 | `一键构建.bat` / `install.bat` 未被改动 | 通过 | 已核实 | `git status` 无该两文件；`git diff 75468d0 HEAD --stat` 不含 |
 | 10 | `src/` 未被改动 | 通过 | 已核实 | 同上，diff 不含 `src/` |
 | 11 | 未重新构建 jar | 通过 | 已核实 | `build/libs/SoarClient-Release.jar` mtime 仍为 2026-12-08 00:13:03 |
 | 12 | `_rel/` `_stitch/` 未被改动 | 通过 | 已核实 | 未出现在任何 diff 与 `git status` |
@@ -333,11 +338,11 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 ## 八、检查之后的变更（2026-12-08 补记，不改写上文历史结论）
 
 上文 7.2 第 9 项记录「`一键构建.bat` / `install.bat` 未被改动」，那条**在检查当时为真**。
-此后维护者下达了构建工具重写任务，两个脚本均已改动（提交 `7ba8bce`）：
+此后维护者下达了构建工具重写任务，两个脚本均已改动（提交 `30b41c9`）：
 
 | 文件 | 检查时 | 现在 | SHA-256 |
 |---|---|---|---|
-| `一键构建.bat` | 35831 B / 1009 行（`c007c59`） | **1445 行 / 57203 B** | `572f76b51c33031808a79a6f0e3a849c46d450b31d3608447bb05632a156587b` |
+| `一键构建.bat` | 35831 B / 1009 行（`942c2cf`） | **1445 行 / 57203 B** | `572f76b51c33031808a79a6f0e3a849c46d450b31d3608447bb05632a156587b` |
 | `tools/soar-helper.ps1` | 不存在 | **316 行 / 13752 B**（新增，已在版本库） | `1ef1bd41fc5a00ae2b8032b922c1d02848e4ef775c3df5ca75d8597a74aa81f4` |
 | `install.bat`（分发包内） | 1738 B | **325 行 / 11180 B** | `574f93f5774f83c4d75c16e2e9393aea4dd402d9e5762ff639982e6ae2eddb9b` |
 
@@ -345,7 +350,7 @@ zip 与 jar 的 SHA-1/SHA-256 都是本次现场复算，**不是抄任务描述
 
 1. **已发布资产 v7.1.2 内的 `install.bat` 已是旧版**，且包内 jar 为 `600edb26…`。
    按「已发布资产不可变」纪律**不重建、不重打 tag、不换资产**，差异在此如实披露。
-   当前源码（`7ba8bce`）构建产物为 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82` / 30307292 B / 3322 条目。
+   当前源码（`30b41c9`）构建产物为 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82` / 30307292 B / 3322 条目。
 2. **已发布资产 jar 与当前部署 jar 逐条目比对**（自写中央目录解析）：3322 vs 3322 条目、
    条目名集合完全一致、缺失 0；CRC 有差异的仅 3 个文件
    （`META-INF/licenses/THIRD-PARTY-NOTICES.md`、`META-INF/NOTICE.md`、`NOTICE.md`），
@@ -362,8 +367,8 @@ gh repo view   AfterMutsumi/SoarClient-Custom --json description,repositoryTopic
 gh release edit v7.1.2 --notes-file _tools/release-v7.1.2-new.md
 gh release view v7.1.2 --json tagName,name,isDraft,isPrerelease,assets
 gh api repos/AfterMutsumi/SoarClient-Custom/git/refs/tags/v7.1.2
-git diff --stat 6fe9723 HEAD
-git archive --format=tar --prefix=src/ 6fe9723 | sha256sum
+git diff --stat 75468d0 HEAD
+git archive --format=tar --prefix=src/ 75468d0 | sha256sum
 tar -xf …SoarClient-7.1.2-Lite.zip -C _tools/qaj/
 git -c http.curloptResolve="github.com:443:20.205.243.166" push origin HEAD
 ```

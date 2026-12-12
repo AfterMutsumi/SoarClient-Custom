@@ -10,6 +10,42 @@
 
 ---
 
+## 2026-12-12
+
+### 安全（git 历史重写）
+
+- **从全部 35 个提交移除两份不可再分发内容**：Mechvibes 的 78 个音效 wav（`src/main/resources/assets/minecraft/soar/mechvibes/**`，在前 13 个提交可见）、
+  以及 Oracle JDK 8 自带的 `libs/jfxrt.jar`（blob `6906d117`，在 `ccf27ee` 与 `cddcdbc` 两个提交可见）。
+  后者替换为仓库早已在用的 Azul Zulu FX 构建（blob `abaf2c6a`，9150720 B / sha1 `d7050c5e…`）。
+  重写只改这两条路径，author/committer/日期/提交说明原样保留；35 个提交数量不变，新 HEAD 的 tree 与旧 HEAD **完全相同**（`87a7be61`）。
+  逐提交比对：相对旧版只有 79 个路径不同，全部是上述两处，unexpected = 0。详见 `PUBLICATION_AUDIT.md` 的 D-11。
+- **本地 tag `v7.1.2` 修正**：原指上游 `91f93fc`（Initial commit，与远端不一致），改为 `75468d0`（v7.1.2 Release 对应的提交）。
+
+### 修复（JavaFX 全链换成可再分发版本）
+
+- **启动器侧与分发包里的 Oracle 版 JavaFX 已换掉**。仓库内的 `libs/jfxrt.jar` 早已是 Zulu 版，但
+  `libraries/soar/jfxrt/8/jfxrt-8.jar`（启动器侧 + 精简分发包各一份）与
+  `libraries/net/soarclient/offline/jfxrt/1/jfxrt-1.jar` 一直是 Oracle 版（18211499 B / `f0d06e2d…`，17 处类文件头含
+  `ORACLE PROPRIETARY`）。三份已统一换成 9150720 B / `d7050c5e…`，两份版本清单里该条的 size 与 sha1 同步更新。
+  替换后逐文件复算 SHA-1，分发包内 Oracle blob 命中 **0**。
+- **部署清单重新补回 `soar:optifine:1.8.9`**：12-09 恢复的条目在当天 00:20 – 00:36 之间再次丢失（47 条 / 56644 B）。
+  本次插回后 48 条 / 57267 B，位置在 `soar:soarclient:7.1.2` 之后。分发包清单按许可纪律保持 47 条不含 OptiFine。
+
+### 清理（分发包）
+
+- **移出 14 个 `.bak` 文件**（8 份 install.bat 旧版 + 6 份版本清单旧版），`_rel/SoarClient-7.1.2-Lite`
+  从 66 个文件 / 80921850 B 降到 **52 个文件 / 71532848 B**。
+
+### 文档
+
+- 提交号批量更新：历史重写后全部提交 SHA 均变化，`CHANGELOG.md`、`FEATURE-COMPARISON.md`、
+  `PUBLICATION_AUDIT.md`、`RELEASE-QA-REPORT.md` 共 74 处引用已按映射换成新 SHA。
+  上游基线 `cd02a9e`、Soar 8.0 仓库头 `a757238` 等非本仓库提交不在替换范围。
+- `NOTICE.md`、`licenses/THIRD-PARTY-NOTICES.md`、`PUBLICATION_AUDIT.md` 补记分发包侧 JavaFX 的替换事实，
+  以及 v7.1.2 Release 资产内仍是 Oracle 版的现状。
+
+---
+
 ## 2026-12-09
 
 ### 修复（本机部署的 OptiFine 丢失）
@@ -73,9 +109,9 @@
   （含 PCL `Setup.ini` 的 `LaunchFolderSelect`）、跳过安装包自身目录、`certutil` 校验 SHA1。
   修正斜杠路径会绕过「装到安装包自身」判断、最终 `xcopy` 报 `Cannot perform a cyclic copy` 的问题。
 - 文档同步：`PUBLICATION_AUDIT.md` 更正旧版脚本的实测大小（早期写的 30335 B / 981 行与仓库不符，
-  实际 `c007c59` 版为 35831 B / 1009 行），新增 B-7 节记录本次工具重写与沙箱验证，
+  实际 `942c2cf` 版为 35831 B / 1009 行），新增 B-7 节记录本次工具重写与沙箱验证，
   D-1 节改为三次构建的完整证据表，并在发布判断 Q3 注明已发布资产已过时且按纪律不重建。
-  `7ba8bce`
+  `30b41c9`
 
 ### 编码（控制台乱码专项）
 
@@ -132,7 +168,7 @@
   这个注入在上游本来就处于「apply failed」状态（`0 succeeded`），是审计提交把它改成
   `HEAD` 后才第一次真正生效，因此是回归。
   处理：整块删除该注入。
-  `3f08dbb`
+  `d63a4b9`
 
 - **饱和度设置退出重进后数值不一致（P1）**。
   根因是 `management/mods/impl/ColorSaturationMod.java` 的 `onShader` 在窗口尺寸变化时
@@ -141,7 +177,7 @@
   实际渲染用的是 `colorsaturation.fsh` 里的默认值 0.8。
   处理：加 `uniformsDirty` 标志，重建后置 `true`，判断改为
   `if (uniformsDirty || prev* != *)`。
-  `8ef8753`
+  `d05bab0`
 
 - **HUD 靠边与窗口缩放错位（P1）**。四个原因叠加：
   1. 锚点 `anchorRight / anchorBottom / anchorGapX / anchorGapY` 只存在内存里，不写进 profile；
@@ -155,11 +191,11 @@
   `SoarHandler` 监听 `EventUpdateFramebufferSize` 遍历 `getHudMods()` 调 `onScreenResized()`；
   删除 `MixinMinecraft.preRun`。顺带修 `GuiEditHUD` 的 `findFirst().get()` 无保护、
   滚轮条件写反（`if (dWheel > 1)` / `if (dWheel < 1)` 重复命中）、调试残留 `println`。
-  `deedb59`
+  `48d6302`
 
 ### 重构
 
-- **一键构建脚本重写**（`一键构建.bat`，实测 `git show c007c59:一键构建.bat` 为 35831 B / 1009 行 / CRLF）。
+- **一键构建脚本重写**（`一键构建.bat`，实测 `git show 942c2cf:一键构建.bat` 为 35831 B / 1009 行 / CRLF）。
   六项配置：`SOAR_JDK8`、`SOAR_MC_DIR`、`SOAR_VERSION`、`SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、
   `SOAR_PKG`，环境变量优先于 `build-config.ini`。首次运行自动生成配置文件和 `logs/`。
   菜单 0-7：完整构建部署 / 仅构建 / 仅部署 / 清理缓存 / 检查环境 / 改配置 / 看日志。
@@ -167,7 +203,7 @@
   版本清单、写权限。部署后校验大小、条目数、`mixins.soar.json`、`LICENSE`、sha1。
   失败给恢复提示。日志记录 Git SHA、Java 版本、产物 SHA-256。
   `SOAR_BUILD_ACTION` 支持无人值守。
-  `c007c59`
+  `942c2cf`
 
 ### 移除
 
@@ -177,20 +213,20 @@
   `ModManager` 中的模块注册、`ModIcons` 图标映射、`TranslateText` 13 个常量、
   三份语言包 14 个键、`assets/minecraft/soar/mechvibes/` 下 78 个 wav。
   共用件保留（`Sound` 仍被 `KillSoundsMod` 使用，`MaterialIcons.KEYBOARD` 多处共用）。
-  `19b78f4`
+  `1dc90ad`
 
 ### 功能
 
 - **模组菜单首页右上角「更新日志」卡片改为音乐播放面板**。
   复用现有 `DangoMusicApi` / `MusicManager`，沿用 ModMenuTheme 视觉，
   无播放器与无歌曲时显示空状态，不挤压左侧列表。版本胶囊改为打开更新日志悬浮窗的入口。
-  `75c364d`
+  `182ad69`
 
 ### 测试
 
 - `debug/UiCapture.java` 增加首页两处点击探针（音乐卡、版本胶囊），
   实测音乐卡跳转正确、版本胶囊打开更新日志悬浮窗正确。
-  `3f4cfb1`
+  `88ea9f4`
 
 ---
 
@@ -199,7 +235,7 @@
 ### 导入
 
 - 以 SoarClient-Custom 分支形式导入 Legacy-SoarClient `cd02a9e`，补充衍生声明。
-  `32211fb`
+  `ccf27ee`
 
 ### 修复
 
@@ -212,7 +248,7 @@
 - 统一两个构建产物的许可布局：根目录 `LICENSE` + `NOTICE.md`，
   `META-INF/licenses/` 放第三方全文。
 - 删除 `HitFX` 模块，隔离发布 jar。
-  `99f54d4`、`060cf7b`
+  `a93faf2`、`cddcdbc`
 
 ### 清理
 
@@ -220,14 +256,14 @@
   `libs/slf4j-api-2.0.7.jar`（`libs/` 从 11 个 jar 减到 7 个）。
 - 删除 19 个无引用资源（fogblur 三件套、`logo.png`、`microsoft-background.png`、
   11 张 hypixel 图标等，共 293225 B）。
-  `95835c5`
+  `5f62164`
 
 ### 文档
 
 - 新增发布前审计报告，记录许可证取证与构建验证。
-  `5df7cd9`
+  `515383b`
 - 补齐资产出处取证与 Mechvibes 音色包许可结论。
-  `b74e081`、`fc01199`、`715ac9f`
+  `35475e4`、`a3fb7b9`、`c3fef29`
 
 ---
 

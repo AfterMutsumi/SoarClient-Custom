@@ -1,10 +1,10 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PRIVATE**（2026-12-08 维护者改回私有），分支 `main`）
+审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PRIVATE**（2026-12-08 维护者改回私有；2026-12-12 重写 git 历史后待公开），分支 `main`）
 审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
-审计基线：`f3c2aeb` + 许可清理 + JOrbis 补齐；构建工具在 `c007c59` 与 `7ba8bce` 两次重写
+审计基线：`93130fd` + 许可清理 + JOrbis 补齐；构建工具在 `942c2cf` 与 `30b41c9` 两次重写
 构建产物（2026-12-08 最后一次构建 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` / **27155448 B** / 缝合后 3322 条目 / 部署 sha1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82`）
-已发布 Release 资产内的 jar：sha1 `600edb267ca7aa9adc5e4e9f657501919f099606` / 30306972 B（该资产发布于 `7ba8bce` 之前，按纪律不重建，差异见 4.4）
+已发布 Release 资产内的 jar：sha1 `600edb267ca7aa9adc5e4e9f657501919f099606` / 30306972 B（该资产发布于 `30b41c9` 之前，按纪律不重建，差异见 4.4）
 
 > 本报告分两个独立结论：**源码公开**（第一节）与 **JAR 分发**（第二节）。
 > 两者的义务不同 —— 源码公开触发的是「代码与资产的再分发」，JAR 分发额外触发「编译产物与嵌入资产的再分发」。
@@ -22,7 +22,7 @@
 | 2 | 衍生声明 | 合规 | `README.md` 明写「不是 Soar Client 官方发布，也没有获得上游团队的授权或背书」 |
 | 3 | 项目名一致 | 合规 | 仓库名、`README`、主菜单署名、`NOTICE.md` 全部为 SoarClient-Custom |
 | 4 | 第三方 jar（`libs/7` 个） | 合规 | 逐项见 `NOTICE.md` 第 2 节与 `licenses/THIRD-PARTY-NOTICES.md` 第二节 |
-| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0 |
+| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0。启动器侧与精简分发包内的同名 jar（含 `net/soarclient/offline` 副本）已于 2026-12-12 一并换成同一份 Zulu 构建，两份版本清单的 size/sha1 同步（见 4.5）；**2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版**（见 4.5） |
 | 6 | vendored 三包 | 合规 | `viaversion/28`、`mp3agic/36`、`mobends/41` 共 105 个文件，版权头覆盖 105/105，缺失 0（脚本实测） |
 | 7 | 字体 | **待核实（有约束）** | MiSans 三档**逐字节未改动**（见 1.2 节实测），主菜单左下角已署名；小米协议禁止改编，因此「未改动」这一点是可通过的前提，但**未改动情形下的再分发许可解释仍待核实**，不得标记为完全合规。MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
 | 8 | 键盘音效（原 Mechvibes） | **已消除** | 整个功能已删除（模组类、设置项、语言键、78 个 wav），见第三节 B-4 |
@@ -121,17 +121,17 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 
 | Bug | 等级 | 根因 | 提交 |
 |---|---|---|---|
-| 进世界后实体冻结、抽搐、玩家不能移动 | P0 | `MixinWorld` 的 `@ModifyVariable(HEAD, argsOnly)` 把 `isForced` 改成 `isForced && !isRemote`，客户端世界恒 `isRemote=true` → 所有实体跳过 tick | `3f08dbb` |
-| 饱和度退出重进数值不一致 | P1 | `ColorSaturationMod.onShader` 重建 `ShaderGroup` 后同步 `prev*`，`if (prev* != *)` 恒假，uniform 从不下发 | `8ef8753` |
-| HUD 靠边与窗口缩放错位 | P1 | 锚点不进 profile + 缩放无监听 + `EventUpdateFramebufferSize` 零监听者 + profile 存的是乘过 scale 的宽高 + `MixinMinecraft.preRun` 伪造最小窗口 | `deedb59` |
+| 进世界后实体冻结、抽搐、玩家不能移动 | P0 | `MixinWorld` 的 `@ModifyVariable(HEAD, argsOnly)` 把 `isForced` 改成 `isForced && !isRemote`，客户端世界恒 `isRemote=true` → 所有实体跳过 tick | `d63a4b9` |
+| 饱和度退出重进数值不一致 | P1 | `ColorSaturationMod.onShader` 重建 `ShaderGroup` 后同步 `prev*`，`if (prev* != *)` 恒假，uniform 从不下发 | `d05bab0` |
+| HUD 靠边与窗口缩放错位 | P1 | 锚点不进 profile + 缩放无监听 + `EventUpdateFramebufferSize` 零监听者 + profile 存的是乘过 scale 的宽高 + `MixinMinecraft.preRun` 伪造最小窗口 | `48d6302` |
 
 ### B-2 一键构建脚本重写
 
-`一键构建.bat` 全量重写：实测 `git show c007c59:一键构建.bat` 为 **35831 B / 1009 行**
+`一键构建.bat` 全量重写：实测 `git show 942c2cf:一键构建.bat` 为 **35831 B / 1009 行**
 （CRLF / UTF-8 无 BOM）。六项配置（`SOAR_JDK8`、`SOAR_MC_DIR`、`SOAR_VERSION`、
 `SOAR_LIB_NAME`、`SOAR_LIB_VERSION`、`SOAR_PKG`），环境变量优先于 `build-config.ini`。
 菜单 0-7，环境检测，部署后五项校验，失败给恢复提示，日志记录 Git SHA / Java 版本 /
-产物 SHA-256，`SOAR_BUILD_ACTION` 支持无人值守。`c007c59`
+产物 SHA-256，`SOAR_BUILD_ACTION` 支持无人值守。`942c2cf`
 
 > 早期文档把这一版写成 30335 B / 981 行，与仓库实际内容不符，已按 `git show` 实测值更正。
 
@@ -139,7 +139,7 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 
 右上角「更新日志」卡片换成音乐播放卡，复用 `DangoMusicApi` / `MusicManager`，
 沿用 ModMenuTheme 视觉，空状态处理到位，不挤压左侧列表。版本胶囊改为打开更新日志悬浮窗。
-`75c364d`
+`182ad69`
 
 ### B-4 Mechvibes 功能整体删除
 
@@ -147,23 +147,23 @@ MiSans 协议是非 SPDX、非 OSI 的自定义协议，且授予的是**可撤�
 实测均为该表述），不可再分发。删除：`MechvibesMod.java`、`mechibes/SoundKey.java`、
 `ModManager` 注册、`ModIcons` 映射、`TranslateText` 13 个常量、三份语言包 14 个键、
 `assets/minecraft/soar/mechvibes/` 78 个 wav。共用件保留（`Sound` 仍被 `KillSoundsMod` 用）。
-`19b78f4`
+`1dc90ad`
 
 ### B-5 文档重写
 
 `README.md` 重写（12796 B）、`FEATURE-COMPARISON.md` 新增（三方对照 + 5 个同名模组逐文件比对）、
-`CHANGELOG.md` 新增。`f3c2aeb`
+`CHANGELOG.md` 新增。`93130fd`
 
 ### B-6 许可文件清理（本次）
 
 删除 `licenses/MIT-Java-WebSocket.txt`（1097 B）与 `licenses/MIT-SLF4J.txt`（1108 B）：
-对应 jar 已在 `95835c5` 删除，`src/main` 中 `slf4j|java_websocket|jcef` 引用数 0。
+对应 jar 已在 `5f62164` 删除，`src/main` 中 `slf4j|java_websocket|jcef` 引用数 0。
 `NOTICE.md` 与 `licenses/THIRD-PARTY-NOTICES.md` 同步说明。重建后 jar 条目 1624 → **1622**，
 `META-INF/licenses/` 12 → **10 个文件**。
 
 ### B-7 构建工具再重写：校验、回滚、helper（本次）
 
-`c007c59` 那版 `一键构建.bat` 有三个实测缺陷，本次全部修掉并把工具升级为 **1446 行 / 54047 B**
+`942c2cf` 那版 `一键构建.bat` 有三个实测缺陷，本次全部修掉并把工具升级为 **1446 行 / 54047 B**
 （GBK(CP936) 无 BOM，SHA-256 `95cc3afb325f77004163865a39334c4e457e265829891447288f3db4d8052c6e`）：
 
 | # | 缺陷 | 复现 | 修法 |
@@ -226,7 +226,7 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 `Cannot perform a cyclic copy`；改为 `set "MC=%MC:/=\%"` 后重判。
 
 验证方式为 **沙箱真跑**（假 `.minecraft`、假分发包、路径故意含 `!` 与空格）加上一次真实全流程，
-见 D-1。`7ba8bce`
+见 D-1。`30b41c9`
 
 ---
 
@@ -267,11 +267,11 @@ CRLF 行数不变（1446 / 324），无 BOM，无 LF-only 行。
 
 | # | 时间 | 构建产物 | 缝合后 jar | 日志 |
 |---|---|---|---|---|
-| 1 | 阶段 7（`c007c59` 版脚本） | 27128234 B / SHA256 `d43b00b0…` | 27134995 B / SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目 | — |
+| 1 | 阶段 7（`942c2cf` 版脚本） | 27128234 B / SHA256 `d43b00b0…` | 27134995 B / SHA1 `d51fe59f2ddd57f4d0189d0ea15d01d5c8afa9bc` / 1622 条目 | — |
 | 2 | 2026-12-08 07:12（首跑新脚本） | — | 30307292 B / SHA1 `ad1355a4a0acafe01c5c79653e8e570576bfdcc9` / 3322 条目 | `logs/build-20261208-071243.log` |
 | 3 | 2026-12-08 07:24（修完菜单 bug 后） | 27155448 B / SHA256 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` | 30307292 B / SHA1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82` / 3322 条目 | `logs/build-20261208-072423.log` |
 
-**第 1 行与第 3 行的 jar 条目数差 1700，原因是 `6b0a429` 把 DangoMusic 模块重新打回包内**，不是构建不稳定。
+**第 1 行与第 3 行的 jar 条目数差 1700，原因是 `5151c11` 把 DangoMusic 模块重新打回包内**，不是构建不稳定。
 逐条目实测：缝合后多出的 1699 条中，`me/sorihiko/` 1670 条、`assets/dangomusic/` 24 条、
 `firebase.properties` 1 条、`me/eldodebug/` 4 条；同时构建产物里另有 3 个纯目录条目
 （`mechibes/`、`mcef/`、`download/file/`）不在缝合结果里。
@@ -483,6 +483,50 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 安装器也不联网、不调用任何下载逻辑。
 
 ---
+### D-11 历史重写与 JavaFX 全链替换（2026-12-12）
+
+**目的**：把仓库从 PRIVATE 转 PUBLIC 前，清除历史里两份不可再分发的内容。
+
+**历史重写（已完成）**
+
+| 项 | 结果 |
+|---|---|
+| 方法 | 自写 Node 脚本按路径前缀只重写受影响子树（`git mktree` + `git hash-object -t commit`），保留 author/committer/date/message |
+| 提交数 | 35 → 35（无 merge，全部重写） |
+| 删除内容 | `src/main/resources/assets/minecraft/soar/mechvibes/**`（78 个 wav，前 13 个提交可见） |
+| 替换内容 | `libs/jfxrt.jar` 从 Oracle blob `6906d117` 换成 Zulu blob `abaf2c6a`（`ccf27ee`、`cddcdbc` 两个提交） |
+| 新 HEAD | `1c222f035e222c68b1842250703a758e6cdf89c9`（旧 `1c222f0`） |
+| 验证 | 新 HEAD tree 与旧 HEAD **完全相同**（`87a7be61`）；35 个提交相对旧版仅 79 个路径不同，全部是 mechvibes 文件或 `libs/jfxrt.jar`，unexpected = 0；`git rev-list --objects` 里 Oracle blob 0 处、mechvibes 路径 0 处 |
+| tag 重打 | 本地 tag 原指上游 `91f93fc`（错），已改为 `75468d0`（= 旧 `75468d0` 的重写版，v7.1.2 Release 对应的提交） |
+| 推送 | main 与 tag 均 `--force-with-lease` 推送成功；`gh api` 核实远端 main = `1c222f0`、`git/ref/tags/v7.1.2` = `75468d0` |
+
+**旧对象仍可按完整 SHA 直连访问（GitHub 行为，非本次失误）**
+
+`gh api repos/.../commits/1c222f0` 仍返回完整 JSON；`gh api repos/.../git/blobs/6906d117... --jq .size` = `18211499`。
+`git fetch --depth=1 origin <40 位 SHA>` 对 `ccf27ee`、`cddcdbc`、`a93faf2` 全部 EXIT=0（短 SHA 会 `couldn't find remote ref`）。
+彻底不可达需 GitHub Support 执行 GC，或删库重建。**这一项已如实记入第六节 C11。**
+
+**JavaFX 全链替换（本次完成）**
+
+发现：仓库内的 `libs/jfxrt.jar` 早已是 Zulu 版，但**启动器侧、精简分发包、以及 `net/soarclient/offline` 三份副本仍是 Oracle 版**，且两份版本清单都在引用它。
+
+| 位置 | 换前 | 换后 |
+|---|---|---|
+| `G:/PCL II/minecraft/.minecraft/libraries/soar/jfxrt/8/jfxrt-8.jar` | 18211499 B / `f0d06e2d…` | 9150720 B / `d7050c5e…` |
+| `_rel/SoarClient-7.1.2-Lite/libraries/soar/jfxrt/8/jfxrt-8.jar` | 同上 | 同上 |
+| `G:/PCL II/minecraft/.minecraft/libraries/net/soarclient/offline/jfxrt/1/jfxrt-1.jar` | 同上 | 同上 |
+| 部署清单 `versions/1.8.9-SoarClient/1.8.9-SoarClient.json` 第 42 条 | size 18211499 / sha1 `f0d06e2d…` | size 9150720 / sha1 `d7050c5e…` |
+| 分发包清单 `_rel/.../versions/1.8.9-SoarClient.json` 同条 | 同上 | 同上 |
+
+换的是同一份 `libs/jfxrt.jar`（`d7050c5e0720c9878566d2c2e28fe32f5d41291c`，Azul Zulu 8.98.0.201-ca-fx）。
+三处原 Oracle jar 各留一份 `.bak-oracle-20261212` 备份（在 `_rel` 里那份已移到 `_tools/_held/rel-bak-20261212/`，不进分发目录）。
+替换后实测：`_rel` 全目录 52 个文件逐个算 SHA-1，**Oracle blob 命中 0**。
+
+**顺带恢复 OptiFine 条目**：部署清单 47 → 48 条（56644 → 57267 B），插回 `soar:optifine:1.8.9`（index 40，`e3fddca6…` 那条之后）。分发包清单按许可纪律**保持 47 条不含 OptiFine**。
+
+**分发包清理**：移出 14 个 `.bak` 文件（8 份 install.bat 旧版 + 6 份清单旧版），`_rel` 从 66 个文件 / 80.9 MB 降到 **52 个文件 / 71532848 B**。
+
+---
 
 ## 五、无法验证的项（如实列出）
 
@@ -513,6 +557,8 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 | C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（1738 B）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建；代码逐字节与当前一致，差异仅 3 个许可/说明文件，已在第七节 Q3 披露 |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 | C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
+| C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取；彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
+| C12 | v7.1.2 Release 资产内含 Oracle 版 jfxrt-8.jar | 中 | 已发布资产（64149131 B）内 `libraries/soar/jfxrt/8/jfxrt-8.jar` 仍是 Oracle 构建，若继续保留该 Release 则公开后仍可下载。按「已发布资产不可变」纪律未覆盖；处置方案见第七节 Q3 |
 
 ---
 
@@ -523,13 +569,19 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 **Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
 **Q3 现在能转公开仓库吗？** 曾转公开并发布 Release（2026-12-08，维护者决定），其后维护者将仓库改回 **PRIVATE**（`gh repo view` 实测 `visibility=PRIVATE`），Release 与资产保留。
+
+> **2026-12-12 状态更新：历史已重写，Oracle jar 与 mechvibes 音频已从全部 35 个提交移除**（见 D-11）。
+> 仓库内、启动器侧、精简分发包的 JavaFX 已全部换成 Zulu GPL-2.0+CE 版本。
+> **仍未解决的只有两处由 GitHub 侧保留的东西**：① 旧对象可按完整 40 位 SHA 直连获取（C11）；
+> ② v7.1.2 Release 资产内仍打包着 Oracle 版 jfxrt-8.jar（C12）。
+> 这两项不影响源码公开的许可结论，但会影响「分发物里是否含不可再分发内容」的结论，需维护者选择处置方式。
 Release 资产为 `SoarClient-7.1.2-Lite.zip`（64149131 B / SHA-256 `9cd7f757d5fb55864126b17f939d5ef4cbbd375b453c41b0446ff4f0e5da7c85`），
 该包**不含** OptiFine jar 与 Mojang 客户端本体，两者由玩家自行下载或启动器补齐。
 
 > **该资产已过时，但按纪律不重建。** 资产内 jar 为 `600edb26…`（30306972 B）、`install.bat` 为旧版 1738 B；
-> 当前源码（`7ba8bce`）的构建产物是 `919b1881…`（30307292 B）。两者代码逐字节相同，
-> 差异仅在 3 个许可/说明文件（已发布资产落后于 `e46b8f0` 的文档修正）。
-> 若将来重新发版，以 `7ba8bce` 之后的提交重新构建并另打新 tag，**不覆盖 v7.1.2 资产**。
+> 当前源码（`30b41c9`）的构建产物是 `919b1881…`（30307292 B）。两者代码逐字节相同，
+> 差异仅在 3 个许可/说明文件（已发布资产落后于 `3c7cac7` 的文档修正）。
+> 若将来重新发版，以 `30b41c9` 之后的提交重新构建并另打新 tag，**不覆盖 v7.1.2 资产**。
 
 **Q4 还能继续改什么？** 代码层面没有已知的、有证据支持的待修项。剩下的都需要外部条件：
 换带 JavaFX 的 JDK 才能恢复本地音乐；补 CEF 原生库才能恢复内置浏览器。
