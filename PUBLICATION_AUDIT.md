@@ -1,6 +1,6 @@
 # SoarClient-Custom 发布前审计报告
 
-审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PRIVATE**（2026-12-08 维护者改回私有；2026-12-12 重写 git 历史后待公开），分支 `main`）
+审计对象：`D:/DSH lele/dango`（GitHub `AfterMutsumi/SoarClient-Custom`，**PUBLIC**（2026-12-12 重写 git 历史并替换 JavaFX 后公开；此前 2026-12-08 曾公开又改回私有），分支 `main`）
 审计时间：2026-12-07（2026-12-08 更新：公开并发布 Release）
 审计基线：`93130fd` + 许可清理 + JOrbis 补齐；构建工具在 `942c2cf` 与 `30b41c9` 两次重写
 构建产物（2026-12-08 最后一次构建 `468993f35794419a7d4179e3c9bbe722d40a9b686efecd81c48b9994fd97683e` / **27155448 B** / 缝合后 3322 条目 / 部署 sha1 `919b18818968f4ecab65bdf6f3d9e35f1dc7cf82`）
@@ -22,7 +22,7 @@
 | 2 | 衍生声明 | 合规 | `README.md` 明写「不是 Soar Client 官方发布，也没有获得上游团队的授权或背书」 |
 | 3 | 项目名一致 | 合规 | 仓库名、`README`、主菜单署名、`NOTICE.md` 全部为 SoarClient-Custom |
 | 4 | 第三方 jar（`libs/7` 个） | 合规 | 逐项见 `NOTICE.md` 第 2 节与 `licenses/THIRD-PARTY-NOTICES.md` 第二节 |
-| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0。启动器侧与精简分发包内的同名 jar（含 `net/soarclient/offline` 副本）已于 2026-12-12 一并换成同一份 Zulu 构建，两份版本清单的 size/sha1 同步（见 4.5）；**2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版**（见 4.5） |
+| 5 | JavaFX | 合规 | `libs/jfxrt.jar` 已从 Oracle 专有构建换成 Azul Zulu FX 8.98.0.201（GPL-2.0 + Classpath Exception），`ORACLE PROPRIETARY` 头计数 0。启动器侧与精简分发包内的同名 jar（含 `net/soarclient/offline` 副本）已于 2026-12-12 一并换成同一份 Zulu 构建，两份版本清单的 size/sha1 同步；**2026-12-07 发布的 v7.1.2 Release 资产内仍是 Oracle 版**（两处均见 D-11） |
 | 6 | vendored 三包 | 合规 | `viaversion/28`、`mp3agic/36`、`mobends/41` 共 105 个文件，版权头覆盖 105/105，缺失 0（脚本实测） |
 | 7 | 字体 | **待核实（有约束）** | MiSans 三档**逐字节未改动**（见 1.2 节实测），主菜单左下角已署名；小米协议禁止改编，因此「未改动」这一点是可通过的前提，但**未改动情形下的再分发许可解释仍待核实**，不得标记为完全合规。MaterialSymbolsRounded 为 Apache-2.0；`Icon.ttf` 内部串 `Copyright (c) 2022, EldoD`，属上游自制 |
 | 8 | 键盘音效（原 Mechvibes） | **已消除** | 整个功能已删除（模组类、设置项、语言键、78 个 wav），见第三节 B-4 |
@@ -557,7 +557,7 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 | C8 | 已发布资产 v7.1.2 内含旧版 `install.bat`（1738 B）与旧 jar（`600edb26…`） | 低 | 按「已发布资产不可变」纪律不重建；代码逐字节与当前一致，差异仅 3 个许可/说明文件，已在第七节 Q3 披露 |
 | C9 | 部署清单的 OptiFine 条目可能再次丢失 | 低 | 构建脚本现已只警告不改写；但清单若被分发包清单覆盖（版本目录被删后重建），条目会消失，需按 D-9 手工加回 |
 | C10 | 安装器只做检测与引导，不保证用户装对 OptiFine | 低 | 检测认四条落点（官方 Installer 默认位置、本项目坐标、`versions/*OptiFine*`、清单条目）；用户装到别处或只装了 Forge 版本时可能仍显示「未检测到」，此时可选择跳过并照常安装，不影响客户端本体 |
-| C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取；彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
+| C11 | force push 后旧对象仍可按完整 SHA 直连访问 | 中 | GitHub 服务端保留旧对象；`gh api .../git/blobs/6906d117...` 实测仍返回 18211499。`git fetch --depth=1 origin <40位SHA>` 对三个旧提交均成功。已重写内容从默认分支不可见，但直连 SHA 仍可取。**仓库转 PUBLIC 后实测（匿名、清空凭据）**：`git fetch --depth=1 origin 060cf7b12c1807d8edf22e21617245b8a1df99e0` EXIT=0，随后 `git cat-file -s 6906d117...` = 18211499，即未登录也能拿到 Oracle jar。彻底清除需联系 GitHub Support 执行 GC 或删库重建 |
 | C12 | v7.1.2 Release 资产内含 Oracle 版 jfxrt-8.jar | 中 | 已发布资产（64149131 B）内 `libraries/soar/jfxrt/8/jfxrt-8.jar` 仍是 Oracle 构建，若继续保留该 Release 则公开后仍可下载。按「已发布资产不可变」纪律未覆盖；处置方案见第七节 Q3 |
 
 ---
@@ -568,7 +568,7 @@ cmd 报 `此时不应有 goto。`（stderr）且退出码 255，「拖进安装�
 
 **Q2 可以发 JAR 吗？** 可以。第二节 8 项检查全部通过，不可再分发的音效条目为 0。
 
-**Q3 现在能转公开仓库吗？** 曾转公开并发布 Release（2026-12-08，维护者决定），其后维护者将仓库改回 **PRIVATE**（`gh repo view` 实测 `visibility=PRIVATE`），Release 与资产保留。
+**Q3 现在能转公开仓库吗？** **已转公开（2026-12-12，`gh repo view` 实测 `visibility=PUBLIC`、`isPrivate=false`）。** 此前曾于 2026-12-08 转公开并发布 Release，其后改回 PRIVATE（Release 与资产保留），本次为第二次转公开，前置动作为历史重写与 JavaFX 全链替换（D-11）。
 
 > **2026-12-12 状态更新：历史已重写，Oracle jar 与 mechvibes 音频已从全部 35 个提交移除**（见 D-11）。
 > 仓库内、启动器侧、精简分发包的 JavaFX 已全部换成 Zulu GPL-2.0+CE 版本。
