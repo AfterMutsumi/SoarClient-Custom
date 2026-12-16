@@ -10,6 +10,17 @@
 
 ---
 
+## 2026-12-16
+
+### 修复（名字标签显存不释放）
+
+- **名字标签（NametagsMod）淡出后仍然一直占着显存**：标签淡到透明度 < 0.01 时，循环里只是 `continue`，它对应的 FBO
+  （RGBA 纹理 + 模板渲染缓冲）要一直留到玩家走出 64 格才回收。多人服务器里几十上百个「曾经靠近过」的玩家会让显存只增不减，
+  高缩放（纹理密度最高 10 倍，单张可达 MB 级）时更容易耗尽。
+  现在不可见（finalAlpha < 0.01）的标签会立刻 `deleteFramebuffer` 归还显存，重新进入可见范围时 `updateTexture` 自动重建，表现不变（`NametagsMod.java`）。
+- 实测：完整构建 EXIT=0；部署 jar 30308008 B / sha1 `9b89be2f5be5425fcfcf6e0265cc9d09424a9823`，
+  部署与分发包 jar、两侧版本清单、install.bat 校验值五处一致；uicapture 实机 `sequence complete`，OptiFine 110 行正常。
+
 ### 发布（v7.1.2 Release 资产第二次替换）
 
 - 因安装器新增 OptiFine 自动接入，重新打包并替换 v7.1.2 资产：`SoarClient-7.1.2-Lite.zip`

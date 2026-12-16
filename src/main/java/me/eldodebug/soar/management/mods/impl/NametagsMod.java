@@ -174,6 +174,12 @@ public class NametagsMod extends Mod {
 			float finalAlpha = Math.max(0.0F, Math.min(1.0F, tag.alpha * tag.occlusionAlpha));
 
 			if (finalAlpha < 0.01F) {
+				// 看不见的标签不再占着显存：淡出后把 FBO 还回去，重新进入可见范围时 updateTexture 会自动重建。
+				// 以前这里直接 continue，纹理要一直留到玩家走出 64 格 —— 服务器里几十上百个曾靠近过的玩家，
+				// 每人留一份 RGBA 纹理 + 模板缓冲，显存只增不减，最后就是显存溢出 / 创建失败。
+				if (tag.framebuffer != null) {
+					this.deleteFramebuffer(tag);
+				}
 				continue;
 			}
 
