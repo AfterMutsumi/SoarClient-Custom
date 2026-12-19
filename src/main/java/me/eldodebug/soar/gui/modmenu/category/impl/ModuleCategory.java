@@ -47,6 +47,7 @@ import me.eldodebug.soar.utils.SearchUtils;
 import me.eldodebug.soar.utils.animation.normal.Animation;
 import me.eldodebug.soar.utils.animation.normal.Direction;
 import me.eldodebug.soar.utils.animation.normal.other.SmoothStepAnimation;
+import me.eldodebug.soar.utils.animation.simple.SimpleAnimation;
 import me.eldodebug.soar.utils.mouse.MouseUtils;
 import me.eldodebug.soar.utils.mouse.Scroll;
 
@@ -92,6 +93,23 @@ public class ModuleCategory extends Category {
 	// 以及图标 tile 的弹一下。
 	private static final float TOGGLE_PULSE_MS = 460F;
 
+	// 悬停提示：鼠标在卡片上停满 1 秒，从指针位置展开功能说明。
+	private static final long TOOLTIP_DELAY_MS = 1000L;
+	private static final float TOOLTIP_MAX_WIDTH = 190F;
+	private static final float TOOLTIP_FONT_SIZE = 9.5F;
+	private static final float TOOLTIP_LINE_HEIGHT = 13F;
+	private static final float TOOLTIP_PAD_X = 10F;
+	private static final float TOOLTIP_PAD_Y = 8F;
+	private static final int TOOLTIP_MAX_LINES = 3;
+
+	private Mod tooltipHoveredMod;
+	private long tooltipHoverStart;
+	private Mod tooltipMod;
+	private boolean tooltipVisible;
+	private float tooltipAnchorX;
+	private float tooltipAnchorY;
+	private final SimpleAnimation tooltipAnimation = new SimpleAnimation();
+
 	private HashMap<Mod, Float> settingScrollPositions = new HashMap<Mod, Float>();
 	private final HashMap<Mod, Float> cardHover = new HashMap<Mod, Float>();
 	private final HashMap<Mod, Boolean> toggleState = new HashMap<Mod, Boolean>();
@@ -131,6 +149,10 @@ public class ModuleCategory extends Category {
 
 		openSetting = false;
 		currentMod = null;
+		tooltipHoveredMod = null;
+		tooltipMod = null;
+		tooltipVisible = false;
+		tooltipAnimation.setValue(0F);
 		settingAnimation = new SmoothStepAnimation(240, 1.0);
 		settingAnimation.setValue(1.0);
 		setCanClose(true);
@@ -205,6 +227,10 @@ public class ModuleCategory extends Category {
 			drawSettingPage(mouseX, mouseY, partialTicks);
 			nvg.restore();
 		}
+
+		if(tooltipMod != null && tooltipAnimation.getValue() > 0.01F) {
+			drawTooltip(nvg);
+		}
 	}
 
 	private void drawBrowser(int mouseX, int mouseY, float partialTicks) {
@@ -257,6 +283,8 @@ public class ModuleCategory extends Category {
 		nvg.scissor(getX() - lastBrowserOffset, listTop, getWidth(), viewportHeight + CARD_EDGE_PAD);
 		nvg.translate(0, scroll.getValue());
 
+		Mod hoveredMod = null;
+
 		for(int i = 0; i < mods.size(); i++) {
 
 			Mod m = mods.get(i);
@@ -282,10 +310,15 @@ public class ModuleCategory extends Category {
 			boolean footerHovered = mouseInViewport && MouseUtils.isInside(mouseX, mouseY, cardX, cardScreenY + CARD_HEIGHT - CARD_FOOTER, cardWidth, CARD_FOOTER);
 			boolean starHovered = mouseInViewport && isStarHovered(mouseX, mouseY, cardX, cardScreenY, cardWidth);
 
+			if(bodyHovered || footerHovered || starHovered) {
+				hoveredMod = m;
+			}
+
 			drawCard(nvg, m, cardX, cardY, cardWidth, bodyHovered, footerHovered, starHovered, hasSettings, i);
 		}
 
 		nvg.restore();
+		updateTooltip(hoveredMod, mouseX, mouseY, !openSetting && currentMod == null);
 
 		// 列表画完再画小岛：它是浮在列表头上的独立胶囊，卡片从它背后滚过去。
 		// 渐隐带铺满内容区全宽（含左右两个 margin）：它盖的是「行被裁切的地方」，
@@ -385,6 +418,142 @@ public class ModuleCategory extends Category {
 		float t = (System.currentTimeMillis() - start.longValue()) / TOGGLE_PULSE_MS;
 
 		return t < 0F ? 0F : (t > 1F ? 1F : t);
+	}
+
+	private void updateTooltip(Mod hovered, int mouseX, int mouseY, boolean allowed) {
+
+		long now = System.currentTimeMillis();
+
+		if(!allowed) {
+			hovered = null;
+		}
+
+		if(hovered != tooltipHoveredMod) {
+			tooltipHoveredMod = hovered;
+			tooltipHoverStart = now;
+		}
+
+		boolean show = hovered != null && now - tooltipHoverStart >= TOOLTIP_DELAY_MS;
+
+		if(show && !tooltipVisible) {
+			// 首次出现：记下指针位置作为展开的锚点，并让进度从 0 开始。
+			tooltipMod = hovered;
+			tooltipAnchorX = mouseX;
+			tooltipAnchorY = mouseY;
+			tooltipAnimation.setValue(0F);
+		}
+
+		tooltipVisible = show;
+		tooltipAnimation.setAnimation(show ? 1F : 0F, 16);
+
+		if(!show && tooltipAnimation.getValue() < 0.01F && tooltipMod != null) {
+			tooltipMod = null;
+			tooltipAnimation.setValue(0F);
+		}
+	}
+
+	private void drawTooltip(NanoVGManager nvg) {
+
+		float progress = tooltipAnimation.getValue();
+
+		if(progress <= 0.01F) {
+			return;
+		}
+
+		ArrayList<String> lines = wrapTooltipText(nvg, tooltipMod.getDescription(), TOOLTIP_MAX_WIDTH);
+
+		if(lines.isEmpty()) {
+			return;
+		}
+
+		float textWidth = 0F;
+
+		for(String line : lines) {
+			textWidth = Math.max(textWidth, nvg.getTextWidth(line, TOOLTIP_FONT_SIZE, Fonts.REGULAR));
+		}
+
+		float boxWidth = textWidth + TOOLTIP_PAD_X * 2F;
+		float boxHeight = lines.size() * TOOLTIP_LINE_HEIGHT + TOOLTIP_PAD_Y * 2F;
+		float minX = getParent().getX() + 8F;
+		float minY = getParent().getY() + 8F;
+		float maxX = getParent().getX() + getParent().getWidth() - boxWidth - 8F;
+		float maxY = getParent().getY() + getParent().getHeight() - boxHeight - 8F;
+
+		float x = tooltipAnchorX + 14F;
+		float y = tooltipAnchorY + 16F;
+
+		if(x > maxX) {
+			x = tooltipAnchorX - boxWidth - 14F;
+		}
+
+		if(y > maxY) {
+			y = tooltipAnchorY - boxHeight - 12F;
+		}
+
+		x = Math.max(minX, Math.min(x, maxX));
+		y = Math.max(minY, Math.min(y, maxY));
+
+		// 以指针为锚点缩放，盒子从鼠标位置朝外长出来。
+		float scale = 0.6F + 0.4F * progress;
+
+		nvg.save();
+		nvg.scale(tooltipAnchorX, tooltipAnchorY, scale);
+		nvg.setAlpha(progress);
+
+		nvg.drawShadow(x, y, boxWidth, boxHeight, 9F, 10);
+		nvg.drawRoundedRect(x, y, boxWidth, boxHeight, 9F, ModMenuTheme.surfaceContainerHighest());
+		nvg.drawOutlineRoundedRect(x, y, boxWidth, boxHeight, 9F, 1F, ModMenuTheme.applyAlpha(ModMenuTheme.primary(), 120));
+
+		for(int i = 0; i < lines.size(); i++) {
+			nvg.drawTextMid(lines.get(i), x + TOOLTIP_PAD_X, y + TOOLTIP_PAD_Y + i * TOOLTIP_LINE_HEIGHT + TOOLTIP_LINE_HEIGHT / 2F,
+					ModMenuTheme.onSurface(), TOOLTIP_FONT_SIZE, Fonts.REGULAR);
+		}
+
+		nvg.restore();
+	}
+
+	private ArrayList<String> wrapTooltipText(NanoVGManager nvg, String text, float maxWidth) {
+
+		ArrayList<String> lines = new ArrayList<String>();
+		String remaining = text == null ? "" : text.trim();
+
+		while(!remaining.isEmpty() && lines.size() < TOOLTIP_MAX_LINES) {
+
+			int end = 0;
+
+			while(end < remaining.length()
+					&& nvg.getTextWidth(remaining.substring(0, end + 1), TOOLTIP_FONT_SIZE, Fonts.REGULAR) <= maxWidth) {
+				end++;
+			}
+
+			if(end == 0) {
+				end = 1;
+			}
+
+			if(end < remaining.length()) {
+				int space = remaining.lastIndexOf(' ', end - 1);
+
+				// 英文尽量在空格处断行，但不要把这一行拆得只剩几个字母。
+				if(space > 0 && space >= end - 12) {
+					end = space;
+				}
+			}
+
+			lines.add(remaining.substring(0, end).trim());
+			remaining = remaining.substring(end).trim();
+		}
+
+		if(!remaining.isEmpty() && !lines.isEmpty()) {
+			String last = lines.get(lines.size() - 1);
+
+			while(last.length() > 1 && nvg.getTextWidth(last + "...", TOOLTIP_FONT_SIZE, Fonts.REGULAR) > maxWidth) {
+				last = last.substring(0, last.length() - 1);
+			}
+
+			lines.set(lines.size() - 1, last + "...");
+		}
+
+		return lines;
 	}
 
 	private void drawCard(NanoVGManager nvg, Mod m, float x, float y, float width, boolean bodyHovered, boolean footerHovered, boolean starHovered, boolean hasSettings, int index) {
